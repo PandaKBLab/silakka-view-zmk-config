@@ -20,10 +20,10 @@
 | 3 Navigation | 按住 Fn + W | IJKL 方向区、词跳转、行首尾、文档首尾、撤销重做 | 翻页 |
 | 4 Numpad | 按住 Fn + E | 右手数字小键盘、运算符、Enter，右侧 Enter 拇指变为 0 | 左右光标 |
 | 5 Media and RGB | 按住 Fn + R | 音量、播放、切歌、屏幕亮度；左 A–G 位置控制 RGB | 音量 |
-| 6 Bluetooth and setup | 按住 Fn + T | 1–5 选蓝牙设备；6 USB、7 BLE；Q 解锁 Studio；T 清除当前设备配对；最右上第二行进入引导程序、第三行重启 | 音量 |
+| 6 Bluetooth and setup | 按住 Fn + T | 1–5 选蓝牙设备；6 USB、7 BLE；Q 解锁 Studio；Backspace 清除当前设备配对；最右上第二行进入引导程序、第三行重启 | 音量 |
 | 7 Gaming | Fn + G 切换 | WASD 原位、左拇指 Ctrl、禁止误触 GUI，Fn 直接退出 | 音量 |
 
-媒体层左手 A/S/D/F/G 及 Ctrl 位置依次为 RGB 开关、亮度减、亮度加、下一灯效、色相减、色相加。
+媒体层左手 Ctrl/A/S/D/F/G 位置依次为 RGB 开关、亮度减、亮度加、下一灯效、色相减、色相加。
 核心版对应六个按键为空操作。8 层均有实际用途，可在 Studio 中进一步修改。
 
 ## GitHub Actions 编译与刷写
@@ -34,7 +34,7 @@
 - 核心排障：`left-core` / `right-core`，仅键盘、五向与旋钮。
 - `settings-reset` 仅在需要清除配对/Studio 保存配置时使用；清除后重新刷正常版本，左右重新配对。
 
-双击对应主控 Reset 进入 UF2 磁盘，刷对应侧文件。首次配对先开两侧，再从主机连接 **Silakka View**。蓝牙配对已占用时，Fn+T 进入设置后按 T 清除当前设备配对。
+双击对应主控 Reset 进入 UF2 磁盘，刷对应侧文件。首次配对先开两侧，再从主机连接 **Silakka View**。蓝牙配对已占用时，Fn+T 进入设置后按 Backspace 清除当前设备配对。
 
 ## ZMK Studio
 
