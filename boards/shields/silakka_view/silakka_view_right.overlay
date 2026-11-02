@@ -1,0 +1,3 @@
+#include "silakka_view.dtsi"
+&sv_transform { col-offset = <7>; };
+&right_encoder { status = "okay"; };

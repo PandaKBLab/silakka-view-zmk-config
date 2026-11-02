@@ -1,0 +1,9 @@
+description: SHARP LS013B7DH06 RGB three-bit display with serial VCOM
+compatible: "pandakb,dh06"
+include: [spi-device.yaml, display-controller.yaml]
+properties:
+  mount-rotation:
+    type: int
+    default: 0
+    enum: [0, 180]
+    description: Physical panel mounting compensation, independent of logical UI orientation.

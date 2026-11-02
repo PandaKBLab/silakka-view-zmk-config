@@ -1,0 +1,7 @@
+menu "Silakka View"
+config PANDAKB_DH06
+    bool "Color View DH06 RGB3 display with serial VCOM"
+    depends on DT_HAS_PANDAKB_DH06_ENABLED
+    select DISPLAY
+    select SPI
+endmenu

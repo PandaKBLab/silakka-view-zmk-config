@@ -1,0 +1,10 @@
+if SHIELD_SILAKKA_VIEW_LEFT || SHIELD_SILAKKA_VIEW_RIGHT
+config ZMK_KEYBOARD_NAME
+    default "Silakka View"
+config ZMK_SPLIT
+    default y
+endif
+if SHIELD_SILAKKA_VIEW_RIGHT
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+endif

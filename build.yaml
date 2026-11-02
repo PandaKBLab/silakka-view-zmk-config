@@ -1,0 +1,18 @@
+include:
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left
+    artifact-name: silakka-view-left-core
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right
+    snippet: studio-rpc-usb-uart
+    artifact-name: silakka-view-right-core
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left sv_colorview sv_rgb
+    artifact-name: silakka-view-left-full
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right sv_colorview sv_rgb
+    snippet: studio-rpc-usb-uart
+    artifact-name: silakka-view-right-full
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: settings_reset
+    artifact-name: silakka-view-settings-reset

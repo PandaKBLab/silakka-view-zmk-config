@@ -1,0 +1,64 @@
+/* SPDX-License-Identifier: MIT; same 60-position order as transform and keymap. */
+#include <physical_layouts.dtsi>
+&sv_layout {
+    keys = <&key_physical_attrs 100 100 (-50) (-25) 0 0 25> /* 0: KEY1 */
+         , <&key_physical_attrs 100 100 50 (-25) 0 100 25> /* 1: KEY2 */
+         , <&key_physical_attrs 100 100 150 (-37) 0 200 13> /* 2: KEY3 */
+         , <&key_physical_attrs 100 100 250 (-50) 0 300 0> /* 3: KEY4 */
+         , <&key_physical_attrs 100 100 350 (-37) 0 400 13> /* 4: KEY5 */
+         , <&key_physical_attrs 100 100 450 (-25) 0 500 25> /* 5: KEY6 */
+         , <&key_physical_attrs 100 100 874 (-25) 0 924 25> /* 6: KEY33 */
+         , <&key_physical_attrs 100 100 974 (-37) 0 1024 13> /* 7: KEY32 */
+         , <&key_physical_attrs 100 100 1074 (-50) 0 1124 0> /* 8: KEY31 */
+         , <&key_physical_attrs 100 100 1174 (-37) 0 1224 13> /* 9: KEY30 */
+         , <&key_physical_attrs 100 100 1274 (-25) 0 1324 25> /* 10: KEY29 */
+         , <&key_physical_attrs 100 100 1374 (-25) 0 1424 25> /* 11: KEY28 */
+         , <&key_physical_attrs 100 100 (-50) 75 0 0 125> /* 12: KEY7 */
+         , <&key_physical_attrs 100 100 50 75 0 100 125> /* 13: KEY8 */
+         , <&key_physical_attrs 100 100 150 63 0 200 113> /* 14: KEY9 */
+         , <&key_physical_attrs 100 100 250 50 0 300 100> /* 15: KEY10 */
+         , <&key_physical_attrs 100 100 350 63 0 400 113> /* 16: KEY11 */
+         , <&key_physical_attrs 100 100 450 75 0 500 125> /* 17: KEY12 */
+         , <&key_physical_attrs 100 100 874 75 0 924 125> /* 18: KEY39 */
+         , <&key_physical_attrs 100 100 974 63 0 1024 113> /* 19: KEY38 */
+         , <&key_physical_attrs 100 100 1074 50 0 1124 100> /* 20: KEY37 */
+         , <&key_physical_attrs 100 100 1174 63 0 1224 113> /* 21: KEY36 */
+         , <&key_physical_attrs 100 100 1274 75 0 1324 125> /* 22: KEY35 */
+         , <&key_physical_attrs 100 100 1374 75 0 1424 125> /* 23: KEY34 */
+         , <&key_physical_attrs 100 100 (-50) 175 0 0 225> /* 24: KEY13 */
+         , <&key_physical_attrs 100 100 50 175 0 100 225> /* 25: KEY14 */
+         , <&key_physical_attrs 100 100 150 163 0 200 213> /* 26: KEY15 */
+         , <&key_physical_attrs 100 100 250 150 0 300 200> /* 27: KEY16 */
+         , <&key_physical_attrs 100 100 350 163 0 400 213> /* 28: KEY17 */
+         , <&key_physical_attrs 100 100 450 175 0 500 225> /* 29: KEY18 */
+         , <&key_physical_attrs 100 100 874 175 0 924 225> /* 30: KEY45 */
+         , <&key_physical_attrs 100 100 974 163 0 1024 213> /* 31: KEY44 */
+         , <&key_physical_attrs 100 100 1074 150 0 1124 200> /* 32: KEY43 */
+         , <&key_physical_attrs 100 100 1174 163 0 1224 213> /* 33: KEY42 */
+         , <&key_physical_attrs 100 100 1274 175 0 1324 225> /* 34: KEY41 */
+         , <&key_physical_attrs 100 100 1374 175 0 1424 225> /* 35: KEY40 */
+         , <&key_physical_attrs 100 100 (-50) 275 0 0 325> /* 36: KEY19 */
+         , <&key_physical_attrs 100 100 50 275 0 100 325> /* 37: KEY20 */
+         , <&key_physical_attrs 100 100 150 263 0 200 313> /* 38: KEY21 */
+         , <&key_physical_attrs 100 100 250 250 0 300 300> /* 39: KEY22 */
+         , <&key_physical_attrs 100 100 350 263 0 400 313> /* 40: KEY23 */
+         , <&key_physical_attrs 100 100 450 275 0 500 325> /* 41: KEY24 */
+         , <&key_physical_attrs 100 100 874 275 0 924 325> /* 42: KEY51 */
+         , <&key_physical_attrs 100 100 974 263 0 1024 313> /* 43: KEY50 */
+         , <&key_physical_attrs 100 100 1074 250 0 1124 300> /* 44: KEY49 */
+         , <&key_physical_attrs 100 100 1174 263 0 1224 313> /* 45: KEY48 */
+         , <&key_physical_attrs 100 100 1274 275 0 1324 325> /* 46: KEY47 */
+         , <&key_physical_attrs 100 100 1374 275 0 1424 325> /* 47: KEY46 */
+         , <&key_physical_attrs 100 100 262 363 0 312 413> /* 48: KEY25 */
+         , <&key_physical_attrs 100 100 369 377 1500 419 427> /* 49: KEY26 */
+         , <&key_physical_attrs 100 100 475 409 3000 525 459> /* 50: KEY27 */
+         , <&key_physical_attrs 100 100 848 405 (-3000) 898 455> /* 51: KEY54 */
+         , <&key_physical_attrs 100 100 955 376 (-1500) 1005 426> /* 52: KEY53 */
+         , <&key_physical_attrs 100 100 1062 363 0 1112 413> /* 53: KEY52 */
+         , <&key_physical_attrs 40 40 607 251 0 0 0> /* 54: SW2.UP */
+         , <&key_physical_attrs 40 40 607 347 0 0 0> /* 55: SW2.DOWN */
+         , <&key_physical_attrs 40 40 559 299 0 0 0> /* 56: SW2.LEFT */
+         , <&key_physical_attrs 40 40 655 299 0 0 0> /* 57: SW2.RIGHT */
+         , <&key_physical_attrs 40 40 607 299 0 0 0> /* 58: SW2.CENTER */
+         , <&key_physical_attrs 70 70 756 284 0 0 0> /* 59: ENC1.PRESS */;
+};

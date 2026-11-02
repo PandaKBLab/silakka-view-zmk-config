@@ -1,0 +1,18 @@
+#include <zephyr/dt-bindings/led/led.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+#undef SV_RGB_KEYS
+#define SV_RGB_KEYS &rgb_ug RGB_TOG &rgb_ug RGB_BRD &rgb_ug RGB_BRI &rgb_ug RGB_EFF &rgb_ug RGB_HUD &rgb_ug RGB_HUI
+&pinctrl {
+    sv_rgb_default: sv_rgb_default { group1 { psels = <NRF_PSEL(SPIM_MOSI,0,6)>; }; };
+    sv_rgb_sleep: sv_rgb_sleep { group1 { psels = <NRF_PSEL(SPIM_MOSI,0,6)>; low-power-enable; }; };
+};
+&spi3 {
+    compatible = "nordic,nrf-spim"; status = "okay";
+    pinctrl-0 = <&sv_rgb_default>; pinctrl-1 = <&sv_rgb_sleep>; pinctrl-names = "default", "sleep";
+    sv_strip: led_strip@0 {
+        compatible = "worldsemi,ws2812-spi"; reg = <0>; spi-max-frequency = <8000000>;
+        spi-one-frame = <0x78>; spi-zero-frame = <0x60>; reset-delay = <100>;
+        chain-length = <27>; color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+    };
+};
+/ { chosen { zmk,underglow = &sv_strip; }; };
