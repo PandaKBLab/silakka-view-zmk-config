@@ -4,12 +4,32 @@
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(sv_transform), map) == 60, "Expected 60 physical contacts");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(sv_layout), keys) == 60, "Studio geometry must cover every contact");
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), rows) == 5, "PCB has 5 matrix rows");
-BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), columns) == 14, "PCB has 7 columns per half");
+BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), columns) == 14, "Shared transform reserves 7 columns per half");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), row_gpios) == 5, "Wrong PCB row pin count");
-BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Wrong PCB column pin count");
+#if IS_ENABLED(CONFIG_SHIELD_SILAKKA_VIEW_RIGHT)
+BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 6, "Right has six columns; P0.29 is encoder A");
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), a_gpios) == 29, "Encoder A is P0.29");
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), b_gpios) == 7, "Encoder B is P1.07");
+BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_LOCKING), "Studio must remain unlocked");
+#else
+BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Left needs seven columns");
+#endif
 BUILD_ASSERT(DT_CHILD_NUM(DT_PATH(keymap)) == 8, "Eight useful default layers required");
 #define CHECK_LAYER(n) BUILD_ASSERT(DT_PROP_LEN(n, bindings) == 60, "Layer is missing physical contacts");
 DT_FOREACH_CHILD(DT_PATH(keymap), CHECK_LAYER)
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_strip), okay)
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_strip), chain_length) == 27, "27 LEDs per half");
+#endif
+
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_rgb_power), okay)
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_rgb_power), enable_gpios) == 2, "RGB gate is P1.02");
+BUILD_ASSERT(DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_rgb_power), enable_gpios), DT_NODELABEL(gpio1)), "RGB gate uses port 1");
+BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER), "RGB must not cut AUX");
+#endif
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_display), okay)
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(spi2), cs_gpios) == 1, "LCD CS is P1.01");
+#endif
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_tps), okay)
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_tps), rdy_gpios) == 31, "TPS RDY is P0.31");
+BUILD_ASSERT(!DT_NODE_HAS_PROP(DT_NODELABEL(sv_tps), rst_gpios), "TPS NRST is NC");
 #endif

@@ -4,4 +4,10 @@ config PANDAKB_DH06
     depends on DT_HAS_PANDAKB_DH06_ENABLED
     select DISPLAY
     select SPI
+config PANDAKB_RGB_POWER
+    bool "Independent RGB high-side switch with safe DIN sequencing"
+    depends on DT_HAS_PANDAKB_RGB_POWER_ENABLED
+    depends on ZMK_RGB_UNDERGLOW
+    select LED_STRIP
+    select GPIO
 endmenu

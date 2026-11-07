@@ -15,4 +15,13 @@
         chain-length = <27>; color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
     };
 };
-/ { chosen { zmk,underglow = &sv_strip; }; };
+/ {
+    chosen { zmk,underglow = &sv_rgb_power; };
+    sv_rgb_power: rgb_power {
+        compatible = "pandakb,rgb-power";
+        strip = <&sv_strip>;
+        enable-gpios = <&gpio1 2 GPIO_ACTIVE_LOW>;
+        data-gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
+        chain-length = <27>;
+    };
+};

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT; actual PCB matrix, 2026-11-02 */
+/* SPDX-License-Identifier: MIT; silakka mod R2 PCB matrix, 2026-11-07 */
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
 #include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
@@ -14,7 +14,7 @@
             RC(2,0)            RC(2,1)            RC(2,2)            RC(2,3)            RC(2,4)            RC(2,5)            RC(2,12)            RC(2,11)            RC(2,10)            RC(2,9)            RC(2,8)            RC(2,7)
             RC(3,0)            RC(3,1)            RC(3,2)            RC(3,3)            RC(3,4)            RC(3,5)            RC(3,12)            RC(3,11)            RC(3,10)            RC(3,9)            RC(3,8)            RC(3,7)
             RC(4,3)            RC(4,4)            RC(4,5)            RC(4,12)            RC(4,11)            RC(4,10)
-            RC(2,6)            RC(3,6)            RC(1,6)            RC(4,6)            RC(0,6)            RC(0,13)
+            RC(2,6)            RC(3,6)            RC(1,6)            RC(4,6)            RC(0,6)            RC(4,7)
 
         >;
     };
@@ -39,9 +39,27 @@
     };
     right_encoder: encoder {
         compatible = "alps,ec11";
-        a-gpios = <&gpio0 8 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
-        b-gpios = <&gpio0 31 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+        a-gpios = <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+        b-gpios = <&gpio1 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
         steps = <60>; status = "disabled";
+    };
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        sv_left_tps_split: tps@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+            status = "disabled";
+        };
+    };
+    sv_left_tps_listener: left_tps_listener {
+        compatible = "zmk,input-listener";
+        device = <&sv_left_tps_split>;
+        status = "disabled";
+    };
+    sv_local_tps_listener: local_tps_listener {
+        compatible = "zmk,input-listener";
+        status = "disabled";
     };
     sensors {
         compatible = "zmk,keymap-sensors";
@@ -57,3 +75,13 @@
 &spi2 { status = "disabled"; };
 &spi3 { status = "disabled"; };
 #include "silakka_view_physical.dtsi"
+
+/* Keep LCD/TPS powered independently of RGB and stored ext-power settings. */
+&gpio0 {
+    sv_aux_power {
+        gpio-hog;
+        gpios = <13 GPIO_ACTIVE_HIGH>;
+        output-high;
+        line-name = "Silakka 3V3_AUX";
+    };
+};

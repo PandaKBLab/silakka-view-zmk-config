@@ -1,0 +1,39 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+&pinctrl {
+    sv_tps_default: sv_tps_default {
+        group1 { psels = <NRF_PSEL(TWIM_SCL,0,8)>, <NRF_PSEL(TWIM_SDA,0,22)>; };
+    };
+    sv_tps_sleep: sv_tps_sleep {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SCL,0,8)>, <NRF_PSEL(TWIM_SDA,0,22)>;
+            low-power-enable;
+        };
+    };
+};
+&i2c0 {
+    compatible = "nordic,nrf-twim";
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_STANDARD>;
+    pinctrl-0 = <&sv_tps_default>;
+    pinctrl-1 = <&sv_tps_sleep>;
+    pinctrl-names = "default", "sleep";
+    sv_tps: trackpad@74 {
+        compatible = "azoteq,tps43";
+        reg = <0x74>;
+        status = "okay";
+        rdy-gpios = <&gpio0 31 GPIO_ACTIVE_HIGH>;
+        /* FPC pin 2 NRST is intentionally NC; driver supports no rst-gpios. */
+        x-resolution = <2048>;
+        y-resolution = <1792>;
+        filter-settings = <0x0b>;
+        sensitivity = <100>;
+        scroll-sensitivity = <50>;
+        single-tap;
+        two-finger-tap;
+        press-and-hold;
+        scroll;
+        enable-power-management;
+    };
+};

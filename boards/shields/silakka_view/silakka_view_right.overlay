@@ -1,3 +1,11 @@
 #include "silakka_view.dtsi"
 &sv_transform { col-offset = <7>; };
+&kscan0 {
+    col-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>, <&gpio1 15 GPIO_ACTIVE_HIGH>,
+                <&gpio1 13 GPIO_ACTIVE_HIGH>, <&gpio1 11 GPIO_ACTIVE_HIGH>,
+                <&gpio0 10 GPIO_ACTIVE_HIGH>, <&gpio0 9 GPIO_ACTIVE_HIGH>;
+};
 &right_encoder { status = "okay"; };
+/* Receive a left TPS even when no TPS is mounted on this central half. */
+&sv_left_tps_split { status = "okay"; };
+&sv_left_tps_listener { status = "okay"; };

@@ -1,0 +1,2 @@
+#include "sv_tps_common.dtsi"
+&sv_left_tps_split { status = "okay"; device = <&sv_tps>; };

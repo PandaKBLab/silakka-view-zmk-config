@@ -1,0 +1,16 @@
+description: RGB strip proxy with an independent high-side supply switch
+compatible: "pandakb,rgb-power"
+include: base.yaml
+properties:
+  strip:
+    type: phandle
+    required: true
+  enable-gpios:
+    type: phandle-array
+    required: true
+  data-gpios:
+    type: phandle-array
+    required: true
+  chain-length:
+    type: int
+    required: true

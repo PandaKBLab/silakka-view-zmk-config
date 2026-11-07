@@ -1,18 +1,32 @@
 include:
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: silakka_view_left
-    artifact-name: silakka-view-left-core
+    artifact-name: silakka-mod-left-core
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: silakka_view_right
     snippet: studio-rpc-usb-uart
-    artifact-name: silakka-view-right-core
+    artifact-name: silakka-mod-right-core
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: silakka_view_left sv_colorview sv_rgb
-    artifact-name: silakka-view-left-full
+    artifact-name: silakka-mod-left-display-rgb
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: silakka_view_right sv_colorview sv_rgb
     snippet: studio-rpc-usb-uart
-    artifact-name: silakka-view-right-full
+    artifact-name: silakka-mod-right-display-rgb
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left sv_tps_left sv_rgb
+    artifact-name: silakka-mod-left-tps-rgb
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right sv_tps_right sv_rgb
+    snippet: studio-rpc-usb-uart
+    artifact-name: silakka-mod-right-tps-rgb
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left sv_colorview sv_tps_left sv_rgb
+    artifact-name: silakka-mod-left-full
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right sv_colorview sv_tps_right sv_rgb
+    snippet: studio-rpc-usb-uart
+    artifact-name: silakka-mod-right-full
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: settings_reset
-    artifact-name: silakka-view-settings-reset
+    artifact-name: silakka-mod-settings-reset

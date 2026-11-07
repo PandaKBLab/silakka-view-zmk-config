@@ -19,5 +19,9 @@ manifest:
       remote: zmkfirmware
       revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
       import: app/west.yml
+    - name: zmk_driver_azoteq
+      url: https://github.com/geeksville/zmk_driver_azoteq
+      revision: 66d510249d139569a4060c35bd78c6a2159f83ed
+      path: modules/zmk_driver_azoteq
   self:
     path: config

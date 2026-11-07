@@ -1,0 +1,4 @@
+config SHIELD_SV_TPS_LEFT
+    def_bool $(shields_list_contains,sv_tps_left)
+config SHIELD_SV_TPS_RIGHT
+    def_bool $(shields_list_contains,sv_tps_right)

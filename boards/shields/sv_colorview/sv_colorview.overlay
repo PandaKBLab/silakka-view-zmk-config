@@ -7,7 +7,7 @@
 &spi2 {
     compatible = "nordic,nrf-spim"; status = "okay";
     pinctrl-0 = <&sv_lcd_default>; pinctrl-1 = <&sv_lcd_sleep>; pinctrl-names = "default", "sleep";
-    cs-gpios = <&gpio0 22 GPIO_ACTIVE_HIGH>;
+    cs-gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>;
     sv_display: lcd@0 {
         compatible = "pandakb,dh06"; reg = <0>; spi-max-frequency = <500000>;
         width = <128>; height = <128>; mount-rotation = <0>;
