@@ -118,7 +118,20 @@ diff --git a/rgb_underglow.c b/rgb_underglow.c
  }
  
  static struct k_work_delayable underglow_save_work;
-@@ -270,10 +312,10 @@
+@@ -257,7 +299,11 @@
+         color : {
+             h : CONFIG_ZMK_RGB_UNDERGLOW_HUE_START,
+             s : CONFIG_ZMK_RGB_UNDERGLOW_SAT_START,
+-            b : CONFIG_ZMK_RGB_UNDERGLOW_BRT_START,
++            // The configured startup level is an output percentage.
++            b : DIV_ROUND_UP(BRT_MAX * (CONFIG_ZMK_RGB_UNDERGLOW_BRT_START -
++                                        CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN),
++                             MAX(1, CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX -
++                                        CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN)),
+         },
+         animation_speed : CONFIG_ZMK_RGB_UNDERGLOW_SPD_START,
+         current_effect : CONFIG_ZMK_RGB_UNDERGLOW_EFF_START,
+@@ -270,10 +316,10 @@
  #endif
  
  #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
@@ -131,7 +144,7 @@ diff --git a/rgb_underglow.c b/rgb_underglow.c
          k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
      }
  
-@@ -312,9 +354,8 @@
+@@ -312,9 +358,8 @@
  
      state.on = true;
      state.animation_step = 0;
@@ -143,7 +156,7 @@ diff --git a/rgb_underglow.c b/rgb_underglow.c
  }
  
  static void zmk_rgb_underglow_off_handler(struct k_work *work) {
-@@ -327,6 +368,15 @@
+@@ -327,6 +372,15 @@
  
  K_WORK_DEFINE(underglow_off_work, zmk_rgb_underglow_off_handler);
  
@@ -159,7 +172,7 @@ diff --git a/rgb_underglow.c b/rgb_underglow.c
  int zmk_rgb_underglow_off(void) {
      if (!led_strip)
          return -ENODEV;
-@@ -340,12 +390,9 @@
+@@ -340,12 +394,9 @@
      }
  #endif
  
@@ -174,7 +187,7 @@ diff --git a/rgb_underglow.c b/rgb_underglow.c
  }
  
  int zmk_rgb_underglow_calc_effect(int direction) {
-@@ -462,33 +509,11 @@
+@@ -462,33 +513,11 @@
  
  #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||                                          \
      IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
