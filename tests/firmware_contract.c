@@ -27,6 +27,8 @@ BUILD_ASSERT(DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_rgb_power), enable_gpios)
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER), "RGB must not cut AUX");
 BUILD_ASSERT(IS_ENABLED(CONFIG_SETTINGS), "RGB power preference must survive power cycling");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START), "Enable RGB on a fresh setup");
+BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN > 0,
+             "On must remain visible with old or minimum saved brightness");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE), "Keep idle blanking");
 #endif
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_display), okay)
