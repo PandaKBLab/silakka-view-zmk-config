@@ -1,6 +1,6 @@
 # silakka mod R2 wiring
 
-This document applies to `main` and PCB `silakka mod`, not the original PCB on `old`. Mapping was verified against the PCB pad networks on 2026-11-07.
+This document applies to `main` and PCB `silakka mod`, not the original PCB on `old`. The power and reset pads below were checked against the saved `silakka_mod_panel` PCB.
 
 ## Controller GPIOs
 
@@ -28,7 +28,21 @@ This document applies to `main` and PCB `silakka mod`, not the original PCB on `
 | 28 | P1.02 | RGB PMOS gate | RGB PMOS gate |
 | 29 | P1.07 | NC | Encoder B |
 
-Left uses 20/21 GPIOs; right uses 21/21. Pads 30,31,32,33 and RAW pad 15 are NC. GND pads 1,4,5,16 remain grounded; pad 14 is switched battery positive, pad 17 reset, pad 18 AUX.
+Left uses 20 of 21 available GPIOs. Right uses all 21.
+
+## Controller power and reset
+
+| PCB pad | Controller signal | U61 (left) | U62 (right) |
+| --- | --- | --- | --- |
+| 4, 5, 16 | GND | `L_GND` | `R_GND` |
+| 15 | RAW / B+ | `L_BAT_SW` | `R_BAT_SW` |
+| 17 | RST | `L_RESET` | `R_RESET` |
+| 18 | VCC (regulated 3.3 V output) | `L_3V3_AUX` | `R_3V3_AUX` |
+| 1, 14, 30–33 | Unused on the keyboard PCB | Omitted | Omitted |
+
+Each battery positive goes through its local power switch to RAW pad 15. Battery negative goes to that half's GND. The reset button pulls pad 17 to GND. Pad 18 supplies the Color View and TPS43 sockets and the input to the RGB high-side switch.
+
+## Matrix and encoder
 
 Matrix diodes conduct from column through switch/anode to row/cathode (`col2row`). Encoder C and shell tabs are GND; its D/E push contact is in ROW4/COL0 through D60. Left five-way common pad 4 is COL6.
 
@@ -59,7 +73,7 @@ Checked against [the supplied DigiKey TPS43 PDF](https://mm.digikey.com/Volume0/
 | 5 | SCL | P0.08 |
 | 6 | SDA | P0.22 |
 
-The supplied PDF matches the current PCB, so **no pin reassignment is needed**. The IQS572 NRST has an internal pull-up and the selected driver allows no reset GPIO. I2C0 runs at 100 kHz, address 0x74. The purchased module must provide appropriate SCL/SDA pull-ups; the keyboard PCB has no fitted I2C pull-ups.
+The supplied PDF matches the current PCB, so **no pin reassignment is needed**. The IQS572 NRST has an internal pull-up and the driver supports an omitted reset GPIO. During cold boot the driver prepares the I2C lock and work item before enabling the RDY interrupt. I2C0 runs at 100 kHz, address 0x74. The purchased module must provide appropriate SCL/SDA pull-ups; the keyboard PCB has no fitted I2C pull-ups.
 
 Display SPI2, TPS I2C0 and RGB SPI3 do not share pins or peripheral instances. Both modules may run on either half simultaneously. Use the `full` image on that half.
 

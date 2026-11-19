@@ -1,3 +1,5 @@
+rsource "drivers/tps43/Kconfig"
+
 menu "Silakka View"
 config PANDAKB_DH06
     bool "Color View DH06 RGB3 display with serial VCOM"

@@ -7,6 +7,13 @@ include:
     snippet: studio-rpc-usb-uart
     artifact-name: silakka-mod-right-core
   - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left sv_rgb
+    artifact-name: silakka-mod-left-rgb
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right sv_rgb
+    snippet: studio-rpc-usb-uart
+    artifact-name: silakka-mod-right-rgb
+  - board: nice_nano@2.0.0/nrf52840/zmk
     shield: silakka_view_left sv_colorview sv_rgb
     artifact-name: silakka-mod-left-display-rgb
   - board: nice_nano@2.0.0/nrf52840/zmk

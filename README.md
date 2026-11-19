@@ -22,19 +22,41 @@ Pick one image for **each** half according to the modules actually installed:
 
 | Suffix | Enabled hardware |
 | --- | --- |
-| `core` | Matrix, five-way / encoder; right USB Studio; left-pointer receiver on right |
-| `display-rgb` | Core + Color View + independently switched RGB |
-| `tps-rgb` | Core + TPS43 + independently switched RGB |
-| `full` | Core + Color View + TPS43 + independently switched RGB **on that same half** |
+| `core` | Matrix, five-way or encoder. Right also has USB Studio and the left TPS receiver. |
+| `rgb` | Core + independently switched RGB. Use `right-rgb` for an RGB-enabled left half when the right has neither optional module. |
+| `display-rgb` | Core + Color View + independently switched RGB. |
+| `tps-rgb` | Core + TPS43 + independently switched RGB. |
+| `full` | Core + Color View + TPS43 + independently switched RGB on the same half. |
 
-Examples:
-- Display on both halves, TPS on right: `left-display-rgb` + `right-full`.
-- Display and TPS on left, display on right: `left-full` + `right-display-rgb`.
-- Display and TPS on both halves: `left-full` + `right-full`.
+| Installed modules | Left image suffix | Right image suffix |
+| --- | --- | --- |
+| Color View on both, no TPS43 | `left-display-rgb` | `right-display-rgb` |
+| Color View on both, TPS43 on right | `left-display-rgb` | `right-full` |
+| Color View on both, TPS43 on left | `left-full` | `right-display-rgb` |
+| Color View and TPS43 on both | `left-full` | `right-full` |
+| Left Color View, right TPS43 | `left-display-rgb` | `right-tps-rgb` |
+| Left TPS43, right Color View | `left-tps-rgb` | `right-display-rgb` |
+| TPS43 on both, no displays | `left-tps-rgb` | `right-tps-rgb` |
+| Left Color View, right with neither module | `left-display-rgb` | `right-rgb` |
+| Left TPS43, right with neither module | `left-tps-rgb` | `right-rgb` |
+| Left with both modules, right with neither | `left-full` | `right-rgb` |
+| Neither module on either half, RGB needed | `left-rgb` if fitted, otherwise `left-core` | `right-rgb` |
+| Neither module on either half, no RGB | `left-core` | `right-core` |
 
-Names start with `silakka-mod-`. Flash `settings-reset` to both controllers when migrating from the old PCB/firmware or when clearing pairing/Studio state, then flash the selected left/right images. Resetting settings erases saved keymaps and Bluetooth bonds.
+File names start with `silakka-mod-` and end in `.uf2`. You can use `right-rgb` with the right LEDs unpopulated. It enables ZMK's split RGB commands for the left strip and also drives the right strip when fitted. All right images with `rgb` or `full` enable those commands. Select the image for each side independently using the table.
+
+For routine updates, flash the two selected images. Flash `silakka-mod-settings-reset.uf2` to both controllers first when migrating from the original PCB/firmware or when clearing pairing and Studio state. Resetting settings erases saved keymaps and Bluetooth bonds.
 
 The left TPS sends input through ZMK input-split channel 0; the right TPS is handled locally. The right central includes the receiver even in the non-TPS variants, so the combinations above do not require matching feature suffixes.
+
+## Color View status screens
+
+| Side | Status shown |
+| --- | --- |
+| Left | Left battery percentage and Bluetooth link to the right half |
+| Right | Right battery percentage, host USB/Bluetooth status and profile, active layer, and WPM |
+
+Each screen displays its local status even when the other half has no screen. The design uses a compact status layout based on [Color View](https://github.com/PandaKBLab/color-view/blob/main/docs/display-layouts.md) and the per-side layouts in [Sofle Mod](https://github.com/PandaKBLab/sofle-mod-zmk-config). VCOM maintenance continues independently of UI updates and RGB power.
 
 ## Default keymap
 
@@ -60,6 +82,6 @@ Color View retains the existing dedicated driver/serial-VCOM maintenance. Deep s
 
 ## Dependencies
 
-ZMK and Zephyr remain pinned to the previously building revisions. TPS support uses [geeksville/zmk_driver_azoteq](https://github.com/geeksville/zmk_driver_azoteq) at `66d510249d139569a4060c35bd78c6a2159f83ed`, with optional reset GPIO, RDY interrupts, taps, drag and two-finger scrolling.
+ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) retains the pinned upstream gesture settings and includes the cold-boot RDY interrupt fix.
 
-GitHub Actions builds all eight left/right feature combinations plus settings-reset. Firmware sources and build outputs are kept on GitHub.
+GitHub Actions builds all ten left/right images plus settings-reset. Firmware sources and build outputs are kept on GitHub.
