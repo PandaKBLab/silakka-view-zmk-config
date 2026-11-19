@@ -7,7 +7,7 @@ if(CONFIG_PANDAKB_RGB_POWER)
 
   # Build the pinned upstream RGB engine with the Silakka power preference fix.
   # Apply the patch to a copy so the West checkout stays pristine.
-  find_program(SILAKKA_PATCH_EXECUTABLE patch REQUIRED)
+  find_package(Git REQUIRED)
   set(rgb_source "${APPLICATION_SOURCE_DIR}/src/rgb_underglow.c")
   set(rgb_build_dir "${CMAKE_CURRENT_BINARY_DIR}/rgb")
   set(rgb_patch "${CMAKE_CURRENT_SOURCE_DIR}/patches/zmk-rgb-power-preference.patch")
@@ -15,7 +15,9 @@ if(CONFIG_PANDAKB_RGB_POWER)
   configure_file("${rgb_source}" "${rgb_build_dir}/rgb_underglow.c" COPYONLY)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${rgb_patch}")
   execute_process(
-    COMMAND "${SILAKKA_PATCH_EXECUTABLE}" --batch --forward --fuzz=0 -p1 -i "${rgb_patch}"
+    COMMAND "${CMAKE_COMMAND}" -E env --unset=GIT_DIR --unset=GIT_WORK_TREE
+            "GIT_CEILING_DIRECTORIES=${CMAKE_CURRENT_BINARY_DIR}"
+            "${GIT_EXECUTABLE}" -c core.autocrlf=false apply --no-index --whitespace=nowarn "${rgb_patch}"
     WORKING_DIRECTORY "${rgb_build_dir}"
     COMMAND_ERROR_IS_FATAL ANY
   )
