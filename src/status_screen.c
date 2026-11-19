@@ -77,7 +77,7 @@ lv_obj_t *zmk_display_status_screen(void) {
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     caption(screen, "RIGHT / CENTRAL", 8, 28);
 #else
-    caption(screen, "LEFT / PERIPHERAL", 8, 28);
+    caption(screen, "LEFT / SPLIT", 8, 28);
 #endif
 
     caption(screen, "BATTERY", 8, 48);
@@ -95,7 +95,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_text_color(layer_label, lv_color_white(), 0);
     lv_obj_set_width(layer_label, 112);
     lv_label_set_long_mode(layer_label, LV_LABEL_LONG_WRAP);
-    lv_obj_set_pos(layer_label, 8, 99);
+    lv_obj_set_pos(layer_label, 8, 98);
     silakka_layer_init();
 
     /* ZMK's WPM widget places its value at its parent's bottom-right. */
