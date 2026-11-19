@@ -11,8 +11,8 @@
     pinctrl-0 = <&sv_rgb_default>; pinctrl-1 = <&sv_rgb_sleep>; pinctrl-names = "default", "sleep";
     sv_strip: led_strip@0 {
         compatible = "worldsemi,ws2812-spi"; reg = <0>; spi-max-frequency = <4000000>;
-        /* SK6812MINI-E: 2 us per symbol, with 0.25 us / 0.75 us high. */
-        spi-one-frame = <0xe0>; spi-zero-frame = <0x80>; reset-delay = <100>;
+        /* Match ZMK Uno: leave MOSI low until the first timed pulse. */
+        spi-one-frame = <0x70>; spi-zero-frame = <0x40>; reset-delay = <100>;
         chain-length = <27>; color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
     };
 };

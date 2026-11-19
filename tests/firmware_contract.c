@@ -20,8 +20,8 @@ DT_FOREACH_CHILD(DT_PATH(keymap), CHECK_LAYER)
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_strip), okay)
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_strip), chain_length) == 27, "27 LEDs per half");
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_strip), spi_max_frequency) == 4000000 &&
-                 DT_PROP(DT_NODELABEL(sv_strip), spi_zero_frame) == 0x80 &&
-                 DT_PROP(DT_NODELABEL(sv_strip), spi_one_frame) == 0xe0 &&
+                 DT_PROP(DT_NODELABEL(sv_strip), spi_zero_frame) == 0x40 &&
+                 DT_PROP(DT_NODELABEL(sv_strip), spi_one_frame) == 0x70 &&
                  DT_PROP(DT_NODELABEL(sv_strip), reset_delay) >= 100,
              "Preserve SK6812MINI-E symbol and latch timing");
 #endif

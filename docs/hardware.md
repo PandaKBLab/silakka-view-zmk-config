@@ -93,7 +93,7 @@ P0.06 ----------------------> first LED DIN
 
 P1.02 low enables RGB; high disconnects it. The pull-up keeps RGB off through reset. nice!nano v2 internal P0.13 is held high by a GPIO hog to keep AUX on, independently of stored external-power settings.
 
-SPI3 emits eight SPI clocks per SK6812MINI-E data bit at 4 MHz. This gives a 2.0 µs symbol period, a 0.25 µs high pulse for zero, a 0.75 µs high pulse for one, and a 100 µs latch interval. These durations meet the limits in the [SK6812MINI-E timing table](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf#page=7).
+SPI3 emits eight SPI clocks per SK6812MINI-E data bit at 4 MHz. This gives a 2.0 µs symbol period, a 0.25 µs high pulse for zero, a 0.75 µs high pulse for one, and a 100 µs latch interval. Each SPI byte starts and ends low. The encoding matches the [ZMK Uno reference](https://github.com/zmkfirmware/zmk/blob/4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85/app/boards/shields/zmk_uno/zmk_uno.dtsi) and the durations meet the limits in the [SK6812MINI-E timing table](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf#page=7).
 
 The chosen LED device is a serialized power-control wrapper around the SPI3 strip:
 1. Enable: DIN low, enable Q1/Q2, wait 1 ms, then send the frame.
