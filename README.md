@@ -67,7 +67,7 @@ Eight layers are retained: QWERTY, Function, Symbols, Navigation, Numpad, Media/
 - Function + left G toggles Gaming; the corresponding thumb key returns to QWERTY.
 - Five-way defaults to arrows and Enter; encoder defaults to volume and mute.
 - Media/RGB layer: left home-row six keys toggle RGB, dim, brighten, change effect, decrease hue and increase hue.
-- Fresh settings default to RGB on at 5% effective brightness. The solid and color-cycle effects use a 3–15% range so low values saved before the update remain visible. Hold the right middle thumb key (Fn) and left R together, then press the leftmost home-row key (Ctrl on QWERTY) to toggle RGB.
+- Fresh settings default to RGB on at 5% effective brightness. The solid and color-cycle effects use a 4–15% range so low values saved before the update remain visible. Hold the right middle thumb key (Fn) and left R together, then press the leftmost home-row key (Ctrl on QWERTY) to toggle RGB.
 - The RGB on/off choice is written immediately on each connected half that runs an RGB image. On boot, each half loads its saved choice before powering its LEDs. Idle blanking is temporary and does not change the saved choice. Change RGB while both halves are connected to update both.
 - Studio does not require an unlock key.
 
