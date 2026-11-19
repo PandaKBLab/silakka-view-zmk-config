@@ -56,7 +56,7 @@ The left TPS sends input through ZMK input-split channel 0; the right TPS is han
 | Left | Left battery percentage and Bluetooth link to the right half |
 | Right | Right battery percentage, host USB/Bluetooth status and profile, active layer, and WPM |
 
-Each screen displays its local status even when the other half has no screen. The design uses a compact status layout based on [Color View](https://github.com/PandaKBLab/color-view/blob/main/docs/display-layouts.md) and the per-side layouts in [Sofle Mod](https://github.com/PandaKBLab/sofle-mod-zmk-config). VCOM maintenance continues independently of UI updates and RGB power.
+Both Color View screens are rotated 180°. Each screen displays its local status even when the other half has no screen. The design uses a compact status layout based on [Color View](https://github.com/PandaKBLab/color-view/blob/main/docs/display-layouts.md) and the per-side layouts in [Sofle Mod](https://github.com/PandaKBLab/sofle-mod-zmk-config). VCOM maintenance continues independently of UI updates and RGB power.
 
 ## Default keymap
 
@@ -67,7 +67,8 @@ Eight layers are retained: QWERTY, Function, Symbols, Navigation, Numpad, Media/
 - Function + left G toggles Gaming; the corresponding thumb key returns to QWERTY.
 - Five-way defaults to arrows and Enter; encoder defaults to volume and mute.
 - Media/RGB layer: left home-row six keys toggle RGB, dim, brighten, change effect, decrease hue and increase hue.
-- RGB starts off after settings reset, with a 15% maximum brightness. Saved RGB settings may override the initial state.
+- Fresh settings default to RGB on, with a 15% maximum brightness. Hold the right middle thumb key and press left R to enter Media/RGB, then press left A to toggle RGB.
+- The RGB on/off choice is written immediately on each connected half that runs an RGB image. On boot, each half loads its saved choice before powering its LEDs. Idle blanking is temporary and does not change the saved choice. Change RGB while both halves are connected to update both.
 - Studio does not require an unlock key.
 
 ## Pins, power and validation

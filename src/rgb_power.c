@@ -9,7 +9,7 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/led_strip.h>
-#include <zmk/rgb_underglow.h>
+#include <pandakb/rgb_power.h>
 
 #define SV_RGB_COUNT DT_INST_PROP(0, chain_length)
 struct sv_rgb_config {
@@ -26,13 +26,9 @@ struct sv_rgb_data {
 static int sv_update(const struct device *dev, struct led_rgb *pixels, size_t count) {
     const struct sv_rgb_config *cfg = dev->config;
     struct sv_rgb_data *data = dev->data;
-    bool on = false;
     int ret = 0;
     k_mutex_lock(&data->lock, K_FOREVER);
-    if (zmk_rgb_underglow_get_state(&on) < 0) {
-        on = false;
-    }
-    if (!on) {
+    if (!sv_rgb_output_enabled()) {
         if (data->powered) {
             memset(data->black, 0, sizeof(data->black));
             ret = led_strip_update_rgb(cfg->strip, data->black, SV_RGB_COUNT);

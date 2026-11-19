@@ -1,0 +1,210 @@
+diff --git a/rgb_underglow.c b/rgb_underglow.c
+--- a/rgb_underglow.c
++++ b/rgb_underglow.c
+@@ -8,6 +8,7 @@
+ #include <zephyr/init.h>
+ #include <zephyr/kernel.h>
+ #include <zephyr/settings/settings.h>
++#include <zephyr/sys/atomic.h>
+ 
+ #include <math.h>
+ #include <stdlib.h>
+@@ -18,6 +19,7 @@
+ #include <drivers/ext_power.h>
+ 
+ #include <zmk/rgb_underglow.h>
++#include <pandakb/rgb_power.h>
+ 
+ #include <zmk/activity.h>
+ #include <zmk/usb.h>
+@@ -65,7 +67,16 @@
+ static struct led_rgb pixels[STRIP_NUM_PIXELS];
+ 
+ static struct rgb_underglow_state state;
++static atomic_t rgb_awake = ATOMIC_INIT(1);
++static atomic_t rgb_settings_ready = ATOMIC_INIT(!IS_ENABLED(CONFIG_SETTINGS));
+ 
++/* state.on is the stored preference; idle only gates the strip output. */
++bool sv_rgb_output_enabled(void) {
++    return atomic_get(&rgb_settings_ready) && atomic_get(&rgb_awake) && state.on;
++}
++
++static void rgb_apply_output(void);
++
+ #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER)
+ static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
+ #endif
+@@ -176,6 +187,10 @@
+ }
+ 
+ static void zmk_rgb_underglow_tick(struct k_work *work) {
++    if (!sv_rgb_output_enabled()) {
++        return;
++    }
++
+     switch (state.current_effect) {
+     case UNDERGLOW_EFFECT_SOLID:
+         zmk_rgb_underglow_effect_solid();
+@@ -200,7 +215,7 @@
+ K_WORK_DEFINE(underglow_tick_work, zmk_rgb_underglow_tick);
+ 
+ static void zmk_rgb_underglow_tick_handler(struct k_timer *timer) {
+-    if (!state.on) {
++    if (!sv_rgb_output_enabled()) {
+         return;
+     }
+ 
+@@ -219,25 +234,49 @@
+             return -EINVAL;
+         }
+ 
+-        rc = read_cb(cb_arg, &state, sizeof(state));
+-        if (rc >= 0) {
+-            if (state.on) {
+-                k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
+-            }
+-
+-            return 0;
++        struct rgb_underglow_state saved;
++        rc = read_cb(cb_arg, &saved, sizeof(saved));
++        if (rc < 0) {
++            return rc;
+         }
+-
+-        return rc;
++        if (rc != sizeof(saved)) {
++            return -EINVAL;
++        }
++        state = saved;
++        state.animation_step = 0;
++        return 0;
+     }
+ 
+     return -ENOENT;
+ }
+ 
+-SETTINGS_STATIC_HANDLER_DEFINE(rgb_underglow, "rgb/underglow", NULL, rgb_settings_set, NULL, NULL);
++static int rgb_settings_commit(void) {
++    atomic_set(&rgb_settings_ready, 1);
++    rgb_apply_output();
++    return 0;
++}
+ 
++SETTINGS_STATIC_HANDLER_DEFINE(rgb_underglow, "rgb/underglow", NULL, rgb_settings_set,
++                               rgb_settings_commit, NULL);
++#endif
++
++static int rgb_save_state_now(void) {
++#if IS_ENABLED(CONFIG_SETTINGS)
++    struct rgb_underglow_state saved = state;
++    saved.animation_step = 0;
++    int rc = settings_save_one("rgb/underglow/state", &saved, sizeof(saved));
++    if (rc < 0) {
++        LOG_ERR("Failed to save RGB settings (%d)", rc);
++    }
++    return rc;
++#else
++    return 0;
++#endif
++}
++
++#if IS_ENABLED(CONFIG_SETTINGS)
+ static void zmk_rgb_underglow_save_state_work(struct k_work *_work) {
+-    settings_save_one("rgb/underglow/state", &state, sizeof(state));
++    rgb_save_state_now();
+ }
+ 
+ static struct k_work_delayable underglow_save_work;
+@@ -270,10 +309,10 @@
+ #endif
+ 
+ #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+-    state.on = zmk_usb_is_powered();
++    atomic_set(&rgb_awake, zmk_usb_is_powered());
+ #endif
+ 
+-    if (state.on) {
++    if (sv_rgb_output_enabled()) {
+         k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
+     }
+ 
+@@ -312,9 +351,8 @@
+ 
+     state.on = true;
+     state.animation_step = 0;
+-    k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
+-
+-    return zmk_rgb_underglow_save_state();
++    rgb_apply_output();
++    return rgb_save_state_now();
+ }
+ 
+ static void zmk_rgb_underglow_off_handler(struct k_work *work) {
+@@ -327,6 +365,15 @@
+ 
+ K_WORK_DEFINE(underglow_off_work, zmk_rgb_underglow_off_handler);
+ 
++static void rgb_apply_output(void) {
++    if (sv_rgb_output_enabled()) {
++        k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
++    } else {
++        k_timer_stop(&underglow_tick);
++        k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &underglow_off_work);
++    }
++}
++
+ int zmk_rgb_underglow_off(void) {
+     if (!led_strip)
+         return -ENODEV;
+@@ -340,12 +387,9 @@
+     }
+ #endif
+ 
+-    k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &underglow_off_work);
+-
+-    k_timer_stop(&underglow_tick);
+     state.on = false;
+-
+-    return zmk_rgb_underglow_save_state();
++    rgb_apply_output();
++    return rgb_save_state_now();
+ }
+ 
+ int zmk_rgb_underglow_calc_effect(int direction) {
+@@ -462,33 +506,11 @@
+ 
+ #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||                                          \
+     IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+-struct rgb_underglow_sleep_state {
+-    bool is_awake;
+-    bool rgb_state_before_sleeping;
+-};
+-
+ static int rgb_underglow_auto_state(bool target_wake_state) {
+-    static struct rgb_underglow_sleep_state sleep_state = {
+-        is_awake : true,
+-        rgb_state_before_sleeping : false
+-    };
+-
+-    // wake up event while awake, or sleep event while sleeping -> no-op
+-    if (target_wake_state == sleep_state.is_awake) {
+-        return 0;
+-    }
+-    sleep_state.is_awake = target_wake_state;
+-
+-    if (sleep_state.is_awake) {
+-        if (sleep_state.rgb_state_before_sleeping) {
+-            return zmk_rgb_underglow_on();
+-        } else {
+-            return zmk_rgb_underglow_off();
+-        }
+-    } else {
+-        sleep_state.rgb_state_before_sleeping = state.on;
+-        return zmk_rgb_underglow_off();
++    if (atomic_set(&rgb_awake, target_wake_state) != target_wake_state) {
++        rgb_apply_output();
+     }
++    return 0;
+ }
+ 
+ static int rgb_underglow_event_listener(const zmk_event_t *eh) {

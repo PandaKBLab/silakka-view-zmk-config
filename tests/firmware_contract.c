@@ -25,9 +25,13 @@ BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_strip), chain_length) == 27, "27 LEDs per h
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_rgb_power), enable_gpios) == 2, "RGB gate is P1.02");
 BUILD_ASSERT(DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_rgb_power), enable_gpios), DT_NODELABEL(gpio1)), "RGB gate uses port 1");
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER), "RGB must not cut AUX");
+BUILD_ASSERT(IS_ENABLED(CONFIG_SETTINGS), "RGB power preference must survive power cycling");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START), "Enable RGB on a fresh setup");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE), "Keep idle blanking");
 #endif
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_display), okay)
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(spi2), cs_gpios) == 1, "LCD CS is P1.01");
+BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_display), mount_rotation) == 180, "Rotate both Color View screens");
 BUILD_ASSERT(IS_ENABLED(CONFIG_PANDAKB_DH06), "Color View needs its LCD/VCOM driver");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM), "Color View needs its status UI");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE), "Show local battery");
