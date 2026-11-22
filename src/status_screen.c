@@ -59,7 +59,7 @@ static void status_style(lv_obj_t *label, lv_align_t align, int x) {
 static lv_obj_t *key_cell(lv_obj_t *parent, unsigned x, unsigned y, bool auxiliary) {
     lv_obj_t *label = lv_label_create(parent);
     lv_label_set_long_mode(label, LV_LABEL_LONG_CLIP);
-    lv_obj_set_size(label, 19, 12);
+    lv_obj_set_size(label, 19, 13);
     lv_obj_set_pos(label, x, y);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_text_font(label, &lv_font_montserrat_8, 0);

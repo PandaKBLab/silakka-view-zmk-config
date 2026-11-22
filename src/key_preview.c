@@ -61,6 +61,10 @@ static void key_label(uint32_t code, char label[4]) {
             snprintf(label, 4, "F%u", usage - 57);
             return;
         }
+        if (usage >= 104 && usage <= 115) {
+            snprintf(label, 4, "F%u", usage - 91);
+            return;
+        }
         if (usage >= 89 && usage <= 97) {
             label[0] = 'K';
             label[1] = '1' + usage - 89;
@@ -125,10 +129,10 @@ static void binding_label(const struct zmk_behavior_binding *binding, char label
         snprintf(label, 4, "%c%u", IS_BEHAVIOR(binding, mo) ? 'L' : 'T',
                  (unsigned)(binding->param1 % 100));
     } else if (IS_BEHAVIOR(binding, bt)) {
-        if (binding->param1 == BT_SEL) {
+        if (binding->param1 == BT_SEL_CMD) {
             snprintf(label, 4, "B%u", (unsigned)(binding->param2 % 99) + 1);
         } else {
-            strcpy(label, binding->param1 == BT_CLR ? "Clr" : "BT");
+            strcpy(label, binding->param1 == BT_CLR_CMD ? "Clr" : "BT");
         }
     } else if (IS_BEHAVIOR(binding, out)) {
         strcpy(label, binding->param1 == OUT_USB ? "USB" : binding->param1 == OUT_BLE ? "BLE" : "Out");
