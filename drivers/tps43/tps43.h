@@ -1,6 +1,7 @@
 #pragma once
 
 #include <zephyr/device.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
@@ -266,8 +267,7 @@ struct tps43_drv_data {
     struct gpio_callback rdy_cb;
     struct k_work work;
 
-    bool device_ready;
-    bool initialized;
+    atomic_t initialized;
     bool drag_active;
     bool suspended;
     bool touching;

@@ -49,14 +49,17 @@ For routine updates, flash the two selected images. Flash `silakka-mod-settings-
 
 The left TPS sends input through ZMK input-split channel 0; the right TPS is handled locally. The right central includes the receiver even in the non-TPS variants, so the combinations above do not require matching feature suffixes.
 
-## Color View status screens
+## Full firmware and optional hardware
 
-| Side | Status shown |
-| --- | --- |
-| Left | Left battery percentage and Bluetooth link to the right half |
-| Right | Right battery percentage, host USB/Bluetooth status and profile, active layer, and WPM |
+For a pair with displays and RGB, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. A low-priority startup thread probes the module separately from keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
 
-Both Color View screens are rotated 180°. Each screen displays its local status even when the other half has no screen. The design uses a compact status layout based on [Color View](https://github.com/PandaKBLab/color-view/blob/main/docs/display-layouts.md) and the per-side layouts in [Sofle Mod](https://github.com/PandaKBLab/sofle-mod-zmk-config). VCOM maintenance continues independently of UI updates and RGB power.
+Firmware without TPS43 support omits the driver and its startup probe. Firmware without Color View support also avoids SPI display traffic.
+
+## Color View key preview
+
+Both screens are rotated 180°. Each shows the active layer and local battery, plus host status on the right or split status on the left. The grid shows the effective values of the 27 local keys, with a separate row for the left five-way switch (up, down, left, right, press) or the right encoder press.
+
+The right reads the live ZMK keymap, including Studio updates and transparent-key fallbacks. It sends the left-side legends over the encrypted split link. Before synchronization, the left shows the factory base layer. Legends use up to three characters, including `Esc`, `F12`, `C` for Control in shortcuts and `K` for numpad digits. Compound and custom behaviors use abbreviated labels.
 
 ## Default keymap
 

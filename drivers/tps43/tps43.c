@@ -72,28 +72,6 @@ static int read_sequence_registers(const struct device *dev, uint16_t reg, void 
  * @param val Pointer to variable to store the read value
  * @return 0 on success, negative error code on failure
  */
-static int tps43_i2c_read_reg16(const struct device *dev, uint16_t reg, uint16_t *val)
-{
-    const struct tps43_config *config = dev->config;
-    uint8_t buf[2];
-    // forms 2-byte register address: (MSB, LSB)
-    // MSB: shift right by 8 bits (0x2F00 -> 0x2F)
-    // LSB: bitwise AND with mask - mask leaves only lower byte (0x2F00 -> 0x00)
-    uint8_t reg_buf[2] = {reg >> 8, reg & 0xFF};
-    int ret;
-
-    // writes register address (reg_buf) and reads 2 bytes of data (into buffer buf)
-    ret = i2c_write_read_dt(&config->i2c_bus, reg_buf, sizeof(reg_buf), buf, sizeof(buf));
-    if (ret < 0) {
-        LOG_ERR("Register 0x%04x read error: %d", reg, ret);
-        return ret;
-    }
-
-    // converts big-endian data (MSB first) back to 16-bit value
-    *val = (buf[0] << 8) | buf[1];
-    return 0;
-}
-
 /**
  * @brief Writes a 16-bit value to trackpad register via I2C
  *
@@ -528,26 +506,6 @@ done:
 
     // Release semaphore after completing all I2C operations
     k_sem_give(&drv_data->lock);
-}
-
-/**
- * @brief Resets driver internal state values
- *
- * Initializes all driver state flags to initial values.
- * Used during initialization and device reset.
- *
- * @param dev Pointer to trackpad device
- * @return 0 on success
- */
-static int tps43_reset_values(const struct device *dev) {
-    struct tps43_drv_data *drv_data = dev->data;
-
-    drv_data->device_ready = false;
-    drv_data->initialized = false;
-    drv_data->drag_active = false;
-
-    LOG_INF("Values reset");
-    return 0;
 }
 
 /**
@@ -998,20 +956,19 @@ static int tps43_configure_device(const struct device *dev) {
  * @return 0 on success, negative error code on failure
  */
 static int check_reset_and_reconfigure(const struct device *dev) {
-    struct tps43_drv_data *drv_data = dev->data;
     int ret;
     uint8_t sys_info = 0;
     uint8_t wait_count = 0;
-    const uint8_t max_wait_count = 50;
+    const uint8_t max_wait_count = 15;
 
     // Wait for device readiness (the first few reads may fail until device is up)
     do {
-        ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_INFO_0, &sys_info);
+        ret = tps43_i2c_read_reg8_w_err(dev, TPS43_REG_SYSTEM_INFO_0, &sys_info, false);
         if (ret < 0) {
             k_sleep(K_MSEC(100));
             wait_count++;
             if (wait_count >= max_wait_count) {
-                LOG_ERR("Device not responding after %d ms", wait_count * 100);
+                LOG_DBG("No TPS43 response after %d ms", wait_count * 100);
                 return -ETIMEDOUT;
             }
         }
@@ -1036,8 +993,6 @@ static int check_reset_and_reconfigure(const struct device *dev) {
         return ret;
     }
 
-    drv_data->device_ready = true;
-
     return 0;
 }
 
@@ -1052,320 +1007,25 @@ static int tps43_set_suspend(const struct device *dev, bool suspend) {
     return tps43_set_suspend_internal(dev, suspend, false);
 }
 
-static void tps43_dump_registers(const struct device *dev) {
-    uint8_t reg8;
-    uint16_t reg16;
-    int ret = 0;
-    int read_ret;
-
-    LOG_INF("Dumping TPS43 registers");
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_INFO_0, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_INFO_0 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_INFO_0, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_INFO_1, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_INFO_1 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_INFO_1, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_CONTROL_0, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_CONTROL_0 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_CONTROL_0, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_CONTROL_1, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_CONTROL_1 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_CONTROL_1, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_CONFIG_0, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_CONFIG_0 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_CONFIG_0, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_CONFIG_1, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SYSTEM_CONFIG_1 (0x%04X): 0x%02X", TPS43_REG_SYSTEM_CONFIG_1, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_GLOBAL_ATI_C, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("GLOBAL_ATI_C (0x%04X): 0x%02X", TPS43_REG_GLOBAL_ATI_C, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_ATI_TARGET, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ATI_TARGET (0x%04X): 0x%04X", TPS43_REG_ATI_TARGET, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_REF_DRIFT_LIMIT, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REF_DRIFT_LIMIT (0x%04X): 0x%02X", TPS43_REG_REF_DRIFT_LIMIT, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_REATI_LOWER_LIMIT, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REATI_LOWER_LIMIT (0x%04X): 0x%02X", TPS43_REG_REATI_LOWER_LIMIT, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_REATI_UPPER_LIMIT, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REATI_UPPER_LIMIT (0x%04X): 0x%02X", TPS43_REG_REATI_UPPER_LIMIT, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_MAX_COUNT_LIMIT, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("MAX_COUNT_LIMIT (0x%04X): 0x%04X", TPS43_REG_MAX_COUNT_LIMIT, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_ATI_RETRY_TIME, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ATI_RETRY_TIME (0x%04X): 0x%02X", TPS43_REG_ATI_RETRY_TIME, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_REPORT_RATE_ACTIVE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REPORT_RATE_ACTIVE (0x%04X): 0x%04X", TPS43_REG_REPORT_RATE_ACTIVE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_REPORT_RATE_IDLE_TOUCH, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REPORT_RATE_IDLE_TOUCH (0x%04X): 0x%04X", TPS43_REG_REPORT_RATE_IDLE_TOUCH, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_REPORT_RATE_IDLE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REPORT_RATE_IDLE (0x%04X): 0x%04X", TPS43_REG_REPORT_RATE_IDLE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_REPORT_RATE_LP1, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REPORT_RATE_LP1 (0x%04X): 0x%04X", TPS43_REG_REPORT_RATE_LP1, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_REPORT_RATE_LP2, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REPORT_RATE_LP2 (0x%04X): 0x%04X", TPS43_REG_REPORT_RATE_LP2, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_TIMEOUT_ACTIVE, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TIMEOUT_ACTIVE (0x%04X): 0x%02X", TPS43_REG_TIMEOUT_ACTIVE, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_TIMEOUT_IDLE_TOUCH, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TIMEOUT_IDLE_TOUCH (0x%04X): 0x%02X", TPS43_REG_TIMEOUT_IDLE_TOUCH, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_TIMEOUT_IDLE, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TIMEOUT_IDLE (0x%04X): 0x%02X", TPS43_REG_TIMEOUT_IDLE, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_TIMEOUT_LP1, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TIMEOUT_LP1 (0x%04X): 0x%02X", TPS43_REG_TIMEOUT_LP1, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_REF_UPDATE_TIME, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("REF_UPDATE_TIME (0x%04X): 0x%02X", TPS43_REG_REF_UPDATE_TIME, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_XY_STATIC_BETA, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("XY_STATIC_BETA (0x%04X): 0x%02X", TPS43_REG_XY_STATIC_BETA, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_ALP_COUNT_BETA, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ALP_COUNT_BETA (0x%04X): 0x%02X", TPS43_REG_ALP_COUNT_BETA, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_ALP1_LTA_BETA, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ALP1_LTA_BETA (0x%04X): 0x%02X", TPS43_REG_ALP1_LTA_BETA, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_ALP2_LTA_BETA, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ALP2_LTA_BETA (0x%04X): 0x%02X", TPS43_REG_ALP2_LTA_BETA, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_XY_DYNAMIC_FILTER_BOTTOM, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("XY_DYNAMIC_FILTER_BOTTOM (0x%04X): 0x%02X", TPS43_REG_XY_DYNAMIC_FILTER_BOTTOM, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_XY_DYNAMIC_FILTER_LOWER, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("XY_DYNAMIC_FILTER_LOWER (0x%04X): 0x%02X", TPS43_REG_XY_DYNAMIC_FILTER_LOWER, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_XY_DYNAMIC_FILTER_UPPER, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("XY_DYNAMIC_FILTER_UPPER (0x%04X): 0x%04X", TPS43_REG_XY_DYNAMIC_FILTER_UPPER, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_X_RESOLUTION, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("X_RESOLUTION (0x%04X): 0x%04X", TPS43_REG_X_RESOLUTION, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_Y_RESOLUTION, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("Y_RESOLUTION (0x%04X): 0x%04X", TPS43_REG_Y_RESOLUTION, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_TAP_TIME, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TAP_TIME (0x%04X): %u ms", TPS43_REG_TAP_TIME, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_TAP_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("TAP_DISTANCE (0x%04X): %u px", TPS43_REG_TAP_DISTANCE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_HOLD_TIME, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("HOLD_TIME (0x%04X): %u ms", TPS43_REG_HOLD_TIME, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_SWIPE_INITIAL_TIME, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SWIPE_INITIAL_TIME (0x%04X): %u ms", TPS43_REG_SWIPE_INITIAL_TIME, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_SWIPE_INITIAL_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SWIPE_INITIAL_DISTANCE (0x%04X): %u px", TPS43_REG_SWIPE_INITIAL_DISTANCE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_SWIPE_CONSECUTIVE_TIME, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SWIPE_CONSECUTIVE_TIME (0x%04X): %u ms", TPS43_REG_SWIPE_CONSECUTIVE_TIME, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_SWIPE_CONSECUTIVE_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SWIPE_CONSECUTIVE_DISTANCE (0x%04X): %u px", TPS43_REG_SWIPE_CONSECUTIVE_DISTANCE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SWIPE_ANGLE, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SWIPE_ANGLE (0x%04X): 0x%02X", TPS43_REG_SWIPE_ANGLE, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_SCROLL_INITIAL_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SCROLL_INITIAL_DISTANCE (0x%04X): %u px", TPS43_REG_SCROLL_INITIAL_DISTANCE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg8(dev, TPS43_REG_SCROLL_ANGLE, &reg8);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("SCROLL_ANGLE (0x%04X): 0x%02X", TPS43_REG_SCROLL_ANGLE, reg8);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_ZOOM_INITIAL_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ZOOM_INITIAL_DISTANCE (0x%04X): %u px", TPS43_REG_ZOOM_INITIAL_DISTANCE, reg16);
-    }
-
-    read_ret = tps43_i2c_read_reg16(dev, TPS43_REG_ZOOM_CONSECUTIVE_DISTANCE, &reg16);
-    ret |= read_ret;
-    if (read_ret == 0) {
-        LOG_INF("ZOOM_CONSECUTIVE_DISTANCE (0x%04X): %u px", TPS43_REG_ZOOM_CONSECUTIVE_DISTANCE, reg16);
-    }
-
-    if (ret != 0) {
-        LOG_WRN("error: some reads failed...");
-    }
-
-    tps43_end_communication_window(dev);
-}
-
-/**
- * @brief Initializes TPS43 trackpad driver
- *
- * Performs full driver initialization: checks I2C bus availability,
- * performs hardware reset via GPIO RST (if connected), waits for device
- * readiness, configures trackpad registers and sets up GPIO RDY interrupts.
- * Also initializes power management system when necessary.
- *
- * @param dev Pointer to trackpad device
- * @return 0 on success, negative error code on failure
- */
+/* Set up local state synchronously. Bus I/O runs in the startup thread. */
 static int tps43_init(const struct device *dev) {
-
-    struct tps43_drv_data *drv_data = dev->data;
     const struct tps43_config *config = dev->config;
-    int ret;
-
-    drv_data->dev = dev;
-
-    LOG_INF("=== Azoteq tps43 driver for device %s ===", dev->name);
-
-    // Check I2C bus
-    if (!device_is_ready(config->i2c_bus.bus)) {
-        LOG_ERR("I2C bus not available");
+    struct tps43_drv_data *drv_data = dev->data;
+    if (!i2c_is_ready_dt(&config->i2c_bus)) {
         return -ENODEV;
     }
 
-    LOG_INF("I2C bus: %s", config->i2c_bus.bus->name);
-    LOG_INF("I2C address: 0x%02x", config->i2c_bus.addr);
+    drv_data->dev = dev;
+    k_sem_init(&drv_data->lock, 1, 1);
+    k_work_init(&drv_data->work, tps43_work_handler);
+    return 0;
+}
 
-    ret = tps43_reset_values(dev);
-    if (ret != 0) {
-        LOG_ERR("Values reset error: %d", ret);
-        return ret;
-    }
+/* Run I2C startup off the boot path because the TPS43 is optional. */
+static int tps43_start(const struct device *dev) {
+    struct tps43_drv_data *drv_data = dev->data;
+    const struct tps43_config *config = dev->config;
+    int ret;
 
     // GPIO reset via hardware RST
     if (config->rst_gpio.port) {
@@ -1386,16 +1046,11 @@ static int tps43_init(const struct device *dev) {
     // check SHOW_RESET and configure
     ret = check_reset_and_reconfigure(dev);
     if (ret != 0) {
-        LOG_ERR("Device configuration error: %d", ret);
+        if (ret != -ETIMEDOUT) {
+            LOG_ERR("TPS43 startup failed: %d", ret);
+        }
         return ret;
     }
-
-    k_sem_init(&drv_data->lock, 1, 1);
-    k_work_init(&drv_data->work, tps43_work_handler);
-    drv_data->suspended = false;
-
-    // Complete the startup I2C reads before the worker can use the bus.
-    tps43_dump_registers(dev);
 
     if (config->rdy_gpio.port != NULL) {
         ret = gpio_pin_configure_dt(&config->rdy_gpio, GPIO_INPUT);
@@ -1424,19 +1079,14 @@ static int tps43_init(const struct device *dev) {
         }
     }
 
-    drv_data->initialized = true;
+    atomic_set(&drv_data->initialized, 1);
     LOG_INF("TPS43 driver successfully initialized");
     return 0;
 }
 
 
 #define TPS43_INIT(inst)                                                                             \
-    static struct tps43_drv_data tps43_##inst##_drvdata = {                                          \
-        .device_ready = false,                                                                       \
-        .initialized = false,                                                                        \
-        .drag_active = false,                                                                        \
-        .suspended = false,                                                                          \
-    };                                                                                               \
+    static struct tps43_drv_data tps43_##inst##_drvdata;                                               \
                                                                                                      \
     static const struct tps43_config tps43_##inst##_config = {                                       \
         .i2c_bus = I2C_DT_SPEC_INST_GET(inst),                                                       \
@@ -1503,6 +1153,27 @@ static int tps43_init(const struct device *dev) {
 
 DT_INST_FOREACH_STATUS_OKAY(TPS43_INIT)
 
+#define TPS43_STARTUP_DEVICE(inst) DEVICE_DT_INST_GET(inst),
+static const struct device *const tps43_devices[] = {
+    DT_INST_FOREACH_STATUS_OKAY(TPS43_STARTUP_DEVICE)
+};
+
+static void tps43_startup(void *unused1, void *unused2, void *unused3) {
+    ARG_UNUSED(unused1);
+    ARG_UNUSED(unused2);
+    ARG_UNUSED(unused3);
+
+    for (size_t i = 0; i < ARRAY_SIZE(tps43_devices); ++i) {
+        const struct device *dev = tps43_devices[i];
+        if (device_is_ready(dev)) {
+            tps43_start(dev);
+        }
+    }
+}
+
+K_THREAD_DEFINE(tps43_startup_thread, 2048, tps43_startup, NULL, NULL, NULL,
+                K_PRIO_PREEMPT(8), 0, 0);
+
 /**
  * @brief Public function to manage trackpad sleep mode
  *
@@ -1517,5 +1188,10 @@ int tps43_set_sleep(const struct device *dev, bool sleep) {
     if (dev == NULL) {
         return -EINVAL;
     }
+    const struct tps43_drv_data *drv_data = dev->data;
+    if (!device_is_ready(dev) || !atomic_get(&drv_data->initialized)) {
+        return 0;
+    }
+
     return tps43_set_suspend(dev, sleep);
 }
