@@ -254,7 +254,8 @@ static void preview_link_thread(void *unused1, void *unused2, void *unused3) {
     ARG_UNUSED(unused3);
 
     while (true) {
-        k_sem_take(&preview_changed, K_MSEC(transmit()));
+        const int wait_ms = transmit();
+        k_sem_take(&preview_changed, K_MSEC(wait_ms));
     }
 }
 

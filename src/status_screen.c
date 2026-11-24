@@ -119,8 +119,8 @@ static void refresh_preview(lv_timer_t *timer) {
             memcpy(label, next.labels[i], SV_PREVIEW_LABEL_SIZE);
             size_t length = strlen(label);
             while (length > 1 &&
-                   lv_text_get_width(label, length, &lv_font_montserrat_8, 0,
-                                     LV_TEXT_FLAG_NONE) > cell_width[i] - 1) {
+                   lv_text_get_width(label, length, &lv_font_montserrat_8, 0) >
+                       cell_width[i] - 1) {
                 label[--length] = 0;
             }
             lv_label_set_text(cells[i], label);
