@@ -15,5 +15,14 @@ struct sv_key_preview {
     char labels[SV_PREVIEW_KEYS][SV_PREVIEW_LABEL_SIZE];
 };
 
+static inline unsigned sv_preview_key_count(bool right) {
+    return right ? SV_PREVIEW_GRID_KEYS + 1 : SV_PREVIEW_KEYS;
+}
+
+unsigned sv_preview_position(unsigned index, bool right);
+
+/* LVGL calls are confined to the display queue. This hook is safe from link/input threads. */
+void sv_preview_wake_display(void);
+
 void sv_preview_build(struct sv_key_preview *preview, bool right);
 bool sv_preview_receive(struct sv_key_preview *preview);

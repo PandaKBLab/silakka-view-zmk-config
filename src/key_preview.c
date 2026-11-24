@@ -156,7 +156,7 @@ static void binding_label(const struct zmk_behavior_binding *binding, char label
     }
 }
 
-static unsigned key_position(unsigned index, bool right) {
+unsigned sv_preview_position(unsigned index, bool right) {
     if (index < 24) {
         return (index / 6) * 12 + (right ? 6 : 0) + index % 6;
     }
@@ -202,9 +202,9 @@ void sv_preview_build(struct sv_key_preview *preview, bool right) {
     memcpy(preview->layer, base_name, strnlen(base_name, sizeof(preview->layer)));
 #endif
 
-    const unsigned key_count = right ? SV_PREVIEW_GRID_KEYS + 1 : SV_PREVIEW_KEYS;
+    const unsigned key_count = sv_preview_key_count(right);
     for (unsigned i = 0; i < key_count; ++i) {
-        const unsigned position = key_position(i, right);
+        const unsigned position = sv_preview_position(i, right);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
         const struct zmk_behavior_binding *binding = effective_binding(position, layers, active);
 #else

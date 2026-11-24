@@ -57,9 +57,11 @@ Firmware without TPS43 support omits the driver and its startup probe. Firmware 
 
 ## Color View key preview
 
-Both screens are rotated 180°. Each shows the active layer and local battery, plus host status on the right or split status on the left. The grid shows the effective values of the 27 local keys, with a separate row for the left five-way switch (up, down, left, right, press) or the right encoder press.
+Each 180° screen projects the same physical key coordinates used by ZMK Studio. The preview follows the column stagger and thumb angles, with the left five-way switch as a cross and the right encoder press at its physical position. Captions are abbreviated to fit the smaller controls. The active layer, battery and connection indicators remain visible.
 
-The right reads the live ZMK keymap, including Studio updates and transparent-key fallbacks. It sends the left-side legends over the encrypted split link. Before synchronization, the left shows the factory base layer. Legends use up to three characters, including `Esc`, `F12`, `C` for Control in shortcuts and `K` for numpad digits. Compound and custom behaviors use abbreviated labels.
+Presses highlight the physical key in cyan. The release event clears the highlight. Each half draws its own highlights from its local matrix events, independently of split-link traffic. The display loop runs every 25 ms and only invalidated regions are redrawn. This is a scheduling interval; actual LCD response depends on the size of the update and hardware.
+
+The right resolves the current ZMK keymap, including transparent fall-through. Layer updates and Studio keymap notifications refresh the right preview and wake the split sender. The BLE link queues a complete label snapshot in a burst and applies it atomically on the left. It keeps the existing encrypted 20-byte packet format. Before synchronization or on disconnect, the left shows its factory base layer.
 
 ## Default keymap
 
