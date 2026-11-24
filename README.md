@@ -51,7 +51,19 @@ The left TPS sends input through ZMK input-split channel 0; the right TPS is han
 
 ## Full firmware and optional hardware
 
-For a pair with displays and RGB, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. A low-priority startup thread probes the module separately from keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
+For a pair with displays and RGB, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. The touchpad workqueue probes the module in the background during keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
+
+### TPS43 controls
+
+| Input | Action |
+| --- | --- |
+| Slide one finger | Move the pointer. |
+| Tap one finger and lift | Left-click. |
+| Hold one finger still for about 550 ms, then move | Drag. Lift to release. |
+| Tap two fingers and lift | Right-click. |
+| Slide two fingers | Scroll. The axis locks for that gesture and slow movement carries over between reports. |
+
+The right mount reverses raw X based on the installed-board test. Y and axis order are unchanged. The left keeps its original orientation.
 
 Firmware without TPS43 support omits the driver and its startup probe. Firmware without Color View support also avoids SPI display traffic.
 
@@ -88,6 +100,6 @@ Color View retains the existing dedicated driver/serial-VCOM maintenance. Deep s
 
 ## Dependencies
 
-ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) retains the pinned upstream gesture settings and includes the cold-boot RDY interrupt fix.
+ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) uses the Sofle Mod gesture tuning and includes the cold-boot RDY interrupt fix.
 
 GitHub Actions builds all ten left/right images plus settings-reset. Firmware sources and build outputs are kept on GitHub.

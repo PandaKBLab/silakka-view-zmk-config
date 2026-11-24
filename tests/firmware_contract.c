@@ -53,4 +53,10 @@ BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_WIDGET_PERIPHERAL_STATUS), "Left UI needs spl
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_tps), rdy_gpios) == 31, "TPS RDY is P0.31");
 BUILD_ASSERT(IS_ENABLED(CONFIG_INPUT_TPS43), "TPS builds must include the local TPS43 driver");
 BUILD_ASSERT(!DT_NODE_HAS_PROP(DT_NODELABEL(sv_tps), rst_gpios), "TPS NRST is NC");
+BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_tps), invert_x) ==
+                 IS_ENABLED(CONFIG_SHIELD_SILAKKA_VIEW_RIGHT),
+             "Only the right TPS43 needs X inversion");
+BUILD_ASSERT(!DT_PROP(DT_NODELABEL(sv_tps), invert_y) &&
+                 !DT_PROP(DT_NODELABEL(sv_tps), switch_xy),
+             "Keep TPS43 Y polarity and axis order");
 #endif

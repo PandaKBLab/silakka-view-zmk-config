@@ -10,7 +10,16 @@ concurrency:
   group: silakka-view-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  validate-tps43:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify TPS43 gestures, recovery and optional startup
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable tests/test_tps43.c -lm -o /tmp/silakka-tps43-test
+          /tmp/silakka-tps43-test
   build:
+    needs: validate-tps43
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
     with:
       build_matrix_path: build.yaml

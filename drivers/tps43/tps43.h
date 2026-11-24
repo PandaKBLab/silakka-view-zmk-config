@@ -1,11 +1,13 @@
 #pragma once
 
+#ifndef SV_TPS43_TEST
 #include <zephyr/device.h>
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
 #include <stdint.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -261,12 +263,34 @@ struct tps43_config {
     int16_t hold_time;
 };
 
+enum tps43_scroll_axis {
+    TPS43_SCROLL_NONE,
+    TPS43_SCROLL_HORIZONTAL,
+    TPS43_SCROLL_VERTICAL,
+};
+
 struct tps43_drv_data {
     const struct device *dev;
     struct k_sem lock;
     struct gpio_callback rdy_cb;
     struct k_work work;
+    struct k_work startup;
+    struct k_work_delayable watchdog;
+    bool release_pending;
+    bool hold_inhibited;
+    bool gesture_dragged;
+    bool right_pressed;
+    uint8_t gesture_fingers;
+    uint32_t tap_motion;
+    int64_t contact_started_at;
+    int64_t tap_debounce_until;
+    enum tps43_scroll_axis scroll_axis;
+    int16_t scroll_remainder;
+    uint8_t io_errors;
+    uint8_t recovery_attempts;
+    int64_t recovery_not_before;
 
+    bool device_ready;
     atomic_t initialized;
     bool drag_active;
     bool suspended;

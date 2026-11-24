@@ -33,7 +33,13 @@
         y-resolution = <1792>;
         filter-settings = <0x0b>;
         sensitivity = <100>;
-        scroll-sensitivity = <50>;
+        scroll-sensitivity = <60>;
+        tap-distance = <25>;
+        tap-time = <200>;
+        hold-time = <350>;
+        scroll-angle = <30>;
+        report-rate-active = <8>;
+        report-rate-idle-touch = <8>;
         single-tap;
         two-finger-tap;
         press-and-hold;

@@ -1,2 +1,6 @@
 #include "sv_tps_common.dtsi"
+&sv_tps {
+    /* Right-hand mount: horizontal movement is reversed in hardware. */
+    invert-x;
+};
 &sv_local_tps_listener { status = "okay"; device = <&sv_tps>; };

@@ -1,3 +1,12 @@
+/* SPDX-License-Identifier: MIT
+ * Silakka-specific startup and pin configuration. Gesture handling and
+ * communication recovery adapted from PandaKBLab/sofle-mod-zmk-config
+ * at 461ce032 (beekeeb/zmk_driver_azoteq@52fcfe5).
+ * Driver license: LICENSES/azoteq-tps43-MIT.txt.
+ */
+#ifdef SV_TPS43_TEST
+#include "../../tests/tps43_test_support.h"
+#else
 #include <stdint.h>
 #define DT_DRV_COMPAT azoteq_tps43
 
@@ -13,10 +22,97 @@
 #include <stdlib.h>
 #include <math.h>
 #include <errno.h>
+#endif
 
 #include "tps43.h"
 
 LOG_MODULE_REGISTER(tps43, CONFIG_INPUT_LOG_LEVEL);
+
+/* Recovery sleeps must never stall the keyboard/Bluetooth system workqueue. */
+K_THREAD_STACK_DEFINE(tps43_stack, 2048);
+static struct k_work_q tps43_queue;
+static bool tps43_queue_started;
+
+#define TPS43_VERIFY_MS 40
+#define TPS43_RETRY_MS 20
+#define TPS43_ERROR_LIMIT 3
+#define TPS43_INPUT_TIMEOUT K_MSEC(20)
+#define TPS43_DEFAULT_TAP_DISTANCE 25
+#define TPS43_TAP_DEBOUNCE_MS 20
+#define TPS43_INPUT_CONTACT 0
+
+static int tps43_recover(const struct device *dev);
+static int tps43_release_buttons(const struct device *dev);
+
+static void tps43_watchdog_handler(struct k_work *work) {
+    struct k_work_delayable *dw = k_work_delayable_from_work(work);
+    struct tps43_drv_data *data = CONTAINER_OF(dw, struct tps43_drv_data, watchdog);
+    if (atomic_get(&data->initialized) && !data->suspended) {
+        k_work_submit_to_queue(&tps43_queue, &data->work);
+    }
+}
+
+/* All input state is changed on tps43_queue, under data->lock. */
+static int tps43_mouse_button(const struct device *dev, uint16_t code, bool pressed) {
+    struct tps43_drv_data *data = dev->data;
+    bool *state = code == INPUT_BTN_0 ? &data->drag_active : &data->right_pressed;
+    if (*state == pressed) return 0;
+    int ret = input_report_key(dev, code, pressed, true, TPS43_INPUT_TIMEOUT);
+    if (ret == 0) *state = pressed;
+    return ret;
+}
+
+static int tps43_click(const struct device *dev, uint16_t code) {
+    int ret = tps43_mouse_button(dev, code, true);
+    return ret == 0 ? tps43_mouse_button(dev, code, false) : ret;
+}
+
+/* ZMK maps INPUT_BTN_TOUCH to left click. Use a device event so contact
+ * counts as activity without changing the mouse report or its button state.
+ */
+static int tps43_report_contact(const struct device *dev, bool touching) {
+    return input_report(dev, INPUT_EV_DEVICE, TPS43_INPUT_CONTACT, touching, false,
+                        TPS43_INPUT_TIMEOUT);
+}
+
+static int tps43_release_buttons(const struct device *dev) {
+    struct tps43_drv_data *data = dev->data;
+    int ret = tps43_mouse_button(dev, INPUT_BTN_0, false);
+    int right_ret = tps43_mouse_button(dev, INPUT_BTN_1, false);
+    if (ret == 0) ret = right_ret;
+    if (data->touching) {
+        int touch_ret = tps43_report_contact(dev, false);
+        if (touch_ret == 0) data->touching = false;
+        if (ret == 0) ret = touch_ret;
+    }
+    /* Retry a failed release; never forget a button still visible to the host. */
+    data->release_pending = ret != 0;
+    return ret;
+}
+
+static void tps43_schedule_next(const struct device *dev) {
+    struct tps43_drv_data *data = dev->data;
+    const struct tps43_config *config = dev->config;
+    int64_t wait = 0;
+    if (data->suspended) {
+        k_work_cancel_delayable(&data->watchdog);
+        return;
+    }
+    if (data->release_pending || data->io_errors || !data->device_ready) {
+        wait = MAX(TPS43_RETRY_MS, data->recovery_not_before - k_uptime_get());
+    } else if (data->touching || data->drag_active || data->hold_inhibited) {
+        /* Verify contact even if the final RDY edge was missed. Idle has no polling. */
+        wait = TPS43_VERIFY_MS;
+    } else if (config->rdy_gpio.port && gpio_pin_get_dt(&config->rdy_gpio) > 0) {
+        /* Drain a level that stayed active while the previous work was running. */
+        wait = 8;
+    }
+    if (wait) {
+        k_work_reschedule_for_queue(&tps43_queue, &data->watchdog, K_MSEC(wait));
+    } else {
+        k_work_cancel_delayable(&data->watchdog);
+    }
+}
 
 /**
  * @brief Ends communication window with trackpad
@@ -173,20 +269,14 @@ static int tps43_i2c_write_reg8(const struct device *dev, uint16_t reg, uint8_t 
  * @param cb Pointer to GPIO callback structure
  * @param pins Mask of pins that triggered the interrupt
  */
- static void tps43_rdy_callback(const struct device *dev, struct gpio_callback *cb, uint32_t pins) {
-     struct tps43_drv_data *drv_data = CONTAINER_OF(cb, struct tps43_drv_data, rdy_cb);
+static void tps43_rdy_callback(const struct device *dev, struct gpio_callback *cb, uint32_t pins) {
+    struct tps43_drv_data *data = CONTAINER_OF(cb, struct tps43_drv_data, rdy_cb);
 
-     k_work_submit(&drv_data->work);
- }
-
-
-/** Dump charging state */
-static void tps43_dump_status(const struct device *dev) {
-
-    uint8_t sys_info = 0;
-    tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_INFO_0, &sys_info);
-    LOG_INF("Charging state: 0x%02X", sys_info & TPS43_CHARGING_MODE_MASK); // for debugging charging mode
+    if (atomic_get(&data->initialized) && !data->suspended) {
+        k_work_submit_to_queue(&tps43_queue, &data->work);
+    }
 }
+
 
 /** Force communication start with the trackpad.  See datasheet 8.8.2 */
 static void tps43_force_communication(const struct device *dev) {
@@ -225,6 +315,19 @@ static int tps43_set_suspend_internal(const struct device *dev, bool suspend, bo
         }
     }
 
+    if (suspend) {
+        drv_data->hold_inhibited = true;
+        ret = tps43_release_buttons(dev);
+        if (ret != 0) {
+            tps43_schedule_next(dev);
+            if (!lock_held) {
+                k_sem_give(&drv_data->lock);
+            }
+            return ret;
+        }
+        k_work_cancel_delayable(&drv_data->watchdog);
+    }
+
     // Disable RDY interrupts when entering suspend (before any I2C operations)
     // This prevents race condition when RDY fires between suspend attempt and flag setting
     if (suspend && config->rdy_gpio.port != NULL) {
@@ -247,7 +350,6 @@ static int tps43_set_suspend_internal(const struct device *dev, bool suspend, bo
 
     } else if (!drv_data->suspended) {
         tps43_force_communication(dev);
-        tps43_dump_status(dev); // for debugging power management behavior
 
         // Read current value
         ret = tps43_i2c_read_reg8(dev, TPS43_REG_SYSTEM_CONTROL_1, &control_reg);
@@ -276,6 +378,7 @@ static int tps43_set_suspend_internal(const struct device *dev, bool suspend, bo
     drv_data->suspended = suspend;
 
 done:
+    if (!suspend) k_work_reschedule_for_queue(&tps43_queue, &drv_data->watchdog, K_NO_WAIT);
     // Enable RDY interrupts after resume
     if (!suspend && config->rdy_gpio.port != NULL) {
         ret = gpio_pin_interrupt_configure_dt(&config->rdy_gpio, GPIO_INT_EDGE_TO_ACTIVE);
@@ -363,38 +466,41 @@ static void tps43_work_handler(struct k_work *work) {
     struct tps43_drv_data *drv_data = CONTAINER_OF(work, struct tps43_drv_data, work);
     const struct device *dev = drv_data->dev;
     const struct tps43_config *config = dev->config;
-    bool is_scroll_active = false;
-    bool is_zoom_active = false;
-    bool is_drag_active = drv_data->drag_active;
     int ret;
 
-    // If device is in suspend, ignore interrupt (RDY should be disabled)
-    if (drv_data->suspended) {
-        LOG_WRN("RDY interrupt in suspend mode - ignoring");
+    if (!atomic_get(&drv_data->initialized) || drv_data->suspended) return;
+    if (k_sem_take(&drv_data->lock, TPS43_INPUT_TIMEOUT) != 0) {
+        k_work_reschedule_for_queue(&tps43_queue, &drv_data->watchdog, K_MSEC(TPS43_RETRY_MS));
         return;
     }
+    if (drv_data->release_pending && tps43_release_buttons(dev) != 0) goto done;
+    if (!drv_data->device_ready || drv_data->io_errors >= TPS43_ERROR_LIMIT) {
+        if (k_uptime_get() >= drv_data->recovery_not_before) {
+            tps43_recover(dev);
+        }
+        goto done;
+    }
 
-    // Acquire semaphore to protect all I2C operations from interruption
-    // This prevents conflicts during simultaneous trackpad access
-    k_sem_take(&drv_data->lock, K_FOREVER);
-
-    /*
-     * Read the whole contiguous block from GESTURE_EVENTS_0 through REL_Y in a
-     * single I2C transaction instead of issuing several independent reads.
-     * This is much cheaper on the bus. Byte offsets into the buffer:
-     *   [0] GESTURE_EVENTS_0   (0x000D)
-     *   [1] GESTURE_EVENTS_1   (0x000E)
-     *   [2] SYSTEM_INFO_0      (0x000F)
-     *   [3] SYSTEM_INFO_1      (0x0010)
-     *   [4] NUM_FINGERS        (0x0011)
-     *   [5..6] REL_X           (0x0012, big-endian)
-     *   [7..8] REL_Y           (0x0014, big-endian)
-     */
+    /* A quiet/event-mode pad may need its communication window opened explicitly. */
+    if (!config->rdy_gpio.port || gpio_pin_get_dt(&config->rdy_gpio) <= 0) {
+        tps43_force_communication(dev);
+        k_sleep(K_MSEC(1)); /* IQS5xx requires >=200 us after a forced wake. */
+    }
     uint8_t touch_data[(TPS43_REG_REL_Y + 2) - TPS43_REG_GESTURE_EVENTS_0];
-    ret = read_sequence_registers(dev, TPS43_REG_GESTURE_EVENTS_0, touch_data,
-                                  sizeof(touch_data));
+    ret = read_sequence_registers(dev, TPS43_REG_GESTURE_EVENTS_0, touch_data, sizeof(touch_data));
     if (ret < 0) {
-        LOG_ERR("Touch data read error: %d", ret);
+        LOG_WRN("Touch read failed: %d; releasing pointer buttons", ret);
+        if (drv_data->io_errors < TPS43_ERROR_LIMIT) drv_data->io_errors++;
+        drv_data->hold_inhibited = true;
+        tps43_release_buttons(dev);
+        goto done;
+    }
+    drv_data->io_errors = 0;
+    if (touch_data[2] & TPS43_SHOW_RESET) {
+        /* The controller rebooted: do not interpret its stale gesture registers. */
+        drv_data->hold_inhibited = true;
+        tps43_release_buttons(dev);
+        drv_data->device_ready = false;
         goto done;
     }
 
@@ -402,109 +508,113 @@ static void tps43_work_handler(struct k_work *work) {
     uint8_t num_fingers = touch_data[4];
     int16_t rel_x = (int16_t)((touch_data[5] << 8) | touch_data[6]);
     int16_t rel_y = (int16_t)((touch_data[7] << 8) | touch_data[8]);
-
-    bool is_touching = (num_fingers > 0);
-    if (is_touching != drv_data->touching) {
-        drv_data->touching = is_touching;
-        LOG_INF("Touch state changed: %s", is_touching ? "down" : "up");
-        input_report_key(dev, INPUT_BTN_TOUCH, is_touching ? 1 : 0, true, K_FOREVER);
+    const unsigned tap_limit = config->tap_distance < 0
+                                   ? TPS43_DEFAULT_TAP_DISTANCE
+                                   : (unsigned)config->tap_distance;
+    /* A swipe remains a swipe even if the finger returns to where it started. */
+    if (drv_data->tap_motion <= tap_limit) {
+        drv_data->tap_motion += abs(rel_x) + abs(rel_y);
     }
 
-    if (gestures_events[0] != 0 || gestures_events[1] != 0) {
+    const int64_t now = k_uptime_get();
+    if (num_fingers == 0) {
+        const bool can_tap = !drv_data->hold_inhibited && !drv_data->gesture_dragged &&
+                             drv_data->tap_motion <= tap_limit &&
+                             drv_data->scroll_axis == TPS43_SCROLL_NONE;
+        const uint8_t gesture_fingers = drv_data->gesture_fingers;
+        drv_data->gesture_fingers = 0;
+        drv_data->gesture_dragged = false;
+        drv_data->tap_motion = 0;
+        drv_data->scroll_axis = TPS43_SCROLL_NONE;
+        drv_data->scroll_remainder = 0;
+        if (tps43_release_buttons(dev) != 0) goto done;
+        drv_data->hold_inhibited = false;
 
-        LOG_INF("Gestures: Single=0x%02X, Multi=0x%02X", gestures_events[0], gestures_events[1]);
-
-        if (gestures_events[0] & TPS43_SINGLE_TAP) {
-            LOG_INF("Single tap → LEFT BUTTON");
-            input_report_key(dev, INPUT_BTN_0, 1, true, K_FOREVER);
-            input_report_key(dev, INPUT_BTN_0, 0, true, K_FOREVER);
+        /* A brief re-contact immediately after a tap is likely contact bounce. */
+        const bool tap_bounced = drv_data->contact_started_at < drv_data->tap_debounce_until &&
+                                 now - drv_data->contact_started_at < TPS43_TAP_DEBOUNCE_MS;
+        if (can_tap && !tap_bounced && gesture_fingers == 1 && config->single_tap &&
+            (gestures_events[0] & TPS43_SINGLE_TAP)) {
+            if (tps43_click(dev, INPUT_BTN_0) != 0) goto input_error;
+            drv_data->tap_debounce_until = now + TPS43_TAP_DEBOUNCE_MS;
         }
-        if (gestures_events[0] & (TPS43_SWIPE_UP | TPS43_SWIPE_DOWN | TPS43_SWIPE_LEFT | TPS43_SWIPE_RIGHT)) {
-            LOG_INF("Single finger swipe");
-            tps43_handle_swipe(dev, num_fingers, rel_x, rel_y);
+        if (can_tap && gesture_fingers == 2 && config->two_finger_tap &&
+            (gestures_events[1] & TPS43_TWO_FINGER_TAP) && tps43_click(dev, INPUT_BTN_1) != 0) {
+            goto input_error;
         }
-        if (gestures_events[1] & TPS43_TWO_FINGER_TAP) {
-            LOG_INF("Two finger tap → RIGHT BUTTON");
-            input_report_key(dev, INPUT_BTN_1, 1, true, K_FOREVER);
-            input_report_key(dev, INPUT_BTN_1, 0, true, K_FOREVER);
-        }
-        if ((gestures_events[0] & TPS43_PRESS_AND_HOLD) && (!(is_drag_active))) {
-            LOG_INF("Press and hold detected - DRAG (HOLD LEFT BUTTON)");
-            // set internal drag flag and press left mouse button
-            is_drag_active = true;
-            input_report_key(dev, INPUT_BTN_0, 1, true, K_FOREVER);
-        }
-        if (gestures_events[1] & TPS43_SCROLL) {
-            // set scroll flag for processing in tp_movement block
-            is_scroll_active = true;
-        }
-        if (gestures_events[1] & TPS43_ZOOM) {
-            // set zoom flag for processing in tp_movement block
-            is_zoom_active = true;
-        }
+        goto done;
     }
 
-    // Detect release of a 'press and hold' left press
-    if ((!(gestures_events[0] & TPS43_PRESS_AND_HOLD)) && is_drag_active) {
-        LOG_INF("Press and hold end detected - RELEASE (RELEASE LEFT BUTTON)");
-        // release drag flag and release left mouse button
-        is_drag_active = false;
-        input_report_key(dev, INPUT_BTN_0, 0, true, K_FOREVER);   // release + sync
+    /* After a read failure or reset, wait for a clean lift before accepting gestures. */
+    if (drv_data->hold_inhibited) goto done;
+    const bool single_contact_continued = drv_data->gesture_fingers == 1 && num_fingers == 1;
+    if (drv_data->gesture_fingers == 0) drv_data->contact_started_at = now;
+    if (num_fingers > drv_data->gesture_fingers) drv_data->gesture_fingers = num_fingers;
+    if (!drv_data->touching) {
+        ret = tps43_report_contact(dev, true);
+        if (ret != 0) goto input_error;
+        drv_data->touching = true;
+    }
+    if (num_fingers != 1 && tps43_mouse_button(dev, INPUT_BTN_0, false) != 0) goto input_error;
+    /* The controller times the hold. A swipe or multi-finger contact cannot arm a drag. */
+    if (config->press_and_hold && single_contact_continued && !drv_data->gesture_dragged &&
+        drv_data->tap_motion <= tap_limit && (gestures_events[0] & TPS43_PRESS_AND_HOLD)) {
+        if (tps43_mouse_button(dev, INPUT_BTN_0, true) != 0) goto input_error;
+        drv_data->gesture_dragged = true;
     }
 
-    if (rel_x != 0 || rel_y != 0) {
-        if (num_fingers == 3) {
-            LOG_INF("Three-finger movement - checking for swipe");
-            tps43_handle_swipe(dev, num_fingers, rel_x, rel_y);
-        } else if (is_scroll_active) {
-            // Scroll processing: keep only dominant axis
-            if (abs(rel_x) > abs(rel_y)) {
-                // Horizontal scroll
-                if (config->invert_scroll_x) {
-                    rel_x = -rel_x;
-                }
-                int16_t wheel = (rel_x * config->scroll_sensitivity) / 100;
-                LOG_INF("Scrolling %d horizontally", wheel);
-                input_report_rel(dev, INPUT_REL_HWHEEL, wheel, true, K_FOREVER);
-            } else {
-                // Vertical scroll
-                if (config->invert_scroll_y) {
-                    rel_y = -rel_y;
-                }
-                int16_t wheel = (rel_y * config->scroll_sensitivity) / 100;
-                LOG_INF("Scrolling %d vertically", wheel);
-                input_report_rel(dev, INPUT_REL_WHEEL, wheel, true, K_FOREVER);
-            }
-            is_scroll_active = false;
-        } else if (is_zoom_active) {
-            // Zoom processing: the zoom amount comes in via rel_x
-            int16_t zoom_delta = (rel_x * config->zoom_sensitivity) / 100;
-            LOG_INF("Zooming %d, rel_x=%d", zoom_delta, rel_x);
-            input_report_rel(dev, INPUT_REL_MISC, zoom_delta, true, K_FOREVER);
-            is_zoom_active = false;
-        } else {
-            // Normal cursor movement
-            if (rel_x != 0 ) {
-                int32_t scaled_x = ((int32_t)rel_x * config->sensitivity) / 100;
-                rel_x = (int16_t)CLAMP(scaled_x, INT16_MIN, INT16_MAX);
-            }
-            if (rel_y != 0) {
-                int32_t scaled_y = ((int32_t)rel_y * config->sensitivity) / 100;
-                rel_y = (int16_t)CLAMP(scaled_y, INT16_MIN, INT16_MAX);
-            }
-            LOG_INF("Sending movement: dx=%d, dy=%d", rel_x, rel_y);
+    if ((config->swipes || config->three_finger_swipe) &&
+        ((gestures_events[0] & (TPS43_SWIPE_UP | TPS43_SWIPE_DOWN |
+                               TPS43_SWIPE_LEFT | TPS43_SWIPE_RIGHT)) ||
+         (num_fingers == 3 && (rel_x || rel_y)))) {
+        tps43_handle_swipe(dev, num_fingers, rel_x, rel_y);
+    }
 
-            input_report_rel(dev, INPUT_REL_X, rel_x, false, K_FOREVER);
-            input_report_rel(dev, INPUT_REL_Y, rel_y, true, K_FOREVER);
+    if (rel_x == 0 && rel_y == 0) goto done;
+    if (config->scroll && num_fingers == 2 && (gestures_events[1] & TPS43_SCROLL)) {
+        if (drv_data->scroll_axis == TPS43_SCROLL_NONE) {
+            drv_data->scroll_axis = abs(rel_x) > abs(rel_y) ? TPS43_SCROLL_HORIZONTAL
+                                                           : TPS43_SCROLL_VERTICAL;
+        }
+        const bool horizontal = drv_data->scroll_axis == TPS43_SCROLL_HORIZONTAL;
+        const bool invert = horizontal ? config->invert_scroll_x : config->invert_scroll_y;
+        int32_t delta = horizontal ? rel_x : rel_y;
+        if (invert) delta = -delta;
+        int32_t scaled = delta * config->scroll_sensitivity + drv_data->scroll_remainder;
+        int32_t wheel = scaled / 100;
+        drv_data->scroll_remainder = scaled % 100;
+        if (wheel) {
+            ret = input_report_rel(dev, horizontal ? INPUT_REL_HWHEEL : INPUT_REL_WHEEL,
+                                   CLAMP(wheel, INT16_MIN, INT16_MAX), true, TPS43_INPUT_TIMEOUT);
+            if (ret != 0) goto input_error;
+        }
+    } else if (config->zoom && (gestures_events[1] & TPS43_ZOOM)) {
+        int32_t zoom_delta = (int32_t)rel_x * config->zoom_sensitivity / 100;
+        ret = input_report_rel(dev, INPUT_REL_MISC, CLAMP(zoom_delta, INT16_MIN, INT16_MAX),
+                               true, TPS43_INPUT_TIMEOUT);
+        if (ret != 0) goto input_error;
+    } else if (drv_data->gesture_fingers == 1) {
+        int32_t x = (int32_t)rel_x * config->sensitivity / 100;
+        int32_t y = (int32_t)rel_y * config->sensitivity / 100;
+        if (x) {
+            ret = input_report_rel(dev, INPUT_REL_X, CLAMP(x, INT16_MIN, INT16_MAX),
+                                   y == 0, TPS43_INPUT_TIMEOUT);
+            if (ret != 0) goto input_error;
+        }
+        if (y) {
+            ret = input_report_rel(dev, INPUT_REL_Y, CLAMP(y, INT16_MIN, INT16_MAX),
+                                   true, TPS43_INPUT_TIMEOUT);
+            if (ret != 0) goto input_error;
         }
     }
+    goto done;
 
+input_error:
+    drv_data->hold_inhibited = true;
+    tps43_release_buttons(dev);
 done:
-    // Save for next call
-    drv_data->drag_active = is_drag_active;
     tps43_end_communication_window(dev);
-
-    // Release semaphore after completing all I2C operations
+    tps43_schedule_next(dev);
     k_sem_give(&drv_data->lock);
 }
 
@@ -996,6 +1106,52 @@ static int check_reset_and_reconfigure(const struct device *dev) {
     return 0;
 }
 
+/* Called on the private touchpad queue with the device lock held. */
+static int tps43_recover(const struct device *dev) {
+    struct tps43_drv_data *data = dev->data;
+    const struct tps43_config *config = dev->config;
+    data->device_ready = false;
+    data->hold_inhibited = true;
+    if (tps43_release_buttons(dev) != 0) return -EAGAIN;
+
+    if (config->rdy_gpio.port) {
+        gpio_pin_interrupt_configure_dt(&config->rdy_gpio, GPIO_INT_DISABLE);
+    }
+    /* nRF TWIM supports bus recovery; use hardware RST only where it is wired. */
+    int bus_ret = i2c_recover_bus(config->i2c_bus.bus);
+    if (bus_ret && bus_ret != -ENOSYS && bus_ret != -ENOTSUP) {
+        LOG_WRN("I2C bus recovery returned: %d", bus_ret);
+    }
+    int ret = 0;
+    if (config->rst_gpio.port) {
+        ret = gpio_pin_set_dt(&config->rst_gpio, 0);
+        if (ret == 0) {
+            k_sleep(K_MSEC(10));
+            ret = gpio_pin_set_dt(&config->rst_gpio, 1);
+            k_sleep(K_MSEC(610));
+        }
+    }
+    if (ret == 0) ret = check_reset_and_reconfigure(dev);
+    tps43_end_communication_window(dev);
+    if (config->rdy_gpio.port) {
+        int irq_ret = gpio_pin_interrupt_configure_dt(&config->rdy_gpio, GPIO_INT_EDGE_TO_ACTIVE);
+        if (ret == 0) ret = irq_ret;
+    }
+    if (ret == 0) {
+        data->device_ready = true;
+        data->io_errors = 0;
+        data->recovery_attempts = 0;
+        data->recovery_not_before = 0;
+        LOG_INF("TPS43 communication recovered");
+    } else {
+        data->device_ready = false;
+        if (data->recovery_attempts < 4) data->recovery_attempts++;
+        data->recovery_not_before = k_uptime_get() + (250 << data->recovery_attempts);
+        LOG_WRN("TPS43 recovery failed: %d; retry with backoff", ret);
+    }
+    return ret;
+}
+
 /**
  * @brief Public function to put trackpad into suspend/resume
  *
@@ -1007,21 +1163,7 @@ static int tps43_set_suspend(const struct device *dev, bool suspend) {
     return tps43_set_suspend_internal(dev, suspend, false);
 }
 
-/* Set up local state synchronously. Bus I/O runs in the startup thread. */
-static int tps43_init(const struct device *dev) {
-    const struct tps43_config *config = dev->config;
-    struct tps43_drv_data *drv_data = dev->data;
-    if (!i2c_is_ready_dt(&config->i2c_bus)) {
-        return -ENODEV;
-    }
-
-    drv_data->dev = dev;
-    k_sem_init(&drv_data->lock, 1, 1);
-    k_work_init(&drv_data->work, tps43_work_handler);
-    return 0;
-}
-
-/* Run I2C startup off the boot path because the TPS43 is optional. */
+/* The full build can probe an unpopulated connector without holding boot. */
 static int tps43_start(const struct device *dev) {
     struct tps43_drv_data *drv_data = dev->data;
     const struct tps43_config *config = dev->config;
@@ -1072,16 +1214,41 @@ static int tps43_start(const struct device *dev) {
             LOG_ERR("RDY interrupt configuration error: %d", ret);
             return ret;
         }
-
-        // An assertion during cold boot can predate the edge interrupt.
-        if (gpio_pin_get_dt(&config->rdy_gpio) > 0) {
-            k_work_submit(&drv_data->work);
-        }
     }
 
+    /* Run a first sample even if the initial RDY edge preceded setup. */
+    drv_data->device_ready = true;
     atomic_set(&drv_data->initialized, 1);
+    k_work_submit_to_queue(&tps43_queue, &drv_data->work);
     LOG_INF("TPS43 driver successfully initialized");
     return 0;
+}
+
+static void tps43_start_work(struct k_work *work) {
+    struct tps43_drv_data *data = CONTAINER_OF(work, struct tps43_drv_data, startup);
+    tps43_start(data->dev);
+}
+
+static int tps43_init(const struct device *dev) {
+    const struct tps43_config *config = dev->config;
+    struct tps43_drv_data *data = dev->data;
+    if (!i2c_is_ready_dt(&config->i2c_bus)) {
+        return -ENODEV;
+    }
+
+    data->dev = dev;
+    k_sem_init(&data->lock, 1, 1);
+    k_work_init(&data->work, tps43_work_handler);
+    k_work_init(&data->startup, tps43_start_work);
+    k_work_init_delayable(&data->watchdog, tps43_watchdog_handler);
+    if (!tps43_queue_started) {
+        k_work_queue_init(&tps43_queue);
+        k_work_queue_start(&tps43_queue, tps43_stack, K_THREAD_STACK_SIZEOF(tps43_stack),
+                           K_PRIO_PREEMPT(8), NULL);
+        tps43_queue_started = true;
+    }
+    const int ret = k_work_submit_to_queue(&tps43_queue, &data->startup);
+    return ret < 0 ? ret : 0;
 }
 
 
@@ -1152,27 +1319,6 @@ static int tps43_start(const struct device *dev) {
 
 
 DT_INST_FOREACH_STATUS_OKAY(TPS43_INIT)
-
-#define TPS43_STARTUP_DEVICE(inst) DEVICE_DT_INST_GET(inst),
-static const struct device *const tps43_devices[] = {
-    DT_INST_FOREACH_STATUS_OKAY(TPS43_STARTUP_DEVICE)
-};
-
-static void tps43_startup(void *unused1, void *unused2, void *unused3) {
-    ARG_UNUSED(unused1);
-    ARG_UNUSED(unused2);
-    ARG_UNUSED(unused3);
-
-    for (size_t i = 0; i < ARRAY_SIZE(tps43_devices); ++i) {
-        const struct device *dev = tps43_devices[i];
-        if (device_is_ready(dev)) {
-            tps43_start(dev);
-        }
-    }
-}
-
-K_THREAD_DEFINE(tps43_startup_thread, 2048, tps43_startup, NULL, NULL, NULL,
-                K_PRIO_PREEMPT(8), 0, 0);
 
 /**
  * @brief Public function to manage trackpad sleep mode
