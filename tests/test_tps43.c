@@ -199,7 +199,7 @@ static void test_single_tap_debounce(void) {
 int main(void) {
     test_single_tap_debounce();
     test_slow_scroll_preserves_small_deltas();
-    test_choc_gestures();
+    test_pointer_gestures();
     test_hold_drag();
     fixture(); drag();
     frame(0, TPS43_PRESS_AND_HOLD, 0); run(); released();
