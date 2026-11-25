@@ -9,6 +9,8 @@
 
 #define PACKET_SIZE 20
 #define PAYLOAD_SIZE (PACKET_SIZE - 2)
+#define STATUS_PACKET UINT8_MAX
+BUILD_ASSERT(sizeof(struct sv_display_status) <= PAYLOAD_SIZE);
 #define PACKET_COUNT (sizeof(struct sv_key_preview) / PAYLOAD_SIZE)
 BUILD_ASSERT(PACKET_COUNT == 6 && sizeof(struct sv_key_preview) % PAYLOAD_SIZE == 0);
 
@@ -27,6 +29,9 @@ static struct sv_key_preview incoming, received;
 static uint8_t generation, next;
 static int64_t received_at;
 static bool received_valid;
+static struct sv_display_status received_status;
+static int64_t status_at;
+static bool status_valid;
 
 static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                             const void *buf, uint16_t len, uint16_t offset, uint8_t flags) {
@@ -44,7 +49,14 @@ static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *att
     const uint8_t index = packet[1];
     bool updated = false;
     const k_spinlock_key_t key = k_spin_lock(&lock);
-    if (index == 0) {
+    if (index == STATUS_PACKET) {
+        struct sv_display_status status;
+        memcpy(&status, packet + 2, sizeof(status));
+        updated = !status_valid || memcmp(&received_status, &status, sizeof(status)) != 0;
+        received_status = status;
+        status_at = k_uptime_get();
+        status_valid = true;
+    } else if (index == 0) {
         generation = packet[0];
         next = 0;
     }
@@ -79,12 +91,23 @@ bool sv_preview_receive(struct sv_key_preview *preview) {
     return ready;
 }
 
+bool sv_preview_receive_status(struct sv_display_status *status) {
+    const k_spinlock_key_t key = k_spin_lock(&lock);
+    const bool ready = status_valid && k_uptime_get() - status_at < 3000;
+    if (ready) {
+        *status = received_status;
+    }
+    k_spin_unlock(&lock, key);
+    return ready;
+}
+
 static int preview_disconnect(const zmk_event_t *event) {
     const struct zmk_split_peripheral_status_changed *status =
         as_zmk_split_peripheral_status_changed(event);
     if (status && !status->connected) {
         const k_spinlock_key_t key = k_spin_lock(&lock);
         received_valid = false;
+        status_valid = false;
         next = PACKET_COUNT;
         k_spin_unlock(&lock, key);
         sv_preview_wake_display();
@@ -97,7 +120,14 @@ ZMK_SUBSCRIPTION(silakka_preview_disconnect, zmk_split_peripheral_status_changed
 
 #else
 
+#include <zmk/battery.h>
+#include <zmk/endpoints.h>
+#include <zmk/hid.h>
+#include <zmk/events/battery_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#include <zmk/hid_indicators.h>
+#endif
 #if IS_ENABLED(CONFIG_ZMK_STUDIO)
 #include <zmk/studio/rpc.h>
 #endif
@@ -110,8 +140,52 @@ static uint16_t keys_handle;
 static struct sv_key_preview outgoing, previous;
 static uint8_t generation, next = PACKET_COUNT;
 static bool previous_valid;
-static int64_t last_sent;
+static int64_t last_sent, status_sent;
+static struct sv_display_status previous_status;
+static uint8_t left_battery = UINT8_MAX;
 K_SEM_DEFINE(preview_changed, 0, 1);
+
+void sv_preview_central_status(struct sv_display_status *status) {
+    const struct zmk_endpoint_instance endpoint = zmk_endpoint_get_selected();
+    const uint8_t mods = zmk_hid_get_keyboard_report()->body.modifiers;
+    const k_spinlock_key_t key = k_spin_lock(&lock);
+    const bool linked = peer != NULL;
+    const uint8_t battery = left_battery;
+    k_spin_unlock(&lock, key);
+
+    uint8_t local_battery = UINT8_MAX;
+#if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
+    local_battery = zmk_battery_state_of_charge();
+#endif
+    *status = (struct sv_display_status){
+        .endpoint = endpoint.transport == ZMK_TRANSPORT_USB ? SV_ENDPOINT_USB :
+                    endpoint.transport == ZMK_TRANSPORT_BLE ? SV_ENDPOINT_BLE : SV_ENDPOINT_OFF,
+        .profile = endpoint.transport == ZMK_TRANSPORT_BLE ? endpoint.ble.profile_index : 0,
+        .battery = {linked ? battery : UINT8_MAX, local_battery},
+        .modifiers = (uint8_t)(((mods & 0x11) != 0 ? BIT(0) : 0) |
+                               ((mods & 0x22) != 0 ? BIT(1) : 0) |
+                               ((mods & 0x44) != 0 ? BIT(2) : 0) |
+                               ((mods & 0x88) != 0 ? BIT(3) : 0)),
+        .linked = linked,
+    };
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+    status->locks = zmk_hid_indicators_get_current_profile();
+#endif
+}
+
+static int preview_battery(const zmk_event_t *event) {
+    const struct zmk_peripheral_battery_state_changed *battery =
+        as_zmk_peripheral_battery_state_changed(event);
+    if (battery && battery->source == 0) {
+        const k_spinlock_key_t key = k_spin_lock(&lock);
+        left_battery = battery->state_of_charge;
+        k_spin_unlock(&lock, key);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(silakka_preview_battery, preview_battery);
+ZMK_SUBSCRIPTION(silakka_preview_battery, zmk_peripheral_battery_state_changed);
 
 static int preview_layer_or_studio_event(const zmk_event_t *event) {
 #if IS_ENABLED(CONFIG_ZMK_STUDIO)
@@ -175,6 +249,9 @@ static void update_peer(void) {
     const k_spinlock_key_t key = k_spin_lock(&lock);
     struct bt_conn *old = peer;
     peer = found;
+    if (!found) {
+        left_battery = UINT8_MAX;
+    }
     const bool cancel_pending = discovering;
     discovery_done = false;
     keys_handle = 0;
@@ -186,6 +263,7 @@ static void update_peer(void) {
         bt_conn_unref(old);
     }
     previous_valid = false;
+    status_sent = 0;
     next = PACKET_COUNT;
 }
 
@@ -243,6 +321,19 @@ static int transmit(void) {
                 last_sent = now;
             }
         }
+        /* An optional packet leaves the six legacy key-label fragments unchanged. */
+        struct sv_display_status status;
+        sv_preview_central_status(&status);
+        if (!status_sent || now - status_sent >= 1000 ||
+            memcmp(&status, &previous_status, sizeof(status))) {
+            uint8_t packet[PACKET_SIZE] = {0, STATUS_PACKET};
+            memcpy(packet + 2, &status, sizeof(status));
+            if (bt_gatt_write_without_response(peer, handle, packet, sizeof(packet), false)) {
+                return 25;
+            }
+            previous_status = status;
+            status_sent = now;
+        }
     }
 
     return handle ? 250 : 125;
@@ -260,6 +351,6 @@ static void preview_link_thread(void *unused1, void *unused2, void *unused3) {
 }
 
 K_THREAD_DEFINE(sv_preview_link, 2304, preview_link_thread, NULL, NULL, NULL,
-                K_PRIO_PREEMPT(8), 0, 250);
+                K_PRIO_PREEMPT(10), 0, 250);
 
 #endif

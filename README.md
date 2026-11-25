@@ -69,11 +69,9 @@ Firmware without TPS43 support omits the driver and its startup probe. Firmware 
 
 ## Color View key preview
 
-Each 180° screen projects the same physical key coordinates used by ZMK Studio. The preview follows the column stagger and thumb angles, with the left five-way switch as a cross and the right encoder press at its physical position. Captions are abbreviated to fit the smaller controls. The active layer, battery and connection indicators remain visible.
+The two 180° Color View screens use the [Sofle Mod RGB3 theme](https://github.com/PandaKBLab/sofle-mod-zmk-config/tree/461ce032c9c7eb1d5f4268fb8093005567d55d77/src/ui). The header shows host output, split link and left/right battery levels. The left shows the cat animation and five-way controls. The right shows the bee animation and encoder controls. Modifiers and lock indicators appear above the key grid.
 
-Presses highlight the physical key in cyan. The release event clears the highlight. Each half draws its own highlights from its local matrix events, independently of split-link traffic. The display loop runs every 25 ms and only invalidated regions are redrawn. This is a scheduling interval; actual LCD response depends on the size of the update and hardware.
-
-The right resolves the current ZMK keymap, including transparent fall-through. Layer updates and Studio keymap notifications refresh the right preview and wake the split sender. The BLE link queues a complete label snapshot in a burst and applies it atomically on the left. It keeps the existing encrypted 20-byte packet format. Before synchronization or on disconnect, the left shows its factory base layer.
+Each half draws its own 27 keys using the physical layout shared with Studio. Pressed keys and controls are yellow and release returns them to white. The labels reflect the active layer, including transparent fall-through and Studio changes. The right sends live left-hand labels over the split link. When the link is unavailable, the left can still show its base layout and respond to its local keys.
 
 ## Default keymap
 

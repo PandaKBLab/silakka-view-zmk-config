@@ -1,269 +1,179 @@
 /* SPDX-License-Identifier: MIT */
-#include <stdlib.h>
+#include <errno.h>
 #include <string.h>
-#include <zephyr/devicetree.h>
+#include <zephyr/device.h>
+#include <zephyr/drivers/display.h>
+#include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
-#include <lvgl.h>
-#include <pandakb/key_preview.h>
-#include <zmk/display.h>
-#include <zmk/display/status_screen.h>
-#include <zmk/display/widgets/battery_status.h>
+#include <zmk/activity.h>
+#include <zmk/battery.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/activity_state_changed.h>
 #include <zmk/events/position_state_changed.h>
+#include <pandakb/dh06.h>
+#include <pandakb/key_preview.h>
+#include "ui/render.h"
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-#include <zmk/display/widgets/output_status.h>
-static struct zmk_widget_output_status host;
-#define SV_IS_RIGHT true
+#include <zmk/events/sensor_event.h>
+#define IS_RIGHT true
 #else
-#include <zmk/display/widgets/peripheral_status.h>
-static struct zmk_widget_peripheral_status link;
-#define SV_IS_RIGHT false
+#include <zmk/events/split_peripheral_status_changed.h>
+#define IS_RIGHT false
 #endif
 
-#define VIEW_X 2
-#define VIEW_Y 33
-#define VIEW_WIDTH 124
-#define VIEW_HEIGHT 93
-#define SCALE_UNIT 4096
 #define SV_LAYOUT DT_NODELABEL(sv_layout)
 #define KEY_ATTR(i, attr) ((int16_t)(int32_t)DT_PHA_BY_IDX(SV_LAYOUT, keys, i, attr))
-#define KEY_GEOMETRY(i, _)                                                                        \
-    { KEY_ATTR(i, width), KEY_ATTR(i, height), KEY_ATTR(i, x), KEY_ATTR(i, y),                      \
-      KEY_ATTR(i, rx), KEY_ATTR(i, ry), KEY_ATTR(i, r) }
+#define KEY_GEOMETRY(i, _) { KEY_ATTR(i, x) + KEY_ATTR(i, width) / 2, \
+                             KEY_ATTR(i, y) + KEY_ATTR(i, height) / 2, KEY_ATTR(i, r) }
 
-struct key_geometry {
-    int16_t width, height;
-    int16_t x, y;
-    int16_t pivot_x, pivot_y, angle;
-};
-
-static const struct key_geometry geometry[] = {
+static const struct sv_screen_key geometry[] = {
     LISTIFY(DT_PROP_LEN(SV_LAYOUT, keys), KEY_GEOMETRY, (,), _)
 };
-BUILD_ASSERT(ARRAY_SIZE(geometry) == 60, "The display uses Studio's 60 physical positions");
+BUILD_ASSERT(ARRAY_SIZE(geometry) == 60, "Screen positions follow the Studio physical layout");
 
-/* All fields are in half-coordinate units to preserve centers without rounding twice. */
-struct projected_key {
-    int x2, y2;
-    int half_w2, half_h2;
-};
-
-struct layout_bounds {
-    int left, top, right, bottom;
-};
-
-static struct projected_key project_key(const struct key_geometry *key) {
-    const int x2 = 2 * key->x + key->width;
-    const int y2 = 2 * key->y + key->height;
-    if (key->angle == 0) {
-        return (struct projected_key){x2, y2, key->width, key->height};
-    }
-
-    const int sine = lv_trigo_sin(key->angle / 100);
-    const int cosine = lv_trigo_sin(key->angle / 100 + 90);
-    const int pivot_x2 = 2 * key->pivot_x;
-    const int pivot_y2 = 2 * key->pivot_y;
-    const int dx2 = x2 - pivot_x2;
-    const int dy2 = y2 - pivot_y2;
-    return (struct projected_key){
-        .x2 = pivot_x2 + (dx2 * cosine - dy2 * sine) / LV_TRIGO_SIN_MAX,
-        .y2 = pivot_y2 + (dx2 * sine + dy2 * cosine) / LV_TRIGO_SIN_MAX,
-        .half_w2 = DIV_ROUND_UP(abs(cosine) * key->width + abs(sine) * key->height,
-                                LV_TRIGO_SIN_MAX),
-        .half_h2 = DIV_ROUND_UP(abs(sine) * key->width + abs(cosine) * key->height,
-                                LV_TRIGO_SIN_MAX),
-    };
-}
-
-static struct layout_bounds get_bounds(void) {
-    struct layout_bounds bounds = {INT16_MAX, INT16_MAX, INT16_MIN, INT16_MIN};
-    for (unsigned i = 0; i < sv_preview_key_count(SV_IS_RIGHT); ++i) {
-        const struct projected_key pt = project_key(&geometry[sv_preview_position(i, SV_IS_RIGHT)]);
-        bounds.left = MIN(bounds.left, pt.x2 - pt.half_w2);
-        bounds.top = MIN(bounds.top, pt.y2 - pt.half_h2);
-        bounds.right = MAX(bounds.right, pt.x2 + pt.half_w2);
-        bounds.bottom = MAX(bounds.bottom, pt.y2 + pt.half_h2);
-    }
-    return bounds;
-}
-
-static struct zmk_widget_battery_status battery;
-static lv_obj_t *layer_label;
-static lv_obj_t *cells[SV_PREVIEW_KEYS];
-static uint8_t cell_width[SV_PREVIEW_KEYS];
-static struct sv_key_preview shown;
-static bool shown_valid;
-static atomic_t view_ready, down_keys, labels_dirty;
-static uint32_t shown_down;
-
-static void refresh_preview(lv_timer_t *timer) {
-    ARG_UNUSED(timer);
-    struct sv_key_preview next;
+static struct sv_screen_key local_keys[SV_PREVIEW_GRID_KEYS];
+static const struct device *const panel = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
+static uint8_t pixels[SV_SCREEN_PIXELS];
+static atomic_t started, pressed, activity_token;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    sv_preview_build(&next, true);
+static atomic_t encoder_direction, encoder_at;
 #else
-    if (!sv_preview_receive(&next)) {
-        sv_preview_build(&next, false);
-    }
+static atomic_t linked;
 #endif
-
-    if (!shown_valid || memcmp(next.layer, shown.layer, SV_PREVIEW_LAYER_SIZE)) {
-        char name[SV_PREVIEW_LAYER_SIZE + 1] = {0};
-        memcpy(name, next.layer, SV_PREVIEW_LAYER_SIZE);
-        lv_label_set_text(layer_label, name);
-    }
-    for (unsigned i = 0; i < sv_preview_key_count(SV_IS_RIGHT); ++i) {
-        if (!shown_valid || memcmp(next.labels[i], shown.labels[i], SV_PREVIEW_LABEL_SIZE)) {
-            char label[SV_PREVIEW_LABEL_SIZE + 1] = {0};
-            memcpy(label, next.labels[i], SV_PREVIEW_LABEL_SIZE);
-            size_t length = strlen(label);
-            while (length > 1 &&
-                   lv_text_get_width(label, length, &lv_font_montserrat_8, 0) >
-                       cell_width[i] - 1) {
-                label[--length] = 0;
-            }
-            lv_label_set_text(cells[i], label);
-        }
-    }
-    shown = next;
-    shown_valid = true;
-}
-
-static void refresh_press_styles(void) {
-    const uint32_t down = (uint32_t)atomic_get(&down_keys);
-    const uint32_t changed = down ^ shown_down;
-    for (unsigned i = 0; i < sv_preview_key_count(SV_IS_RIGHT); ++i) {
-        if (changed & BIT(i)) {
-            const bool pressed = down & BIT(i);
-            lv_obj_set_style_bg_opa(cells[i], pressed ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
-            lv_obj_set_style_text_color(cells[i],
-                                        pressed ? lv_color_black() : lv_color_white(), 0);
-        }
-    }
-    shown_down = down;
-}
-
-static void update_display(struct k_work *work) {
-    ARG_UNUSED(work);
-    refresh_press_styles();
-    if (atomic_cas(&labels_dirty, 1, 0)) {
-        refresh_preview(NULL);
-    }
-}
-
-K_WORK_DEFINE(preview_refresh_work, update_display);
-
-static void queue_display_refresh(void) {
-    if (atomic_get(&view_ready)) {
-        k_work_submit_to_queue(zmk_display_work_q(), &preview_refresh_work);
-    }
-}
+static bool rendered;
+static struct sv_screen_state previous;
+static struct k_work_q queue;
+static struct k_work_delayable refresh;
+K_THREAD_STACK_DEFINE(screen_stack, 4096);
 
 void sv_preview_wake_display(void) {
-    atomic_set(&labels_dirty, 1);
-    queue_display_refresh();
+    if (atomic_get(&started)) {
+        k_work_reschedule_for_queue(&queue, &refresh, K_NO_WAIT);
+    }
 }
 
-static int preview_key_event(const zmk_event_t *event) {
-    const struct zmk_position_state_changed *position = as_zmk_position_state_changed(event);
-    if (!position || position->source != ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
-        return ZMK_EV_EVENT_BUBBLE;
-    }
-
-    for (unsigned i = 0; i < sv_preview_key_count(SV_IS_RIGHT); ++i) {
-        if (position->position == sv_preview_position(i, SV_IS_RIGHT)) {
-            if (position->state) {
-                atomic_or(&down_keys, BIT(i));
-            } else {
-                atomic_and(&down_keys, ~BIT(i));
+static int handle_event(const zmk_event_t *event) {
+    const struct zmk_position_state_changed *key = as_zmk_position_state_changed(event);
+    if (key && key->source == ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
+        for (unsigned i = 0; i < sv_preview_key_count(IS_RIGHT); i++) {
+            if (key->position == sv_preview_position(i, IS_RIGHT)) {
+                if (key->state) {
+                    atomic_or(&pressed, BIT(i));
+                    atomic_inc(&activity_token);
+                } else {
+                    atomic_and(&pressed, ~BIT(i));
+                }
+                sv_preview_wake_display();
+                break;
             }
-            queue_display_refresh();
-            break;
         }
+    }
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    const struct zmk_sensor_event *sensor = as_zmk_sensor_event(event);
+    if (sensor && sensor->sensor_index == 0 && sensor->channel_data_size) {
+        const struct sensor_value step = sensor->channel_data[0].value;
+        const int direction = step.val1 ? step.val1 : step.val2;
+        if (direction) {
+            atomic_set(&encoder_at, k_uptime_get_32());
+            atomic_set(&encoder_direction, direction < 0 ? -1 : 1);
+            sv_preview_wake_display();
+        }
+    }
+#endif
+#if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    const struct zmk_split_peripheral_status_changed *split =
+        as_zmk_split_peripheral_status_changed(event);
+    if (split) {
+        atomic_set(&linked, split->connected);
+        sv_preview_wake_display();
+    }
+#endif
+    if (as_zmk_activity_state_changed(event)) {
+        sv_preview_wake_display();
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(silakka_preview_keys, preview_key_event);
-ZMK_SUBSCRIPTION(silakka_preview_keys, zmk_position_state_changed);
-
-static void status_style(lv_obj_t *label, lv_align_t align, int x) {
-    lv_obj_set_style_text_font(label, &lv_font_montserrat_12, 0);
-    lv_obj_set_style_text_color(label, lv_color_white(), 0);
-    lv_obj_align(label, align, x, 1);
-}
-
-static void place_cells(lv_obj_t *screen) {
-    const struct layout_bounds bounds = get_bounds();
-    const int span_w = bounds.right - bounds.left;
-    const int span_h = bounds.bottom - bounds.top;
-    const int scale = MIN(VIEW_WIDTH * SCALE_UNIT / span_w, VIEW_HEIGHT * SCALE_UNIT / span_h);
-    const int x0 = VIEW_X + (VIEW_WIDTH - span_w * scale / SCALE_UNIT) / 2;
-    const int y0 = VIEW_Y + (VIEW_HEIGHT - span_h * scale / SCALE_UNIT) / 2;
-
-    for (unsigned i = 0; i < sv_preview_key_count(SV_IS_RIGHT); ++i) {
-        const struct key_geometry *key = &geometry[sv_preview_position(i, SV_IS_RIGHT)];
-        const struct projected_key pt = project_key(key);
-        const bool aux = i >= SV_PREVIEW_GRID_KEYS;
-        const int width = MAX(aux ? 7 : 10, 2 * key->width * scale / SCALE_UNIT - 1);
-        const int height = MAX(aux ? 8 : 11, 2 * key->height * scale / SCALE_UNIT - 1);
-        const int x = x0 + (pt.x2 - bounds.left) * scale / SCALE_UNIT - width / 2;
-        const int y = y0 + (pt.y2 - bounds.top) * scale / SCALE_UNIT - height / 2;
-
-        lv_obj_t *label = lv_label_create(screen);
-        cells[i] = label;
-        cell_width[i] = width;
-        lv_label_set_long_mode(label, LV_LABEL_LONG_CLIP);
-        lv_obj_set_size(label, width, height);
-        lv_obj_set_pos(label, x, y);
-        lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(label, &lv_font_montserrat_8, 0);
-        lv_obj_set_style_text_color(label, lv_color_white(), 0);
-        lv_obj_set_style_bg_color(label, lv_color_hex(0x00ffff), 0);
-        lv_obj_set_style_bg_opa(label, LV_OPA_TRANSP, 0);
-        lv_obj_set_style_outline_width(label, 1, 0);
-        lv_obj_set_style_outline_pad(label, 0, 0);
-        lv_obj_set_style_outline_color(label, lv_color_hex(aux ? 0x00ffff : 0x0000ff), 0);
-        lv_obj_set_style_pad_top(label, MAX(0, (height - lv_font_montserrat_8.line_height) / 2), 0);
-        if (key->angle) {
-            lv_obj_set_style_transform_pivot_x(label, width / 2, 0);
-            lv_obj_set_style_transform_pivot_y(label, height / 2, 0);
-            lv_obj_set_style_transform_rotation(label, key->angle / 10, 0);
-        }
-    }
-}
-
-lv_obj_t *zmk_display_status_screen(void) {
-    lv_obj_t *screen = lv_obj_create(NULL);
-    lv_obj_remove_style_all(screen);
-    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
-
-    zmk_widget_battery_status_init(&battery, screen);
-    status_style(zmk_widget_battery_status_obj(&battery), LV_ALIGN_TOP_RIGHT, -3);
+ZMK_LISTENER(silakka_screen, handle_event);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_position_state_changed);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_activity_state_changed);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    zmk_widget_output_status_init(&host, screen);
-    status_style(zmk_widget_output_status_obj(&host), LV_ALIGN_TOP_LEFT, 3);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_sensor_event);
 #else
-    zmk_widget_peripheral_status_init(&link, screen);
-    status_style(zmk_widget_peripheral_status_obj(&link), LV_ALIGN_TOP_LEFT, 3);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_split_peripheral_status_changed);
 #endif
 
-    layer_label = lv_label_create(screen);
-    lv_label_set_long_mode(layer_label, LV_LABEL_LONG_CLIP);
-    lv_obj_set_width(layer_label, 122);
-    lv_obj_set_style_text_align(layer_label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(layer_label, &lv_font_montserrat_12, 0);
-    lv_obj_set_style_text_color(layer_label, lv_color_hex(0x00ffff), 0);
-    lv_obj_set_pos(layer_label, 3, 16);
+static void refresh_screen(struct k_work *work) {
+    ARG_UNUSED(work);
+    struct sv_screen_state next = {0};
+    next.pressed = atomic_get(&pressed);
+    next.status.battery[0] = UINT8_MAX;
+    next.status.battery[1] = UINT8_MAX;
+    const uint32_t now = k_uptime_get_32();
+    unsigned wait_ms = 250;
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    sv_preview_build(&next.preview, true);
+    sv_preview_central_status(&next.status);
+    if (now - (uint32_t)atomic_get(&encoder_at) < 180) {
+        next.encoder = atomic_get(&encoder_direction);
+    }
+    if (zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE) {
+        next.animation_frame = (now / SV_BEE_FRAME_MS) % SV_BEE_FRAME_COUNT;
+        wait_ms = next.encoder ? 40 : SV_BEE_FRAME_MS;
+    }
+#else
+    if (!sv_preview_receive(&next.preview)) {
+        sv_preview_build(&next.preview, false);
+    }
+    sv_preview_receive_status(&next.status);
+    next.status.battery[0] = zmk_battery_state_of_charge();
+    next.status.linked = atomic_get(&linked);
 
-    place_cells(screen);
-    refresh_preview(NULL);
-    refresh_press_styles();
-    atomic_set(&view_ready, 1);
-    /* Periodic fallback also covers the end of the remote snapshot's lease. */
-    lv_timer_create(refresh_preview, 250, NULL);
-    return screen;
+    static atomic_val_t last_activity;
+    static uint32_t cat_started;
+    static bool playing;
+    static const uint8_t frames[] = {0, 6, 7, 8, 9, 10, 0};
+    const atomic_val_t token = atomic_get(&activity_token);
+    if (token != last_activity) {
+        last_activity = token;
+        cat_started = now;
+        playing = true;
+    }
+    const unsigned frame = (now - cat_started) / 40;
+    if (playing && frame < ARRAY_SIZE(frames)) {
+        next.animation_frame = frames[frame];
+        wait_ms = 40;
+    } else {
+        playing = false;
+    }
+#endif
+    if (!rendered || memcmp(&next, &previous, sizeof(next))) {
+        sv_render_screen(&next, local_keys, IS_RIGHT, pixels);
+        if (!sm_dh06_write_indexed(panel, pixels, sizeof(pixels))) {
+            if (!rendered) {
+                display_blanking_off(panel);
+            }
+            previous = next;
+            rendered = true;
+        }
+    }
+    k_work_schedule_for_queue(&queue, &refresh, K_MSEC(wait_ms));
 }
+
+static int start_screen(void) {
+    if (!device_is_ready(panel)) {
+        return -ENODEV;
+    }
+    for (unsigned i = 0; i < ARRAY_SIZE(local_keys); i++) {
+        local_keys[i] = geometry[sv_preview_position(i, IS_RIGHT)];
+    }
+    k_work_init_delayable(&refresh, refresh_screen);
+    k_work_queue_start(&queue, screen_stack, K_THREAD_STACK_SIZEOF(screen_stack), 9, NULL);
+    atomic_set(&started, 1);
+    sv_preview_wake_display();
+    return 0;
+}
+
+SYS_INIT(start_screen, APPLICATION, 90);

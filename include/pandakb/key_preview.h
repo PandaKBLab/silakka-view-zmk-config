@@ -21,8 +21,28 @@ static inline unsigned sv_preview_key_count(bool right) {
 
 unsigned sv_preview_position(unsigned index, bool right);
 
-/* LVGL calls are confined to the display queue. This hook is safe from link/input threads. */
+enum sv_endpoint {
+    SV_ENDPOINT_OFF,
+    SV_ENDPOINT_BLE,
+    SV_ENDPOINT_USB,
+};
+
+struct sv_display_status {
+    uint8_t battery[2]; /* Left, right. UINT8_MAX means unavailable. */
+    uint8_t endpoint;
+    uint8_t profile;
+    uint8_t modifiers;
+    uint8_t locks;
+    uint8_t linked;
+};
+
+/* Schedule display work from a link or input thread. */
 void sv_preview_wake_display(void);
 
 void sv_preview_build(struct sv_key_preview *preview, bool right);
 bool sv_preview_receive(struct sv_key_preview *preview);
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+void sv_preview_central_status(struct sv_display_status *status);
+#else
+bool sv_preview_receive_status(struct sv_display_status *status);
+#endif
