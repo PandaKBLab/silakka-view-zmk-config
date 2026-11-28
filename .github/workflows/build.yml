@@ -20,7 +20,7 @@ jobs:
           /tmp/silakka-tps43-test
       - name: Verify both Color View renderers
         run: |
-          src=(tests/test_screen.c src/ui/render.c src/ui/assets/dh06_{assets,asset_decode,fonts,icons,bee_frames}.c)
+          src=(tests/test_screen.c src/ui/cat.c src/ui/render.c src/ui/assets/dh06_{assets,asset_decode,fonts,icons,bee_frames}.c)
           cc -std=c11 -Wall -Wextra -Werror -Iinclude "${src[@]}" -o /tmp/silakka-screen-left
           /tmp/silakka-screen-left
           cc -std=c11 -Wall -Wextra -Werror -Iinclude -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/silakka-screen-right

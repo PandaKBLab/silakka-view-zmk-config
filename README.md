@@ -69,9 +69,9 @@ Firmware without TPS43 support omits the driver and its startup probe. Firmware 
 
 ## Color View key preview
 
-The two 180° Color View screens use the [Sofle Mod RGB3 theme](https://github.com/PandaKBLab/sofle-mod-zmk-config/tree/461ce032c9c7eb1d5f4268fb8093005567d55d77/src/ui). The header shows host output, split link and left/right battery levels. The left shows the cat animation and five-way controls. The right shows the bee animation and encoder controls. Modifiers and lock indicators appear above the key grid.
+The two 180° Color View screens use the [Sofle Mod RGB3 theme](https://github.com/PandaKBLab/sofle-mod-zmk-config/tree/461ce032c9c7eb1d5f4268fb8093005567d55d77/src/ui). The header follows the local status convention of [Helix View](https://github.com/PandaKBLab/Helix-view-zmk-config/tree/d4b8175624762980d8be9681b02add284e927a5d/src). The left shows its link to the right and its local battery. The right shows the selected host connection (USB, the active Bluetooth profile or off) and its local battery. The left shows the cat animation and five-way controls. The right shows the bee animation and encoder controls. The left cat reacts to presses from either half. Right-hand presses are sent as a counter on the display link, so short taps still trigger a stroke. Modifiers and lock indicators appear above the key grid.
 
-Each half draws its own 27 keys using the physical layout shared with Studio. Pressed keys and controls are yellow and release returns them to white. The labels reflect the active layer, including transparent fall-through and Studio changes. The right sends live left-hand labels over the split link. When the link is unavailable, the left can still show its base layout and respond to its local keys.
+Each half draws its own 27 keys using the physical layout shared with Studio. Pressed keys and controls are yellow and release returns them to white. The labels reflect the active layer, including transparent fall-through and Studio changes. The right sends live left-hand labels over the split link. When the link is unavailable, the left can still show its base layout and respond to its local keys. Update both halves to enable right-hand cat activity.
 
 ## Default keymap
 

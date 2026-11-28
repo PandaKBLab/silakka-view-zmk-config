@@ -10,16 +10,19 @@
 #include <zmk/battery.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
+#include <zmk/events/battery_state_changed.h>
 #include <zmk/events/position_state_changed.h>
 #include <pandakb/dh06.h>
 #include <pandakb/key_preview.h>
 #include "ui/render.h"
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#include <zmk/events/endpoint_changed.h>
 #include <zmk/events/sensor_event.h>
 #define IS_RIGHT true
 #else
 #include <zmk/events/split_peripheral_status_changed.h>
+#include "ui/cat.h"
 #define IS_RIGHT false
 #endif
 
@@ -36,11 +39,12 @@ BUILD_ASSERT(ARRAY_SIZE(geometry) == 60, "Screen positions follow the Studio phy
 static struct sv_screen_key local_keys[SV_PREVIEW_GRID_KEYS];
 static const struct device *const panel = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static uint8_t pixels[SV_SCREEN_PIXELS];
-static atomic_t started, pressed, activity_token;
+static atomic_t started, pressed, battery_seen;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 static atomic_t encoder_direction, encoder_at;
 #else
-static atomic_t linked;
+static atomic_t linked, activity_token;
+static struct sv_cat cat;
 #endif
 static bool rendered;
 static struct sv_screen_state previous;
@@ -61,7 +65,9 @@ static int handle_event(const zmk_event_t *event) {
             if (key->position == sv_preview_position(i, IS_RIGHT)) {
                 if (key->state) {
                     atomic_or(&pressed, BIT(i));
+#if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
                     atomic_inc(&activity_token);
+#endif
                 } else {
                     atomic_and(&pressed, ~BIT(i));
                 }
@@ -90,6 +96,15 @@ static int handle_event(const zmk_event_t *event) {
         sv_preview_wake_display();
     }
 #endif
+    if (as_zmk_battery_state_changed(event)) {
+        atomic_set(&battery_seen, 1);
+        sv_preview_wake_display();
+    }
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    if (as_zmk_endpoint_changed(event)) {
+        sv_preview_wake_display();
+    }
+#endif
     if (as_zmk_activity_state_changed(event)) {
         sv_preview_wake_display();
     }
@@ -99,8 +114,10 @@ static int handle_event(const zmk_event_t *event) {
 ZMK_LISTENER(silakka_screen, handle_event);
 ZMK_SUBSCRIPTION(silakka_screen, zmk_position_state_changed);
 ZMK_SUBSCRIPTION(silakka_screen, zmk_activity_state_changed);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_battery_state_changed);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 ZMK_SUBSCRIPTION(silakka_screen, zmk_sensor_event);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_endpoint_changed);
 #else
 ZMK_SUBSCRIPTION(silakka_screen, zmk_split_peripheral_status_changed);
 #endif
@@ -109,8 +126,6 @@ static void refresh_screen(struct k_work *work) {
     ARG_UNUSED(work);
     struct sv_screen_state next = {0};
     next.pressed = atomic_get(&pressed);
-    next.status.battery[0] = UINT8_MAX;
-    next.status.battery[1] = UINT8_MAX;
     const uint32_t now = k_uptime_get_32();
     unsigned wait_ms = 250;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
@@ -127,28 +142,21 @@ static void refresh_screen(struct k_work *work) {
     if (!sv_preview_receive(&next.preview)) {
         sv_preview_build(&next.preview, false);
     }
-    sv_preview_receive_status(&next.status);
-    next.status.battery[0] = zmk_battery_state_of_charge();
+    struct sv_preview_feedback feedback = {0};
     next.status.linked = atomic_get(&linked);
-
-    static atomic_val_t last_activity;
-    static uint32_t cat_started;
-    static bool playing;
-    static const uint8_t frames[] = {0, 6, 7, 8, 9, 10, 0};
-    const atomic_val_t token = atomic_get(&activity_token);
-    if (token != last_activity) {
-        last_activity = token;
-        cat_started = now;
-        playing = true;
-    }
-    const unsigned frame = (now - cat_started) / 40;
-    if (playing && frame < ARRAY_SIZE(frames)) {
-        next.animation_frame = frames[frame];
-        wait_ms = 40;
-    } else {
-        playing = false;
+    const bool synced = next.status.linked && sv_preview_receive_feedback(&feedback);
+    next.status.modifiers = feedback.modifiers;
+    next.status.locks = feedback.locks;
+    next.animation_frame = sv_cat_tick(&cat, now, (uint32_t)atomic_get(&activity_token),
+                                       synced && feedback.has_right_presses,
+                                       feedback.right_presses);
+    if (cat.active) {
+        wait_ms = SV_CAT_FRAME_MS;
     }
 #endif
+    /* ZMK initializes the battery reading to zero before its first sample. */
+    const uint8_t charge = zmk_battery_state_of_charge();
+    next.status.battery = charge || atomic_get(&battery_seen) ? charge : UINT8_MAX;
     if (!rendered || memcmp(&next, &previous, sizeof(next))) {
         sv_render_screen(&next, local_keys, IS_RIGHT, pixels);
         if (!sm_dh06_write_indexed(panel, pixels, sizeof(pixels))) {

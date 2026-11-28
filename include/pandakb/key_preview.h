@@ -28,12 +28,19 @@ enum sv_endpoint {
 };
 
 struct sv_display_status {
-    uint8_t battery[2]; /* Left, right. UINT8_MAX means unavailable. */
+    uint8_t battery; /* Local battery; UINT8_MAX means unavailable. */
     uint8_t endpoint;
     uint8_t profile;
     uint8_t modifiers;
     uint8_t locks;
     uint8_t linked;
+};
+
+struct sv_preview_feedback {
+    uint8_t modifiers;
+    uint8_t locks;
+    uint8_t right_presses;
+    bool has_right_presses;
 };
 
 /* Schedule display work from a link or input thread. */
@@ -44,5 +51,5 @@ bool sv_preview_receive(struct sv_key_preview *preview);
 #ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
 void sv_preview_central_status(struct sv_display_status *status);
 #else
-bool sv_preview_receive_status(struct sv_display_status *status);
+bool sv_preview_receive_feedback(struct sv_preview_feedback *feedback);
 #endif

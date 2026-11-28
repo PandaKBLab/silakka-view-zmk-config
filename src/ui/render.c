@@ -50,30 +50,36 @@ static void icon(uint8_t *p,int x,int y,const char *name,int ink) {
         if(i->rows[yy] & (1u<<(i->width-1-xx))) pixel(p,x+(int)xx,y+(int)yy,ink);
 }
 
-static void draw_header(const struct sv_display_status *s, uint8_t *p) {
-    char value[8];
-    if(s->endpoint==SV_ENDPOINT_BLE) {
-        icon(p,0,1,"bt_blue_background",B);icon(p,0,1,"bluetooth",W);
-        snprintf(value,sizeof(value),"BT%u",s->profile<9?s->profile+1:9);
-        text(p,14,3,value,W,true);
-    } else if(s->endpoint==SV_ENDPOINT_USB) { icon(p,0,1,"usb",W);text(p,14,3,"USB",W,true); }
-    else text(p,14,3,"OFF",W,true);
-    for(unsigned hand=0;hand<2;hand++) {
-        int bx=42+(int)hand*48;
-        text(p,36+(int)hand*48,4,hand?"R":"L",W,false);
-        box(p,bx,3,16,8,W,true,false);box(p,bx+16,5,2,4,W,false,false);
-        bool valid=s->battery[hand] <= 100;
-        if (!valid) {
-            box(p,bx+6,6,4,1,W,false,false);
-            continue;
-        }
-        const unsigned percent=s->battery[hand]>100?100:s->battery[hand];
-        const unsigned segments=(percent+24)/25;
-        for (unsigned i=0;i<segments;i++) {
-            box(p,bx+2+(int)i*3,5,2,4,segments==1?Y:G,false,false);
-        }
+static void draw_header(const struct sv_display_status *status, bool right, uint8_t *p) {
+    text(p, 2, 4, right ? "SILAKKA R" : "SILAKKA L", W, false);
+    if (!right) {
+        text(p, 55, 4, status->linked ? "LINK+" : "LINK-", status->linked ? G : W, false);
+    } else if (status->endpoint == SV_ENDPOINT_USB) {
+        box(p, 55, 1, 23, 11, B, false, true);
+        text(p, 58, 3, "USB", W, true);
+    } else if (status->endpoint == SV_ENDPOINT_BLE) {
+        char name[6];
+        snprintf(name, sizeof(name), "BT%u", (unsigned)(status->profile < 9 ? status->profile + 1 : 9));
+        icon(p, 55, 1, "bt_blue_background", B);
+        icon(p, 55, 1, "bluetooth", W);
+        text(p, 68, 4, name, W, false);
+    } else {
+        text(p, 55, 4, "OFF", W, false);
     }
-    text(p, 114, 4, s->linked ? "L+" : "L-", s->linked ? G : W, false);
+
+    /* Helix-style local battery: fill and percentage refer to the same half. */
+    box(p, 109, 3, 16, 8, W, true, false);
+    box(p, 125, 5, 2, 4, W, false, false);
+    if (status->battery <= 100) {
+        char percent[5];
+        snprintf(percent, sizeof(percent), "%u%%", (unsigned)status->battery);
+        text(p, 106 - (int)strlen(percent) * 4, 4, percent, W, false);
+        box(p, 111, 5, status->battery * 12 / 100, 4, status->battery <= 25 ? Y : G,
+            false, false);
+    } else {
+        text(p, 98, 4, "--", W, false);
+    }
+
     box(p, 0, 13, 128, 1, W, false, false);
 }
 
@@ -162,7 +168,7 @@ void sv_render_screen(const struct sv_screen_state *s,
                       const struct sv_screen_key keys[SV_PREVIEW_GRID_KEYS], bool right,
                       uint8_t p[SV_SCREEN_PIXELS]) {
     memset(p, 0, SV_SCREEN_PIXELS);
-    draw_header(&s->status, p);
+    draw_header(&s->status, right, p);
 #if defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     uint8_t bee[SV_BEE_PIXELS];
     if (right && !sv_ui_bee_decode(s->animation_frame, bee)) {

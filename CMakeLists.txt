@@ -7,6 +7,8 @@ if(CONFIG_PANDAKB_DH06)
     src/ui/assets/dh06_fonts.c src/ui/assets/dh06_icons.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     zephyr_library_sources(src/ui/assets/dh06_bee_frames.c)
+  else()
+    zephyr_library_sources(src/ui/cat.c)
   endif()
   # Run the physical-position observer before behaviors can consume an event.
   target_sources(app PRIVATE src/status_screen.c)
