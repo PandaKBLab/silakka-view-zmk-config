@@ -1,6 +1,10 @@
 # Silakka Mod / Silakka View ZMK configuration
 
+**English** · [简体中文](docs/languages/README.zh-CN.md) · [日本語](docs/languages/README.ja.md) · [Deutsch](docs/languages/README.de.md) · [Français](docs/languages/README.fr.md) · [Español](docs/languages/README.es.md) · [Português (Brasil)](docs/languages/README.pt-BR.md) · [한국어](docs/languages/README.ko.md) · [Italiano](docs/languages/README.it.md) · [Русский](docs/languages/README.ru.md) · [Polski](docs/languages/README.pl.md)
+
 `main` targets **silakka mod R2 (2026-11-07)**. The original Silakka View PCB firmware is preserved unchanged on [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+
+[Default keymap and quick start](#default-keymap) · [Studio editing](#editing-with-studio) · [Download firmware](#download-firmware)
 
 ## Hardware and roles
 
@@ -16,7 +20,9 @@
 
 ## Download firmware
 
-Open [Actions](https://github.com/PandaKBLab/silakka-view-zmk-config/actions), select a successful **Build Silakka View** run on `main`, and download its firmware archive.
+Open the [Build Silakka View workflow](https://github.com/PandaKBLab/silakka-view-zmk-config/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess), select a successful `main` run, and download `silakka-view-firmware`.
+
+Double-tap Reset on each controller to open its UF2 drive, then copy its own image to the drive. Connect the computer to the right half over USB or pair with **Silakka View** over Bluetooth.
 
 Pick one image for **each** half according to the modules actually installed:
 
@@ -75,16 +81,107 @@ Each half draws its own 27 keys using the physical layout shared with Studio. Pr
 
 ## Default keymap
 
-Eight layers are retained: QWERTY, Function, Symbols, Navigation, Numpad, Media/RGB, Bluetooth/Setup and Gaming.
+The factory keymap starts in QWERTY and has eight assigned layers. The diagrams show all 54 switches, the five contacts of the left five-way switch and the right encoder push switch.
 
-- Right middle thumb key holds Function.
-- Function + left Q/W/E/R/T selects Symbols/Navigation/Numpad/Media/Setup.
-- Function + left G toggles Gaming; the corresponding thumb key returns to QWERTY.
-- Five-way defaults to arrows and Enter; encoder defaults to volume and mute.
-- Media/RGB layer: left home-row six keys toggle RGB, dim, brighten, change effect, decrease hue and increase hue.
-- Fresh settings default to RGB on at 25% output brightness. The solid and color-cycle effects use a 4–25% output range so older low settings remain visible. Existing saved brightness levels and on/off choices are preserved. Hold the right middle thumb key (Fn) and left R together, then press the leftmost home-row key (Ctrl on QWERTY) to toggle RGB.
-- The RGB on/off choice is written immediately on each connected half that runs an RGB image. On boot, each half loads its saved choice before powering its LEDs. Idle blanking is temporary and does not change the saved choice. Change RGB while both halves are connected to update both.
-- Studio does not require an unlock key.
+### Quick start
+
+| To do this | Press these keys |
+| --- | --- |
+| Use F1–F12 | Hold the right middle thumb key (Fn) and tap the corresponding top-row position. |
+| Enter symbols | Hold Fn and left Q, then tap the symbol position. |
+| Move the cursor | Hold Fn and left W. On the right, use I/J/K/L for Up/Left/Down/Right. |
+| Use the number pad | Hold Fn and left E, then use the right-hand keypad. |
+| Select a Bluetooth profile | Hold Fn and left T, then tap left 1–5. |
+| Prefer USB or Bluetooth output | Hold Fn and left T, then tap right 6 for USB or right 7 for Bluetooth. |
+| Toggle RGB on an RGB build | Hold Fn and left R, then tap the leftmost home-row key (the QWERTY LCtrl position). |
+| Enter or leave Gaming | Hold Fn and tap left G to enter. Tap the right middle thumb key to leave. |
+
+[0 · QWERTY](#layer-0) · [1 · Function](#layer-1) · [2 · Symbols](#layer-2) · [3 · Navigation](#layer-3) · [4 · Numpad](#layer-4) · [5 · Media and RGB](#layer-5) · [6 · Bluetooth and setup](#layer-6) · [7 · Gaming](#layer-7)
+
+Tap the labeled key unless the diagram says `Hold Lx`. Cyan outlines mark layer controls, purple marks RGB bindings and `—` marks an unassigned position. The five-way directions, center press and right encoder push are shown at their physical positions. The arrows below each diagram give the encoder's clockwise and counterclockwise actions.
+
+<a name="layer-0"></a>
+
+### 0 · QWERTY
+
+Active at power-up. The number row and independent modifiers follow the diagram.
+
+![Silakka Mod R2 layer 0 · QWERTY](docs/keymap/layer-0.svg)
+
+<a name="layer-1"></a>
+
+### 1 · Function
+
+Hold the middle of the three right thumb keys (Fn). The function row and editing shortcuts are on this layer.
+
+![Silakka Mod R2 layer 1 · Function](docs/keymap/layer-1.svg)
+
+<a name="layer-2"></a>
+
+### 2 · Symbols
+
+Hold Fn and the left **Q** position. Symbol labels assume a US QWERTY host layout.
+
+![Silakka Mod R2 layer 2 · Symbols](docs/keymap/layer-2.svg)
+
+<a name="layer-3"></a>
+
+### 3 · Navigation
+
+Hold Fn and the left **W** position. On the right, physical **I/J/K/L** send Up/Left/Down/Right.
+
+![Silakka Mod R2 layer 3 · Navigation](docs/keymap/layer-3.svg)
+
+<a name="layer-4"></a>
+
+### 4 · Numpad
+
+Hold Fn and the left **E** position. The right thumb Enter position becomes keypad 0.
+
+![Silakka Mod R2 layer 4 · Numpad](docs/keymap/layer-4.svg)
+
+<a name="layer-5"></a>
+
+### 5 · Media and RGB
+
+Hold Fn and the left **R** position. The left home row shows the RGB variant in purple. On `core` those six keys are unassigned.
+
+![Silakka Mod R2 layer 5 · Media and RGB](docs/keymap/layer-5.svg)
+
+<a name="layer-6"></a>
+
+### 6 · Bluetooth and setup
+
+Hold Fn and the left **T** position. Left **1–5** select a Bluetooth profile. Physical right **6/7** prefer USB/BLE. Backspace clears the current Bluetooth profile.
+
+![Silakka Mod R2 layer 6 · Bluetooth and setup](docs/keymap/layer-6.svg)
+
+<a name="layer-7"></a>
+
+### 7 · Gaming
+
+Hold Fn and tap the left **G** position to enter. Tap the right middle thumb key to return to QWERTY.
+
+![Silakka Mod R2 layer 7 · Gaming](docs/keymap/layer-7.svg)
+
+## Combos
+
+The default keymap has no ZMK combos. Holding Fn with a second layer key uses momentary layer bindings.
+
+## Macros
+
+The default keymap has no ZMK macros.
+
+## Other key behaviors
+
+- On QWERTY, the left five-way sends the four arrow keys and Enter. The right encoder adjusts volume and its push switch toggles mute.
+- RGB starts on at **18%** with fresh settings. The solid and color-cycle effects have a 4–25% output range. Saved brightness and on/off choices take precedence. Each connected half running an RGB image saves the on/off choice immediately. Change RGB while both halves are connected to update both. Idle blanking is temporary.
+
+## Editing with Studio
+
+Connect a USB data cable to the right half. Open [ZMK Studio](https://zmk.studio/) or the keymap editor in [DYA Studio](https://studio.dya.cormoran.works/), choose the keyboard's USB serial port, edit a key and save. Studio editing is unlocked. Both clients use the standard ZMK Studio API for basic keymap editing.
+
+A routine firmware update preserves saved bindings. To restore the compiled defaults, use **Restore Stock Settings** in ZMK Studio. Use the settings-reset UF2 only when you also intend to clear Bluetooth bonds and other saved settings.
 
 ## Pins, power and validation
 

@@ -10,6 +10,7 @@ BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), row_gpios) == 5, "Wrong PCB row p
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 6, "Right has six columns; P0.29 is encoder A");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), a_gpios) == 29, "Encoder A is P0.29");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), b_gpios) == 7, "Encoder B is P1.07");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_STUDIO), "Enable Studio and DYA keymap editing on the central");
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_LOCKING), "Studio must remain unlocked");
 #else
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Left needs seven columns");
@@ -32,6 +33,10 @@ BUILD_ASSERT(DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_rgb_power), enable_gpios)
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER), "RGB must not cut AUX");
 BUILD_ASSERT(IS_ENABLED(CONFIG_SETTINGS), "RGB power preference must survive power cycling");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START), "Enable RGB on a fresh setup");
+BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_START == 18, "PandaKB default RGB brightness is 18%");
+BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN <= CONFIG_ZMK_RGB_UNDERGLOW_BRT_START &&
+                 CONFIG_ZMK_RGB_UNDERGLOW_BRT_START <= CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX,
+             "RGB default output must be inside the supported range");
 BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN > 0,
              "On must remain visible with old or minimum saved brightness");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE), "Keep idle blanking");

@@ -1,0 +1,137 @@
+# Silakka Mod / Silakka View ZMK 펌웨어
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **한국어** · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
+
+`main`은 Silakka Mod R2(2026-11-07)용입니다. MX 키 54개, 왼쪽 5방향 스위치, 오른쪽 누름식 EC11과 nice!nano v2 호환 컨트롤러를 사용합니다. 오른쪽이 컴퓨터에 USB 또는 Bluetooth로 연결됩니다. 초기 PCB용은 [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) 브랜치입니다.
+
+[기본 키맵](#default-keymap) · [다운로드 및 설치](#download-firmware) · [Studio에서 편집](#studio)
+
+<a name="download-firmware"></a>
+
+## 다운로드 및 설치
+
+Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받습니다. 각 컨트롤러의 Reset을 두 번 눌러 나타나는 드라이브에 해당 UF2를 복사합니다. 아래는 양쪽 기능을 모두 포함한 파일입니다. 터치패드는 선택 사항입니다. [Actions 빌드](https://github.com/PandaKBLab/silakka-view-zmk-config/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess)
+
+- 왼쪽 — `silakka-mod-left-full.uf2`
+- 오른쪽 — `silakka-mod-right-full.uf2`
+
+| 버전 | 작업 |
+| --- | --- |
+| `core` | 키, 5방향 스위치, 인코더 |
+| `rgb` | RGB 추가 |
+| `display-rgb` | Color View 및 RGB 추가 |
+| `tps-rgb` | TPS43 및 RGB 추가 |
+| `full` | Color View, TPS43 및 RGB 추가 |
+
+일반 업데이트는 저장된 키 설정과 페어링을 유지합니다. 둘 다 지우려면 `silakka-mod-settings-reset.uf2`를 넣은 다음 일반 펌웨어를 다시 설치합니다.
+
+<a name="studio"></a>
+
+## Studio에서 편집
+
+데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+
+<a name="default-keymap"></a>
+
+## 기본 키맵
+
+기본 배열은 QWERTY이며 8개 레이어가 모두 설정되어 있습니다. 그림에는 키 54개, 왼쪽 5방향 스위치의 접점과 오른쪽 인코더 누름이 포함됩니다.
+
+### 빠른 시작
+
+| 작업 | 누르는 방법 |
+| --- | --- |
+| 기능 키 사용 | 오른쪽 엄지 중앙 키 Fn을 누른 채 위쪽 열의 해당 위치를 누릅니다. |
+| 기호 입력 | Fn과 왼쪽 Q를 누른 채 기호를 누릅니다. |
+| 커서 이동 | Fn과 왼쪽 W를 누른 채 오른쪽 I/J/K/L로 위/왼쪽/아래/오른쪽으로 이동합니다. |
+| 숫자 패드 사용 | Fn과 왼쪽 E를 누른 채 오른쪽 숫자 패드를 사용합니다. |
+| Bluetooth 프로필 선택 | Fn과 왼쪽 T를 누른 채 왼쪽 1–5를 누릅니다. |
+| USB 또는 Bluetooth 우선 | Fn과 왼쪽 T를 누른 채 오른쪽 6은 USB, 7은 Bluetooth를 선택합니다. |
+| RGB 켜기 또는 끄기 | Fn과 왼쪽 R을 누른 채 왼쪽 홈 행 바깥쪽 LCtrl을 누릅니다. |
+| 게임 레이어 전환 | Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르면 돌아옵니다. |
+
+[0 · 기본(QWERTY)](#layer-0) · [1 · 기능](#layer-1) · [2 · 기호](#layer-2) · [3 · 탐색](#layer-3) · [4 · 숫자 패드](#layer-4) · [5 · 미디어 및 RGB](#layer-5) · [6 · Bluetooth 및 설정](#layer-6) · [7 · 게임](#layer-7) · [동시 입력](#combos) · [매크로](#macros)
+
+`Hold Lx`는 해당 레이어를 누르는 동안 활성화합니다. 청록색은 레이어 제어, 보라색은 RGB, `—`는 할당 없음입니다. ↻ 및 ↺는 인코더 회전 방향입니다.
+
+<a name="layer-0"></a>
+
+### 0 · 기본(QWERTY)
+
+전원을 켜면 활성화됩니다. 수정 키는 개별 키입니다.
+
+![기본(QWERTY) · 0](../keymap/layer-0.svg)
+
+<a name="layer-1"></a>
+
+### 1 · 기능
+
+오른쪽 엄지 중앙의 Fn을 길게 누릅니다.
+
+![기능 · 1](../keymap/layer-1.svg)
+
+<a name="layer-2"></a>
+
+### 2 · 기호
+
+Fn과 왼쪽 Q를 누릅니다. 기호 표기는 컴퓨터의 미국식 QWERTY를 기준으로 합니다.
+
+![기호 · 2](../keymap/layer-2.svg)
+
+<a name="layer-3"></a>
+
+### 3 · 탐색
+
+Fn과 왼쪽 W를 누릅니다.
+
+![탐색 · 3](../keymap/layer-3.svg)
+
+<a name="layer-4"></a>
+
+### 4 · 숫자 패드
+
+Fn과 왼쪽 E를 누릅니다. 오른쪽 엄지 Enter는 숫자 패드 0이 됩니다.
+
+![숫자 패드 · 4](../keymap/layer-4.svg)
+
+<a name="layer-5"></a>
+
+### 5 · 미디어 및 RGB
+
+Fn과 왼쪽 R을 누릅니다. `core`에서 보라색 키 6개는 할당되지 않습니다.
+
+![미디어 및 RGB · 5](../keymap/layer-5.svg)
+
+<a name="layer-6"></a>
+
+### 6 · Bluetooth 및 설정
+
+Fn과 왼쪽 T를 누릅니다. Backspace는 현재 프로필의 페어링을 삭제합니다.
+
+![Bluetooth 및 설정 · 6](../keymap/layer-6.svg)
+
+<a name="layer-7"></a>
+
+### 7 · 게임
+
+Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르면 돌아옵니다.
+
+![게임 · 7](../keymap/layer-7.svg)
+
+<a name="combos"></a>
+
+## 동시 입력
+
+기본 키맵에는 ZMK 콤보가 없습니다. Fn과 다른 키로 레이어를 선택합니다.
+
+<a name="macros"></a>
+
+## 매크로
+
+기본 ZMK 매크로는 없습니다.
+
+## 기타 조작과 장치
+
+QWERTY에서 왼쪽 5방향 스위치는 화살표와 Enter를 보냅니다. 오른쪽 인코더는 볼륨을 조절하고, 누르면 음소거합니다. 초기 RGB 밝기는 18%이고 기본으로 켜집니다. 저장된 값이 우선합니다. 왼쪽 화면은 분할 연결 및 왼쪽 배터리, 오른쪽 화면은 컴퓨터 연결 및 오른쪽 배터리를 표시합니다. 양쪽 키를 누르면 왼쪽 고양이가 반응합니다. TPS43은 탭, 길게 눌러 끌기, 두 손가락 스크롤을 지원합니다.
+
+[하드웨어 및 배선](../hardware.md) · [MIT](../../LICENSE)

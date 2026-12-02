@@ -1,0 +1,137 @@
+# Silakka Mod / Silakka View ZMK 固件
+
+[English](../../README.md) · **简体中文** · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
+
+`main` 适用于 Silakka Mod R2（2026-11-07）。键盘有 54 个 MX 键，左侧五向开关，右侧带按压 EC11，使用 nice!nano v2 兼容主控。右手是 USB／蓝牙主手，左手通过蓝牙连接右手。原版 PCB 使用 [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) 分支。
+
+[默认键位](#default-keymap) · [下载与刷写](#download-firmware) · [Studio 改键](#studio)
+
+<a name="download-firmware"></a>
+
+## 下载与刷写
+
+打开 Actions 中 `main` 的成功构建，下载 `silakka-view-firmware`。分别双击左右主控的 Reset，把对应 UF2 复制到出现的磁盘。两侧全功能版本如下，触控板可留空。 [Actions 构建](https://github.com/PandaKBLab/silakka-view-zmk-config/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess)
+
+- 左手 — `silakka-mod-left-full.uf2`
+- 右手 — `silakka-mod-right-full.uf2`
+
+| 版本 | 想做什么 |
+| --- | --- |
+| `core` | 按键、五向和旋钮 |
+| `rgb` | 加 RGB |
+| `display-rgb` | 加 Color View 和 RGB |
+| `tps-rgb` | 加 TPS43 和 RGB |
+| `full` | 加 Color View、TPS43 和 RGB |
+
+常规更新保留已保存的键位与配对。只有需要清除配对和设置时才刷 `silakka-mod-settings-reset.uf2`，再刷两侧的正常固件。
+
+<a name="studio"></a>
+
+## Studio 改键
+
+用 USB 数据线接右手，在 ZMK Studio 或 DYA Studio 的键位编辑器中选择键盘串口，修改后保存。固件默认免解锁。要恢复编译时的键位，可在 ZMK Studio 使用 Restore Stock Settings。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+
+<a name="default-keymap"></a>
+
+## 默认键位
+
+基础配列为 QWERTY，8 层全部已有用途。下图含 54 个轴、五向开关的 5 个触点和旋钮按压。
+
+### 快速上手
+
+| 想做什么 | 怎么按 |
+| --- | --- |
+| 使用功能键 | 按住右手中间拇指键 Fn，点按上排对应位置。 |
+| 输入符号 | 按住 Fn 和左手 Q，再按对应符号。 |
+| 移动光标 | 按住 Fn 和左手 W，用右手 I/J/K/L 上／左／下／右移动。 |
+| 使用数字小键盘 | 按住 Fn 和左手 E，使用右手数字区。 |
+| 切换蓝牙档位 | 按住 Fn 和左手 T，点按左手 1–5。 |
+| 优先使用 USB 或蓝牙 | 按住 Fn 和左手 T，点按右手 6 选 USB，7 选蓝牙。 |
+| 开关 RGB | 按住 Fn 和左手 R，点按左手主行最外侧的 LCtrl 位置。 |
+| 进入或退出游戏层 | 按住 Fn 并点按左手 G 进入，再点按右手中间拇指键退出。 |
+
+[0 · 基础（QWERTY）](#layer-0) · [1 · 功能](#layer-1) · [2 · 符号](#layer-2) · [3 · 导航](#layer-3) · [4 · 数字小键盘](#layer-4) · [5 · 媒体与 RGB](#layer-5) · [6 · 蓝牙与设置](#layer-6) · [7 · 游戏](#layer-7) · [组合键](#combos) · [宏](#macros)
+
+`Hold Lx` 表示按住进入该层。青色边框标记切层，紫色标记 RGB，`—` 为空键。图下方的 ↻／↺ 表示旋钮顺时针／逆时针动作。
+
+<a name="layer-0"></a>
+
+### 0 · 基础（QWERTY）
+
+默认启用，独立修饰键。
+
+![基础（QWERTY） · 0](../keymap/layer-0.svg)
+
+<a name="layer-1"></a>
+
+### 1 · 功能
+
+按住右手中间拇指键 Fn。
+
+![功能 · 1](../keymap/layer-1.svg)
+
+<a name="layer-2"></a>
+
+### 2 · 符号
+
+按住 Fn + 左手 Q。符号按主机的美式 QWERTY 布局标注。
+
+![符号 · 2](../keymap/layer-2.svg)
+
+<a name="layer-3"></a>
+
+### 3 · 导航
+
+按住 Fn + 左手 W。
+
+![导航 · 3](../keymap/layer-3.svg)
+
+<a name="layer-4"></a>
+
+### 4 · 数字小键盘
+
+按住 Fn + 左手 E。右手 Enter 拇指位置变为小键盘 0。
+
+![数字小键盘 · 4](../keymap/layer-4.svg)
+
+<a name="layer-5"></a>
+
+### 5 · 媒体与 RGB
+
+按住 Fn + 左手 R。`core` 的 6 个紫色位置为空键。
+
+![媒体与 RGB · 5](../keymap/layer-5.svg)
+
+<a name="layer-6"></a>
+
+### 6 · 蓝牙与设置
+
+按住 Fn + 左手 T。Backspace 清除当前蓝牙档位配对。
+
+![蓝牙与设置 · 6](../keymap/layer-6.svg)
+
+<a name="layer-7"></a>
+
+### 7 · 游戏
+
+按住 Fn 并点按左手 G 进入。点按右手中间拇指键退出。
+
+![游戏 · 7](../keymap/layer-7.svg)
+
+<a name="combos"></a>
+
+## 组合键
+
+默认未配置 ZMK Combos。Fn 搭配另一位置用于切层。
+
+<a name="macros"></a>
+
+## 宏
+
+默认未配置 ZMK 宏。
+
+## 其他按键与外设
+
+QWERTY 层左手五向为方向键和 Enter，右手旋钮调音量，按下静音。RGB 在全新设置下默认开启，亮度 18%，已保存的开关和亮度优先。左屏显示分体连接和左侧电量，右屏显示电脑连接和右侧电量。左屏猫猫响应两侧按键。TPS43 支持轻点、长按拖拽和双指滚动。
+
+[硬件与接线](../hardware.md) · [MIT](../../LICENSE)
