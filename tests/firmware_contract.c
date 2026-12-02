@@ -1,6 +1,16 @@
 /* SPDX-License-Identifier: MIT */
 #include <zephyr/devicetree.h>
+#include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SLEEP), "Silakka builds support deep sleep");
+BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 1800000,
+             "Idle and deep sleep use 30 seconds and 30 minutes");
+BUILD_ASSERT(DT_PROP(DT_NODELABEL(kscan0), wakeup_source), "Local keys wake each half");
+BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_aux_control), enable_gpios) == 13 &&
+                 DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_aux_control), enable_gpios),
+                              DT_NODELABEL(gpio0)),
+             "AUX power uses P0.13");
+BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_EXT_POWER), "The sleep path owns AUX power");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(sv_transform), map) == 60, "Expected 60 physical contacts");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(sv_layout), keys) == 60, "Studio geometry must cover every contact");
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), rows) == 5, "PCB has 5 matrix rows");

@@ -5,6 +5,10 @@
 #define SV_RGB_KEYS &none &none &none &none &none &none
 / {
     chosen { zmk,kscan = &kscan0; zmk,physical-layout = &sv_layout; };
+    sv_aux_control: aux_control {
+        compatible = "pandakb,aux-power";
+        enable-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+    };
     sv_transform: transform {
         compatible = "zmk,matrix-transform";
         rows = <5>; columns = <14>;
@@ -76,7 +80,7 @@
 &spi3 { status = "disabled"; };
 #include "silakka_view_physical.dtsi"
 
-/* Keep LCD/TPS powered independently of RGB and stored ext-power settings. */
+/* Power AUX before device init; the sleep path switches it off after suspend. */
 &gpio0 {
     sv_aux_power {
         gpio-hog;

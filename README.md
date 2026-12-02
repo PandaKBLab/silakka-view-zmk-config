@@ -183,6 +183,12 @@ Connect a USB data cable to the right half. Open [ZMK Studio](https://zmk.studio
 
 A routine firmware update preserves saved bindings. To restore the compiled defaults, use **Restore Stock Settings** in ZMK Studio. Use the settings-reset UF2 only when you also intend to clear Bluetooth bonds and other saved settings.
 
+## Standby and deep sleep
+
+- After **30 seconds** without input on either connected half, the right-hand animation stops. The displays keep their static image, RGB switches off temporarily, and Bluetooth stays connected.
+- After **30 minutes** without input, the right half enters deep sleep on battery power. Each half clears its screen if installed and cuts peripheral power before sleeping. After the split link drops, the left half allows about five seconds for reconnection and sleeps once its own inactivity timer has also expired.
+- Press a key on the right half first. If the left half is also asleep, press a key on that half too, then wait for Bluetooth to reconnect. The right half stays awake on USB power, and the left half stays awake while connected to it.
+
 ## Pins, power and validation
 
 See [hardware and wiring](docs/hardware.md).
@@ -190,8 +196,6 @@ See [hardware and wiring](docs/hardware.md).
 TPS43 FPC pinout is checked against the supplied DigiKey/Azoteq **v1.06, page 7**. NRST is NC; the pinned driver supports an omitted reset GPIO. Check module-side I2C pull-ups before assembly; if absent, add suitable pull-ups. Match cable pin numbers and contact orientation at both ends.
 
 The build checks matrix dimensions, contact counts, keymap layers and important pin assignments. Passing CI validates compilation and those contracts; physical key direction, touch orientation, I2C pull-ups, supply load and powered-off current still require testing on the assembled keyboard.
-
-Color View retains the existing dedicated driver/serial-VCOM maintenance. Deep sleep stays disabled while the screen is powered. RGB off does not stop display maintenance.
 
 ## Dependencies
 

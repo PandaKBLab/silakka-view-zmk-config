@@ -135,3 +135,9 @@ La configuration d’origine ne définit aucune macro ZMK.
 En QWERTY, le contacteur gauche envoie les flèches et Entrée. L’encodeur droit règle le volume et son bouton coupe le son. Avec des réglages neufs, le RGB démarre à 18 %. Les valeurs enregistrées restent prioritaires. L’écran gauche affiche la liaison entre les moitiés et sa batterie, l’écran droit la liaison à l’ordinateur et sa batterie. Le chat réagit aux touches des deux côtés. Le TPS43 gère le tapotement, le glisser après un appui prolongé et le défilement à deux doigts.
 
 [Matériel et câblage](../hardware.md) · [MIT](../../LICENSE)
+
+## Veille et veille profonde
+
+- Après **30 secondes** sans saisie sur les deux moitiés connectées, l’animation de droite s’arrête. Les écrans conservent leur image fixe, le RGB s’éteint et Bluetooth reste connecté.
+- Après **30 minutes** sans saisie, la moitié droite passe en veille profonde si elle est sur batterie. Chaque moitié efface son écran s’il est installé et coupe l’alimentation des périphériques avant de passer en veille profonde. Une fois la liaison coupée, la moitié gauche laisse environ cinq secondes à la reconnexion et attend que son propre délai d’inactivité soit écoulé.
+- Appuyez d’abord sur une touche à droite, puis sur une touche à gauche si cette moitié est aussi en veille profonde. Attendez la reconnexion Bluetooth. La moitié droite alimentée par USB reste éveillée, ainsi que la moitié gauche qui lui est reliée.

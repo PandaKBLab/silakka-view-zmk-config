@@ -135,3 +135,9 @@ O mapa padrão não contém macros ZMK.
 Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o volume e seu clique ativa o mudo. Com as configurações de fábrica, o RGB liga a 18%. Os valores salvos têm prioridade. A tela esquerda mostra o link entre as metades e a bateria local. A direita mostra a conexão ao computador e a bateria local. O gato reage às teclas dos dois lados. O TPS43 aceita toques, arraste após pressionar e rolagem com dois dedos.
 
 [Hardware e ligações](../hardware.md) · [MIT](../../LICENSE)
+
+## Espera e suspensão profunda
+
+- Após **30 segundos** sem atividade nas duas metades conectadas, a animação da direita para. As telas mantêm a imagem estática, o RGB apaga e o Bluetooth continua conectado.
+- Após **30 minutos** sem atividade, a metade direita entra em suspensão profunda se estiver usando a bateria. Antes de suspender, cada metade limpa a tela, se instalada, e desliga a alimentação dos periféricos. A metade esquerda aguarda cerca de cinco segundos após a perda do enlace para permitir a reconexão e entra em suspensão quando o próprio tempo de inatividade também é atingido.
+- Pressione primeiro uma tecla na metade direita. Se a esquerda também estiver suspensa, pressione uma tecla nela e aguarde a reconexão do Bluetooth. A metade direita alimentada por USB permanece ativa, assim como a esquerda enquanto estiver conectada a ela.

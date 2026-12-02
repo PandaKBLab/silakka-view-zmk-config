@@ -5,6 +5,8 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
+#include <zephyr/sys/byteorder.h>
+#include <pandakb/activity_sync.h>
 #include <pandakb/key_preview.h>
 #include <zmk/event_manager.h>
 
@@ -23,28 +25,76 @@ struct status_payload {
     uint8_t linked;
     uint8_t right_presses;
 };
-BUILD_ASSERT(sizeof(struct status_payload) == 8 && sizeof(struct status_payload) <= PAYLOAD_SIZE);
+BUILD_ASSERT(sizeof(struct status_payload) == 8);
+/* Older senders zero these spare bytes and older receivers ignore them. */
+#define STATUS_IDLE_OFFSET (2 + sizeof(struct status_payload))
+#define STATUS_IDLE_MARKER 0xa5
+BUILD_ASSERT(STATUS_IDLE_OFFSET + 1 + sizeof(uint32_t) <= PACKET_SIZE);
+#define STATUS_FRESH_MS 3000
+#define DISCONNECT_GRACE_MS 5000
 #define PACKET_COUNT (sizeof(struct sv_key_preview) / PAYLOAD_SIZE)
 BUILD_ASSERT(PACKET_COUNT == 6 && sizeof(struct sv_key_preview) % PAYLOAD_SIZE == 0);
 
-static struct bt_uuid_128 keys_uuid = BT_UUID_INIT_128(
-    BT_UUID_128_ENCODE(0x69560002, 0xa762, 0x4b52, 0xa5ca, 0x53494c414b4b));
+#define SV_PREVIEW_UUID(id) BT_UUID_128_ENCODE(id, 0xa762, 0x4b52, 0xa5ca, 0x53494c414b4b)
+
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) || IS_ENABLED(CONFIG_PANDAKB_DH06)
+static struct bt_uuid_128 keys_uuid = BT_UUID_INIT_128(SV_PREVIEW_UUID(0x69560002));
+#endif
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) || !IS_ENABLED(CONFIG_PANDAKB_DH06)
+static struct bt_uuid_128 activity_uuid = BT_UUID_INIT_128(SV_PREVIEW_UUID(0x69560003));
+#endif
 
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
 #include <zmk/events/split_peripheral_status_changed.h>
+#include <zmk/split/bluetooth/peripheral.h>
 
-static struct bt_uuid_128 service_uuid = BT_UUID_INIT_128(
-    BT_UUID_128_ENCODE(0x69560001, 0xa762, 0x4b52, 0xa5ca, 0x53494c414b4b));
+static struct bt_uuid_128 service_uuid = BT_UUID_INIT_128(SV_PREVIEW_UUID(0x69560001));
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+#define PREVIEW_RX_UUID (&keys_uuid.uuid)
+#else
+#define PREVIEW_RX_UUID (&activity_uuid.uuid)
+#endif
 
 static struct k_spinlock lock;
+static int64_t central_idle_at;
+static int64_t sleep_blocked_until;
+static uint32_t central_idle_ms;
+static bool central_connected, central_idle_valid;
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
 static struct sv_key_preview incoming, received;
 static uint8_t generation, next;
-static int64_t received_at;
+static int64_t received_at, status_at;
 static bool received_valid;
 static struct sv_preview_feedback received_feedback;
-static int64_t status_at;
 static bool status_valid;
+#endif
+
+uint32_t sv_adjust_idle_ms(uint32_t local_idle_ms) {
+    const k_spinlock_key_t key = k_spin_lock(&lock);
+    const int64_t elapsed = k_uptime_get() - central_idle_at;
+    if (central_idle_valid && elapsed < STATUS_FRESH_MS) {
+        local_idle_ms = (uint32_t)MIN((int64_t)local_idle_ms, central_idle_ms + elapsed);
+    }
+    k_spin_unlock(&lock, key);
+    return local_idle_ms;
+}
+
+bool sv_can_deep_sleep(void) {
+    const k_spinlock_key_t key = k_spin_lock(&lock);
+    const int64_t now = k_uptime_get();
+    bool allowed = !central_connected && now >= sleep_blocked_until;
+#if IS_ENABLED(CONFIG_ZMK_SLEEP)
+    /* A dropout just after right-hand input must not trigger an immediate sleep. */
+    if (central_idle_valid &&
+        central_idle_ms + (now - central_idle_at) < CONFIG_ZMK_IDLE_SLEEP_TIMEOUT) {
+        allowed = false;
+    }
+#endif
+    k_spin_unlock(&lock, key);
+    /* A connection callback can run before the status listener sees the event. */
+    return allowed && !zmk_split_bt_peripheral_is_connected();
+}
 
 static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                             const void *buf, uint16_t len, uint16_t offset, uint8_t flags) {
@@ -60,9 +110,19 @@ static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *att
 
     const uint8_t *packet = buf;
     const uint8_t index = packet[1];
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
     bool updated = false;
+#endif
     const k_spinlock_key_t key = k_spin_lock(&lock);
     if (index == STATUS_PACKET) {
+        const int64_t now = k_uptime_get();
+        if (packet[0] == STATUS_VERSION && packet[STATUS_IDLE_OFFSET] == STATUS_IDLE_MARKER) {
+            central_idle_at = now;
+            central_idle_ms = sys_get_le32(packet + STATUS_IDLE_OFFSET + 1);
+            central_idle_valid = true;
+        }
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+        status_at = now;
         struct status_payload status;
         memcpy(&status, packet + 2, sizeof(status));
         const struct sv_preview_feedback feedback = {
@@ -76,9 +136,11 @@ static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *att
                   received_feedback.right_presses != feedback.right_presses ||
                   received_feedback.has_right_presses != feedback.has_right_presses;
         received_feedback = feedback;
-        status_at = k_uptime_get();
         status_valid = true;
-    } else if (index == 0) {
+#endif
+    }
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+    if (index == 0) {
         generation = packet[0];
         next = 0;
     }
@@ -91,18 +153,22 @@ static ssize_t receive_keys(struct bt_conn *conn, const struct bt_gatt_attr *att
             received_valid = true;
         }
     }
+#endif
     k_spin_unlock(&lock, key);
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
     if (updated) {
         sv_preview_wake_display();
     }
+#endif
     return len;
 }
 
 BT_GATT_SERVICE_DEFINE(sv_preview_service,
     BT_GATT_PRIMARY_SERVICE(&service_uuid.uuid),
-    BT_GATT_CHARACTERISTIC(&keys_uuid.uuid, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
+    BT_GATT_CHARACTERISTIC(PREVIEW_RX_UUID, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
                            BT_GATT_PERM_WRITE_ENCRYPT, NULL, receive_keys, NULL));
 
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
 bool sv_preview_receive(struct sv_key_preview *preview) {
     const k_spinlock_key_t key = k_spin_lock(&lock);
     const bool ready = received_valid && k_uptime_get() - received_at < 3000;
@@ -115,7 +181,7 @@ bool sv_preview_receive(struct sv_key_preview *preview) {
 
 bool sv_preview_receive_feedback(struct sv_preview_feedback *feedback) {
     const k_spinlock_key_t key = k_spin_lock(&lock);
-    const bool ready = status_valid && k_uptime_get() - status_at < 3000;
+    const bool ready = status_valid && k_uptime_get() - status_at < STATUS_FRESH_MS;
     if (ready) {
         *feedback = received_feedback;
     }
@@ -123,22 +189,34 @@ bool sv_preview_receive_feedback(struct sv_preview_feedback *feedback) {
     return ready;
 }
 
-static int preview_disconnect(const zmk_event_t *event) {
+#endif
+
+static int preview_link_changed(const zmk_event_t *event) {
     const struct zmk_split_peripheral_status_changed *status =
         as_zmk_split_peripheral_status_changed(event);
-    if (status && !status->connected) {
+    if (status) {
         const k_spinlock_key_t key = k_spin_lock(&lock);
-        received_valid = false;
-        status_valid = false;
-        next = PACKET_COUNT;
+        central_connected = status->connected;
+        if (!status->connected) {
+            sleep_blocked_until = k_uptime_get() + DISCONNECT_GRACE_MS;
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+            received_valid = false;
+            status_valid = false;
+            next = PACKET_COUNT;
+#endif
+        }
         k_spin_unlock(&lock, key);
-        sv_preview_wake_display();
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+        if (!status->connected) {
+            sv_preview_wake_display();
+        }
+#endif
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(silakka_preview_disconnect, preview_disconnect);
-ZMK_SUBSCRIPTION(silakka_preview_disconnect, zmk_split_peripheral_status_changed);
+ZMK_LISTENER(silakka_preview_link, preview_link_changed);
+ZMK_SUBSCRIPTION(silakka_preview_link, zmk_split_peripheral_status_changed);
 
 #else
 
@@ -157,7 +235,7 @@ ZMK_SUBSCRIPTION(silakka_preview_disconnect, zmk_split_peripheral_status_changed
 static struct bt_conn *peer;
 static struct bt_gatt_discover_params discovery;
 static struct k_spinlock lock;
-static bool discovering, discovery_done;
+static bool discovering, discovery_done, activity_only;
 static uint16_t keys_handle;
 static struct sv_key_preview outgoing, previous;
 static uint8_t generation, next = PACKET_COUNT;
@@ -166,6 +244,10 @@ static int64_t last_sent, status_sent, preview_checked;
 static struct status_payload previous_status;
 static atomic_t right_presses, labels_dirty;
 K_SEM_DEFINE(preview_changed, 0, 1);
+
+uint32_t sv_adjust_idle_ms(uint32_t local_idle_ms) { return local_idle_ms; }
+
+bool sv_can_deep_sleep(void) { return true; }
 
 void sv_preview_central_status(struct sv_display_status *status) {
     const struct zmk_endpoint_instance endpoint = zmk_endpoint_get_selected();
@@ -227,13 +309,18 @@ static uint8_t discovered(struct bt_conn *conn, const struct bt_gatt_attr *attr,
     ARG_UNUSED(params);
     const k_spinlock_key_t key = k_spin_lock(&lock);
     if (conn == peer) {
-        discovery_done = true;
         if (attr) {
             const struct bt_gatt_chrc *chrc = attr->user_data;
             keys_handle = chrc->value_handle;
+            discovery_done = true;
+        } else if (activity_only) {
+            discovery_done = true;
+        } else {
+            /* A displayless peripheral only needs the activity heartbeat. */
+            activity_only = true;
         }
+        discovering = false;
     }
-    discovering = false;
     k_spin_unlock(&lock, key);
     return BT_GATT_ITER_STOP;
 }
@@ -262,7 +349,9 @@ static void update_peer(void) {
     struct bt_conn *old = peer;
     peer = found;
     const bool cancel_pending = discovering;
+    discovering = false;
     discovery_done = false;
+    activity_only = false;
     keys_handle = 0;
     k_spin_unlock(&lock, key);
     if (old) {
@@ -276,9 +365,10 @@ static void update_peer(void) {
     next = PACKET_COUNT;
 }
 
-static uint16_t get_handle(void) {
+static uint16_t get_handle(bool *status_only) {
     const k_spinlock_key_t key = k_spin_lock(&lock);
     const uint16_t handle = keys_handle;
+    *status_only = activity_only;
     const bool start = peer && !discovery_done && !discovering;
     if (start) {
         discovering = true;
@@ -287,7 +377,7 @@ static uint16_t get_handle(void) {
 
     if (start) {
         discovery = (struct bt_gatt_discover_params){
-            .uuid = &keys_uuid.uuid,
+            .uuid = *status_only ? &activity_uuid.uuid : &keys_uuid.uuid,
             .func = discovered,
             .start_handle = BT_ATT_FIRST_ATTRIBUTE_HANDLE,
             .end_handle = BT_ATT_LAST_ATTRIBUTE_HANDLE,
@@ -324,6 +414,8 @@ static int send_feedback(uint16_t handle, int64_t now) {
     }
     uint8_t packet[PACKET_SIZE] = {STATUS_VERSION, STATUS_PACKET};
     memcpy(packet + 2, &status, sizeof(status));
+    packet[STATUS_IDLE_OFFSET] = STATUS_IDLE_MARKER;
+    sys_put_le32(sv_local_idle_ms(), packet + STATUS_IDLE_OFFSET + 1);
     const int err = bt_gatt_write_without_response(peer, handle, packet, sizeof(packet), false);
     if (err) {
         return err;
@@ -335,7 +427,8 @@ static int send_feedback(uint16_t handle, int64_t now) {
 
 static int transmit(void) {
     update_peer();
-    const uint16_t handle = get_handle();
+    bool status_only;
+    const uint16_t handle = get_handle(&status_only);
     if (!handle) {
         return 125;
     }
@@ -344,6 +437,9 @@ static int transmit(void) {
     const int wait_ms = send_feedback(handle, now);
     if (wait_ms < 0) {
         return 25;
+    }
+    if (status_only) {
+        return wait_ms;
     }
 
     if (next == PACKET_COUNT &&
