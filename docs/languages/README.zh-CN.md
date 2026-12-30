@@ -29,7 +29,13 @@
 
 ## Studio 改键
 
-用 USB 数据线接右手，在 ZMK Studio 或 DYA Studio 的键位编辑器中选择键盘串口，修改后保存。固件默认免解锁。要恢复编译时的键位，可在 ZMK Studio 使用 Restore Stock Settings。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+使用普通版右手固件，用 USB 数据线连接右手。如果当前优先蓝牙，按住 **Fn + T** 再点按 **6** 切回 USB。一次只打开一个编辑器，选中键盘串口，保存后再断开。左右键位都保存在右手。固件默认免解锁，请只向可信应用授权。
+
+- [ZMK Studio](https://zmk.studio/) 和 [DYA Studio 键位编辑器](https://studio.dya.cormoran.works/keymap) 共用 8 层默认键位和 60 个位置，包含左手五向和右手旋钮按压。
+- DYA 还可配置最多 8 组组合键、8 个宏、16 个多击动作，以及每层旋钮顺时针和逆时针的功能。宏共用存储空间。其他编辑器可能只显示动作编号，编辑这些扩展动作请用 DYA。
+- 空格和回车所在的两个拇指键用于切换主题。按住两键，再拨左手五向的左或右。请避免在 DYA 给这两个位置重复分配组合键。旋钮仍按当前层的设置工作。
+
+固件固定使用支持扩展 RPC 的 cormoran ZMK 版本，只有普通版右手启用 DYA 扩展。常规更新不用清空设置。若要恢复固件默认键位，可在 ZMK Studio 使用 **Restore Stock Settings**。刷 settings-reset 会清除配对和已保存的设置。
 
 <a name="default-keymap"></a>
 

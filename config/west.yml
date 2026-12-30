@@ -1,5 +1,7 @@
 manifest:
   remotes:
+    - name: cormoran
+      url-base: https://github.com/cormoran
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
     - name: zephyrproject-rtos
@@ -15,9 +17,25 @@ manifest:
       revision: 10ba6d0cb38bc3d258775d27982f707599320085
       import:
         name-blocklist: [ci-tools, hal_altera, hal_cypress, hal_infineon, hal_microchip, hal_nxp, hal_openisa, hal_xtensa, hal_st, hal_ti, loramac-node, mcuboot, mcumgr, net-tools, openthread, edtt, trusted-firmware-m]
+    # Studio RPC with custom subsystems, pinned with matching DYA modules.
     - name: zmk
-      remote: zmkfirmware
-      revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+      remote: cormoran
+      revision: 1fc72aaff7a42bd533c1f4c9b3f23c5317c745f4
       import: app/west.yml
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f
+    - name: zmk-behavior-runtime-sensor-rotate
+      remote: cormoran
+      revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: 05eb97b1cc6f8833cb6ef7f56bd6e84f18990b96
+    - name: zmk-feature-runtime-macro
+      remote: cormoran
+      revision: f8a15d176b9caec3c279c637463faa9ba8056f6d
+    - name: zmk-feature-runtime-tapdance
+      remote: cormoran
+      revision: e1f0fa2c8b0d72434e2277e07e7dddb4ce071ce8
   self:
     path: config

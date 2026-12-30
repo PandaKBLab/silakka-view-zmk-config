@@ -189,7 +189,13 @@ The default keymap has no ZMK macros.
 
 ## Editing with Studio
 
-Connect a USB data cable to the right half. Open [ZMK Studio](https://zmk.studio/) or the keymap editor in [DYA Studio](https://studio.dya.cormoran.works/), choose the keyboard's USB serial port, edit a key and save. Studio editing is unlocked. Both clients use the standard ZMK Studio API for basic keymap editing.
+Use a regular right image and a USB data cable. If Bluetooth output is selected, hold **Fn + T** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
+
+- [ZMK Studio](https://zmk.studio/) and [DYA Studio Keymap](https://studio.dya.cormoran.works/keymap) share the same 60 positions and eight default layers, including the five-way switch and encoder press.
+- Use DYA for up to eight runtime combos, eight macros, sixteen tap dances and separate clockwise and counterclockwise actions per layer. Macro storage is shared. Edit these actions in DYA even if another client shows only a behavior ID.
+- The firmware reserves the physical Space + Enter thumb pair for theme selection. Avoid putting those thumb keys into a second combo. Hold both and tap left or right on the five-way switch. The knob keeps its normal layer action.
+
+The firmware uses a pinned cormoran ZMK revision with custom Studio RPC support. The extra editors run only on regular right builds. USB logging images reserve the port for diagnostics.
 
 A routine firmware update preserves saved bindings. To restore the compiled defaults, use **Restore Stock Settings** in ZMK Studio. Use the settings-reset UF2 only when you also intend to clear Bluetooth bonds and other saved settings.
 

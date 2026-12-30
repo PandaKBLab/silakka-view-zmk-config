@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: MIT */
+#include <dt-bindings/zmk/keys.h>
+#include <behaviors/runtime_macro.dtsi>
+#include <behaviors/runtime_tapdance.dtsi>
+
+/* Overrides are indexed by layer and sensor. Nodes share only defaults. */
+#define SV_KNOB_VOLUME &sv_volume
+#define SV_KNOB_PAGE &sv_page
+#define SV_KNOB_CURSOR &sv_cursor
+
+/ {
+    behaviors {
+        sv_volume: sv_volume {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            tap-ms = <5>;
+            cw-binding = <&kp C_VOL_UP>;
+            ccw-binding = <&kp C_VOL_DN>;
+        };
+        sv_page: sv_page {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            tap-ms = <5>;
+            cw-binding = <&kp PG_UP>;
+            ccw-binding = <&kp PG_DN>;
+        };
+        sv_cursor: sv_cursor {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            tap-ms = <5>;
+            cw-binding = <&kp RIGHT>;
+            ccw-binding = <&kp LEFT>;
+        };
+    };
+};
