@@ -29,12 +29,8 @@ function(sv_patch_zmk_source filename patch_name)
 endfunction()
 
 if(CONFIG_ZMK_SPLIT_BLE)
+  # Use the pinned split transport without replacing either BLE source file.
   target_sources(app PRIVATE src/split_status.c)
-  # Use the pinned ZMK transport without custom scanning/advertising patches.
-  target_sources(app PRIVATE src/theme.c)
-  if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    sv_patch_zmk_source(keymap.c keymap-theme.patch)
-  endif()
 endif()
 
 if(CONFIG_PANDAKB_RGB_POWER)
@@ -48,5 +44,14 @@ if(CONFIG_SHIELD_SILAKKA_VIEW_LEFT OR CONFIG_SHIELD_SILAKKA_VIEW_RIGHT)
   if(CONFIG_ZMK_SLEEP)
     zephyr_library_sources(src/sv_power.c)
     sv_patch_zmk_source(activity.c zmk-activity-deep-sleep.patch)
+  endif()
+endif()
+
+# Retain ZMK's native BLE initialization and combo-before-keymap ordering.
+# The arrow filter runs after idle tracking, before ordinary key bindings.
+if(CONFIG_ZMK_SPLIT_BLE)
+  target_sources(app PRIVATE src/theme.c)
+  if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    zephyr_linker_sources(SECTIONS tests/theme_event_order.ld)
   endif()
 endif()

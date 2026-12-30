@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #define DT_DRV_COMPAT pandakb_behavior_theme_hold
 #include <errno.h>
+#include <string.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
@@ -8,6 +9,9 @@
 #include <pandakb/theme.h>
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#include <zmk/event_manager.h>
+#include <zmk/events/position_state_changed.h>
+
 static struct k_spinlock theme_lock;
 static struct sv_theme_gesture gesture;
 static uint8_t selected;
@@ -42,10 +46,17 @@ static void save_theme(struct k_work *work) {
 K_WORK_DELAYABLE_DEFINE(theme_save, save_theme);
 #endif
 
-bool sv_theme_direction_event(uint32_t position, bool pressed) {
+/* Leave both thumb events to ZMK's combo listener. Consume only directions
+ * used for selection, including their key-up if a thumb was released first. */
+static int theme_arrow_event(const zmk_event_t *event) {
+    const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(event);
+    if (!pos || (pos->position != SV_ARROW_LEFT_POS && pos->position != SV_ARROW_RIGHT_POS)) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
     k_spinlock_key_t key = k_spin_lock(&theme_lock);
     uint8_t before = selected;
-    bool consumed = sv_theme_direction(&gesture, &selected, position, pressed);
+    bool consumed = sv_theme_direction(&gesture, &selected, pos->position, pos->state);
     bool changed = selected != before;
     k_spin_unlock(&theme_lock, key);
     if (changed) {
@@ -54,8 +65,11 @@ bool sv_theme_direction_event(uint32_t position, bool pressed) {
         k_work_reschedule(&theme_save, K_MSEC(750));
 #endif
     }
-    return consumed;
+    return consumed ? ZMK_EV_EVENT_HANDLED : ZMK_EV_EVENT_BUBBLE;
 }
+
+ZMK_LISTENER(sv_arrows, theme_arrow_event);
+ZMK_SUBSCRIPTION(sv_arrows, zmk_position_state_changed);
 #endif
 
 static int pressed(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {

@@ -122,7 +122,7 @@ Mantén Fn y pulsa G izquierda. Pulsa la tecla central del pulgar derecho para v
 
 ## Combinaciones
 
-La configuración predeterminada carece de combos ZMK. Fn con otra tecla controla las capas.
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
 
 <a name="macros"></a>
 
@@ -135,9 +135,6 @@ La configuración predeterminada carece de macros ZMK.
 En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. Los dos pandas se animan en sincronía. La izquierda indica el número y el nombre de la capa activa y la derecha, la velocidad en WPM. Actualiza las dos mitades juntas. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
-
-
-Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
 
 ## Reposo y suspensión profunda
 

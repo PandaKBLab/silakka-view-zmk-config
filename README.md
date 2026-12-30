@@ -57,7 +57,7 @@ The left TPS sends input through ZMK input-split channel 0; the right TPS is han
 
 ### Display themes
 
-Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms; release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. The combo uses the physical thumb keys and arrows and is disabled on the Numpad layer.
+Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. The combo uses the physical thumb keys and arrows and is disabled on the Numpad layer.
 
 ### Split diagnostics
 
@@ -176,7 +176,7 @@ Hold Fn and tap the left **G** position to enter. Tap the right middle thumb key
 
 ## Combos
 
-The default keymap has no ZMK combos. Holding Fn with a second layer key uses momentary layer bindings.
+Hold both thumb keys **Space + Enter** and tap **←** or **→** on the left five-way switch to [change the display theme](#display-themes). Fn still selects layers independently.
 
 ## Macros
 

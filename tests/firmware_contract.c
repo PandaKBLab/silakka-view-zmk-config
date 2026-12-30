@@ -2,6 +2,16 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
+#include <pandakb/theme.h>
+#define THEME_COMBO DT_PATH(combos, theme_select)
+BUILD_ASSERT(DT_PROP_LEN(THEME_COMBO, key_positions) == 2 &&
+             DT_PROP_BY_IDX(THEME_COMBO, key_positions, 0) == 50 &&
+             DT_PROP_BY_IDX(THEME_COMBO, key_positions, 1) == 51,
+             "Use the two thumb switches for Space + Enter");
+BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(THEME_COMBO, bindings, 0), DT_NODELABEL(sv_theme_hold)),
+             "The thumb combo must hold the theme selector");
+BUILD_ASSERT(SV_ARROW_LEFT_POS == 56 && SV_ARROW_RIGHT_POS == 57,
+             "Use the left and right positions of the five-way switch");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_BLE), "Both halves must use the BLE split transport");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SLEEP), "Silakka builds support deep sleep");
 BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 10800000,

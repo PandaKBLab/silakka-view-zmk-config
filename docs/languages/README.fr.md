@@ -122,7 +122,7 @@ Pressez G à gauche en maintenant Fn. Pressez la touche centrale du pouce droit 
 
 ## Combinaisons
 
-La configuration d’origine ne définit aucun combo ZMK. Fn et une autre touche permettent de changer de couche.
+Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche. Deux images de diagnostic USB sont disponibles.
 
 <a name="macros"></a>
 
@@ -135,9 +135,6 @@ La configuration d’origine ne définit aucune macro ZMK.
 En QWERTY, le contacteur gauche envoie les flèches et Entrée. L’encodeur droit règle le volume et son bouton coupe le son. Avec des réglages neufs, le RGB démarre à 18 %. Les valeurs enregistrées restent prioritaires. L’écran gauche affiche la liaison entre les moitiés et sa batterie, l’écran droit la liaison à l’ordinateur et sa batterie. Les deux pandas sont synchronisés. Le numéro et le nom de la couche active apparaissent à gauche, la vitesse de frappe en WPM à droite. Mettez à jour les deux moitiés ensemble. Le TPS43 gère le tapotement, le glisser après un appui prolongé et le défilement à deux doigts.
 
 [Matériel et câblage](../hardware.md) · [MIT](../../LICENSE)
-
-
-Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche. Deux images de diagnostic USB sont disponibles.
 
 ## Veille et veille profonde
 

@@ -122,7 +122,7 @@ Tieni premuto Fn e premi G a sinistra. Premi il tasto centrale del pollice destr
 
 ## Combinazioni
 
-La configurazione predefinita non include combo ZMK. Fn con un altro tasto seleziona i livelli.
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
 
 <a name="macros"></a>
 
@@ -135,9 +135,6 @@ La configurazione predefinita non include macro ZMK.
 In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. I due panda sono sincronizzati. A sinistra compaiono numero e nome del livello attivo, a destra la velocità di digitazione in WPM. Aggiorna insieme le due metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
 
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
-
-
-Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
 
 ## Standby e sospensione profonda
 
