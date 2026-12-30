@@ -1,18 +1,20 @@
 diff --git a/split/bluetooth/central.c b/split/bluetooth/central.c
+index b4b61ce..4220d81 100644
 --- a/split/bluetooth/central.c
 +++ b/split/bluetooth/central.c
-@@ -7,5 +7,7 @@
+@@ -6,6 +6,8 @@
+ 
  #include <zephyr/types.h>
  #include <zephyr/init.h>
 +#include <zephyr/kernel.h>
 +#include <errno.h>
-
+ 
  #include <zephyr/bluetooth/bluetooth.h>
  #include <zephyr/bluetooth/conn.h>
-@@ -1018,7 +1019,19 @@ static void split_central_process_connection(struct bt_conn *conn) {
+@@ -781,12 +783,24 @@ static void split_central_process_connection(struct bt_conn *conn) {
      start_scanning();
  }
-
+ 
 +// During wake the controller or command buffers may not be ready yet.
 +static uint8_t scan_retries;
 +
@@ -28,8 +30,14 @@ diff --git a/split/bluetooth/central.c b/split/bluetooth/central.c
 +    scan_retries = 0;
      LOG_DBG("Stopping peripheral scanning");
      is_scanning = false;
-
-@@ -1047,6 +1060,9 @@ static bool split_central_eir_found(const bt_addr_le_t *addr) {
+ 
+     int err = bt_le_scan_stop();
+-    if (err < 0) {
++    if (err < 0 && err != -EALREADY) {
+         LOG_ERR("Stop LE scan failed (err %d)", err);
+         return err;
+     }
+@@ -810,6 +824,9 @@ static bool split_central_eir_found(const bt_addr_le_t *addr) {
      // Stop scanning so we can connect to the peripheral device.
      int err = stop_scanning();
      if (err < 0) {
@@ -38,8 +46,8 @@ diff --git a/split/bluetooth/central.c b/split/bluetooth/central.c
 +        start_scanning();
          return false;
      }
-
-@@ -1134,7 +1150,7 @@ static int start_scanning(void) {
+ 
+@@ -897,24 +914,38 @@ static int start_scanning(void) {
      // If all the devices are connected, there is no need to scan.
      bool has_unconnected = false;
      for (int i = 0; i < CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS; i++) {
@@ -48,34 +56,59 @@ diff --git a/split/bluetooth/central.c b/split/bluetooth/central.c
              has_unconnected = true;
              break;
          }
-@@ -1144,14 +1160,28 @@ static int start_scanning(void) {
+     }
+     if (!has_unconnected) {
++        k_work_cancel_delayable(&scan_retry_work);
+         LOG_DBG("All devices are connected, scanning is unnecessary");
          return 0;
      }
-
+ 
 -    // Start scanning otherwise.
-+    // Silakka: leave discovery running while the left half is absent. A
-+    // 12.5 ms window every 250 ms also covers cold boot and directed adverts.
-+    // Keep these settings separate from the connected link and host advertising.
-+    static const struct bt_le_scan_param split_scan = BT_LE_SCAN_PARAM_INIT(
-+        BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE,
-+        BT_GAP_MS_TO_SCAN_INTERVAL(250), BT_GAP_US_TO_SCAN_WINDOW(12500));
++    // Use the pinned ZMK defaults while a half is missing. This includes
++    // first pairing after settings-reset and reconnection after System OFF.
      is_scanning = true;
--    int err = bt_le_scan_start(BT_LE_SCAN_PASSIVE, split_central_device_found);
-+    int err = bt_le_scan_start(&split_scan, split_central_device_found);
-     if (err < 0) {
+     int err = bt_le_scan_start(BT_LE_SCAN_PASSIVE, split_central_device_found);
+-    if (err < 0) {
++    if (err < 0 && err != -EALREADY) {
 +        is_scanning = false;
-+        if ((err == -EAGAIN || err == -EBUSY || err == -ENOMEM || err == -ENOBUFS ||
-+             err == -EPERM) && is_enabled && scan_retries < 6) {
-+            // Zephyr also returns -EPERM while scan and initiation conflict.
-+            const int delay_ms = 100 << scan_retries++;
++        if (is_enabled) {
++            // A transport may stay selected after an initial start error.
++            // Continue retrying while enabled, with a bounded retry interval.
++            const int delay_ms = 100 << scan_retries;
++            if (scan_retries < 5) {
++                scan_retries++;
++            }
 +            k_work_schedule(&scan_retry_work, K_MSEC(delay_ms));
 +        }
          LOG_ERR("Scanning failed to start (err %d)", err);
          return err;
      }
-
+ 
 +    k_work_cancel_delayable(&scan_retry_work);
 +    scan_retries = 0;
      LOG_DBG("Scanning successfully started");
      return 0;
  }
+@@ -983,6 +1014,14 @@ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
+     start_scanning();
+ }
+ 
++static void split_central_recycled(void) {
++    // Delay until the controller has released the old connection resources.
++    // start_scanning() also checks whether there is an open peripheral slot.
++    if (is_enabled) {
++        k_work_schedule(&scan_retry_work, K_MSEC(100));
++    }
++}
++
+ static void split_central_security_changed(struct bt_conn *conn, bt_security_t level,
+                                            enum bt_security_err err) {
+     struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+@@ -1006,6 +1045,7 @@ static void split_central_security_changed(struct bt_conn *conn, bt_security_t l
+ static struct bt_conn_cb conn_callbacks = {
+     .connected = split_central_connected,
+     .disconnected = split_central_disconnected,
++    .recycled = split_central_recycled,
+     .security_changed = split_central_security_changed,
+ };
+ 

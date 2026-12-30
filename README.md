@@ -51,7 +51,7 @@ Pick one image for **each** half according to the modules actually installed:
 
 File names start with `silakka-mod-` and end in `.uf2`. You can use `right-rgb` with the right LEDs unpopulated. It enables ZMK's split RGB commands for the left strip and also drives the right strip when fitted. All right images with `rgb` or `full` enable those commands. Select the image for each side independently using the table.
 
-For routine updates, flash the two selected images. Flash `silakka-mod-settings-reset.uf2` to both controllers first when migrating from the original PCB/firmware or when clearing pairing and Studio state. Resetting settings erases saved keymaps and Bluetooth bonds.
+For routine updates, flash the two selected images. Flash `silakka-mod-settings-reset.uf2` to both controllers first when migrating from the original PCB/firmware or when clearing pairing and Studio state. Resetting settings erases saved keymaps and Bluetooth bonds. Allow each settings-reset image to boot and erase its settings before flashing the regular images. After both regular images are installed, power-cycle both halves and wait for the left half to connect to the right. Pair only the right half with the computer; if necessary, forget the old host pairing first.
 
 The left TPS sends input through ZMK input-split channel 0; the right TPS is handled locally. The right central includes the receiver even in the non-TPS variants, so the combinations above do not require matching feature suffixes.
 
@@ -188,7 +188,7 @@ A routine firmware update preserves saved bindings. To restore the compiled defa
 ## Standby and deep sleep
 
 - After **30 seconds** without input on either connected half, both animations stop. The displays keep their static image, RGB switches off temporarily, and Bluetooth stays connected.
-- After **30 minutes** without input, the right half enters deep sleep on battery power. Each half clears its screen if installed and cuts peripheral power before sleeping. After the split link drops, the left half allows about five seconds for reconnection and sleeps once its own inactivity timer has also expired.
+- After **3 hours** without input, the right half enters deep sleep on battery power. Each half clears its screen if installed and cuts peripheral power before sleeping. After the split link drops, the left half allows about five seconds for reconnection and sleeps once its own inactivity timer has also expired.
 - Press a key on the right half first. If the left half is also asleep, press a key on that half too, then wait for Bluetooth to reconnect. The right half stays awake on USB power, and the left half stays awake while connected to it.
 
 ## Pins, power and validation

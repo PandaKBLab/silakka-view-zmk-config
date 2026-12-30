@@ -139,5 +139,5 @@ Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte 
 ## Bereitschaft und Tiefschlaf
 
 - Nach **30 Sekunden** ohne Eingabe auf einer der verbundenen Hälften stoppen beide Animationen. Die Displays behalten ihr Standbild, RGB schaltet ab und Bluetooth bleibt verbunden.
-- Nach **30 Minuten** ohne Eingabe geht die batteriebetriebene rechte Hälfte in den Tiefschlaf. Vor dem Einschlafen löscht jede Hälfte ihr vorhandenes Display und schaltet die Versorgung der Peripherie ab. Die linke Hälfte wartet nach dem Verbindungsabbruch noch etwa fünf Sekunden auf eine Wiederverbindung und schläft ein, sobald ihre eigene Leerlaufzeit erreicht ist.
+- Nach **3 Stunden** ohne Eingabe geht die batteriebetriebene rechte Hälfte in den Tiefschlaf. Vor dem Einschlafen löscht jede Hälfte ihr vorhandenes Display und schaltet die Versorgung der Peripherie ab. Die linke Hälfte wartet nach dem Verbindungsabbruch noch etwa fünf Sekunden auf eine Wiederverbindung und schläft ein, sobald ihre eigene Leerlaufzeit erreicht ist.
 - Zum Aufwecken zuerst rechts eine Taste drücken und bei Bedarf auch links eine Taste drücken. Anschließend auf die Bluetooth-Verbindung warten. Am USB-Anschluss bleibt die rechte Hälfte wach, ebenso die mit ihr verbundene linke Hälfte.

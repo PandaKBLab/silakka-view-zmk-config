@@ -3,8 +3,8 @@
 #include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SLEEP), "Silakka builds support deep sleep");
-BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 1800000,
-             "Idle and deep sleep use 30 seconds and 30 minutes");
+BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 10800000,
+             "Idle and deep sleep use 30 seconds and 3 hours");
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(kscan0), wakeup_source), "Local keys wake each half");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(sv_aux_control), enable_gpios) == 13 &&
                  DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_aux_control), enable_gpios),

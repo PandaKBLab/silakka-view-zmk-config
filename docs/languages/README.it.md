@@ -139,5 +139,5 @@ In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro rego
 ## Standby e sospensione profonda
 
 - Dopo **30 secondi** senza input da nessuna delle due metà collegate, entrambe le animazioni si fermano. I display mantengono l’immagine statica, l’RGB si spegne e il Bluetooth rimane connesso.
-- Dopo **30 minuti** senza input, la metà destra entra in sospensione profonda se va a batteria. Prima della sospensione, ciascuna metà cancella il display, se presente, e interrompe l’alimentazione delle periferiche. Dopo la perdita del collegamento, la metà sinistra lascia circa cinque secondi per la riconnessione e si sospende quando scade anche il proprio tempo di inattività.
+- Dopo **3 ore** senza input, la metà destra entra in sospensione profonda se va a batteria. Prima della sospensione, ciascuna metà cancella il display, se presente, e interrompe l’alimentazione delle periferiche. Dopo la perdita del collegamento, la metà sinistra lascia circa cinque secondi per la riconnessione e si sospende quando scade anche il proprio tempo di inattività.
 - Premi prima un tasto sulla metà destra, poi uno sulla sinistra se anche quella metà è in sospensione profonda. Attendi la riconnessione Bluetooth. La metà destra alimentata tramite USB resta attiva, così come la metà sinistra collegata.

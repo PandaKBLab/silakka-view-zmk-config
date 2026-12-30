@@ -139,5 +139,5 @@ En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho
 ## Reposo y suspensión profunda
 
 - Tras **30 segundos** sin entrada en ninguna de las mitades conectadas, se detienen ambas animaciones. Las pantallas conservan su imagen fija, se apaga el RGB y Bluetooth sigue conectado.
-- Tras **30 minutos** sin entrada, la mitad derecha entra en suspensión profunda si funciona con batería. Antes de suspenderse, cada mitad borra su pantalla, si está instalada, y corta la alimentación de los periféricos. La izquierda espera unos cinco segundos tras perder el enlace para dar tiempo a que se restablezca y entra en suspensión cuando se cumple su propio plazo de inactividad.
+- Tras **3 horas** sin entrada, la mitad derecha entra en suspensión profunda si funciona con batería. Antes de suspenderse, cada mitad borra su pantalla, si está instalada, y corta la alimentación de los periféricos. La izquierda espera unos cinco segundos tras perder el enlace para dar tiempo a que se restablezca y entra en suspensión cuando se cumple su propio plazo de inactividad.
 - Pulsa primero una tecla en la mitad derecha y, si la izquierda también está suspendida, pulsa una tecla en ella. Espera a que Bluetooth se reconecte. La mitad derecha alimentada por USB permanece activa, al igual que la izquierda mientras siga enlazada.

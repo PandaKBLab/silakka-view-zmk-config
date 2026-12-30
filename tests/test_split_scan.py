@@ -27,11 +27,13 @@ functions += "\n".join(function(signature) for signature in (
     "static bool split_central_eir_found(const bt_addr_le_t *addr)",
     "static int start_scanning(void)",
     "static void split_central_disconnected(struct bt_conn *conn, uint8_t reason)",
+    "static void split_central_recycled(void)",
 ))
 
 # Include the real retry worker, transport enable/disable and connection callbacks.
-# Recycled slots are not link events, including after a failed start.
-assert ".recycled =" not in peripheral
+# Recycled connection resources must restart discovery without resetting the advertising phase.
+assert ".recycled = recycled" in peripheral
+assert ".recycled = split_central_recycled" in source
 functions += "\n" + peripheral[peripheral.index("static bool low_duty_advertising"):
                                 peripheral.index("static void security_changed")]
 functions += peripheral[peripheral.index("static int split_peripheral_bt_set_enabled"):
@@ -58,6 +60,7 @@ fixture = r"""
 #define BT_GAP_MS_TO_SCAN_INTERVAL(ms) ((ms) * 1000 / 625)
 #define BT_GAP_US_TO_SCAN_WINDOW(us) ((us) / 625)
 #define BT_LE_SCAN_PARAM_INIT(t, o, i, w) {t, o, i, w, 0}
+#define BT_LE_SCAN_PASSIVE (&(struct bt_le_scan_param){BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE, 96, 48, 0})
 #define BT_LE_CONN_PARAM(lo, hi, lat, to) (&(struct bt_le_conn_param){lo, hi, lat, to})
 #define BT_CONN_LE_CREATE_CONN 0
 #define BT_ADDR_LE_STR_LEN 32
@@ -111,7 +114,7 @@ static void raise_zmk_split_peripheral_status_changed(struct zmk_split_periphera
 static int bt_le_scan_start(const struct bt_le_scan_param *p, void (*cb)(void)) {
     assert(cb == split_central_device_found && is_enabled && !peripherals[0].conn);
     assert(p->type == BT_LE_SCAN_TYPE_PASSIVE && p->options == BT_LE_SCAN_OPT_FILTER_DUPLICATE);
-    assert(p->interval == 400 && p->window == 20 && p->timeout == 0);
+    assert(p->interval == 96 && p->window == 48 && p->timeout == 0);
     ++starts;
     return start_error;
 }
@@ -187,35 +190,50 @@ static void wake_in_either_order(bool left_first) {
 }
 
 static void failed_starts(void) {
-    int errors[] = {-ENOMEM, -EBUSY, -ENOBUFS, -EAGAIN, -EINVAL, -EPERM};
+    const int errors[] = {-ENOMEM, -EBUSY, -ENOBUFS, -EAGAIN, -EINVAL, -EPERM, -EIO};
     for (unsigned i = 0; i < sizeof(errors) / sizeof(errors[0]); ++i) {
-        is_bonded = true;
-        adv_error = errors[i];
-        start_error = errors[i];
+        // Fresh settings reset: there is no bond yet. Keep both transports
+        // retrying after otherwise fatal or long-lived startup errors.
+        is_bonded = false;
+        adv_error = start_error = errors[i];
         is_enabled = true;
         split_peripheral_bt_set_enabled(true);
         fire(&advertising_work, 0);
-        assert(start_scanning() < 0);
+        assert(start_scanning() < 0 && !is_scanning);
         for (int ms = 100; ms <= 3200; ms *= 2) {
-            if (adv_error != -EPERM) fire(&advertising_work, ms);
-            if (start_error != -EINVAL) fire(&scan_retry_work, ms);
+            fire(&advertising_work, ms);
+            fire(&scan_retry_work, ms);
         }
-        assert(advertising_work.ms < 0 && scan_retry_work.ms < 0 && !is_scanning);
+        for (int j = 0; j < 20; j++) {
+            fire(&advertising_work, 3200);
+            fire(&scan_retry_work, 3200);
+        }
+        assert(advertising_work.ms == 3200 && scan_retry_work.ms == 3200);
+        recycled();
+        split_central_recycled();
+        assert(advertising_work.ms == 3200 && scan_retry_work.ms == 3200);
+        adv_error = start_error = 0;
+        fire(&advertising_work, 3200);
+        fire(&scan_retry_work, 3200);
+        assert(is_scanning && !last_low && advertising_work.ms < 0 && scan_retry_work.ms < 0);
         is_enabled = false;
         stop_scanning();
         split_peripheral_bt_set_enabled(false);
     }
-    is_bonded = false;
-    adv_error = -EINVAL;
+    // A failed stop can leave scanning active. EALREADY is success for
+    // a start that's already active or a stop that's already completed.
+    adv_error = -EALREADY;
     split_peripheral_bt_set_enabled(true);
     fire(&advertising_work, 0);
     assert(advertising_work.ms < 0);
-    adv_error = -EALREADY;
-    advertising_cb(NULL);
-    assert(advertising_work.ms < 0);
+    is_enabled = true;
+    start_error = -EALREADY;
+    assert(start_scanning() == 0 && is_scanning);
+    stop_error = -EALREADY;
+    assert(stop_scanning() == 0 && !is_scanning);
+    stop_error = 0;
     adv_error = start_error = -ENOMEM;
     advertising_cb(NULL);
-    is_enabled = true;
     assert(start_scanning() < 0 && scan_retry_work.ms == 100 && advertising_work.ms == 100);
     is_enabled = false;
     stop_scanning();
@@ -223,6 +241,8 @@ static void failed_starts(void) {
     int n = starts, a = adverts;
     retry_scan(NULL);
     advertising_cb(NULL);
+    recycled();
+    split_central_recycled();
     assert(n == starts && a == adverts && advertising_work.ms < 0 && scan_retry_work.ms < 0);
     is_enabled = true;
     peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
@@ -276,4 +296,4 @@ with tempfile.TemporaryDirectory() as temp:
     subprocess.run([os.environ.get("HOST_CC", "cc"), "-std=c11", "-Wall", "-Wextra",
                     "-Werror", "-Wno-unused-parameter", str(src), "-o", str(exe)], check=True)
     subprocess.run([str(exe)], check=True)
-print("Silakka: both wake orders, bounded retries, 5% scan, slot recovery and 50 reconnect cycles passed")
+print("Silakka: fresh-pairing recovery, both wake orders, sustained errors, capped backoff, stock scan, and 50 reconnect cycles passed")
