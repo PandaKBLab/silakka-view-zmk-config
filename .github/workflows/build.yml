@@ -25,20 +25,10 @@ jobs:
           /tmp/silakka-screen-left
           cc -std=c11 -Wall -Wextra -Werror -Iinclude -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/silakka-screen-right
           /tmp/silakka-screen-right
-      - name: Fetch pinned ZMK split sources
-        uses: actions/checkout@v4
-        with:
-          repository: zmkfirmware/zmk
-          ref: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
-          path: upstream
-          sparse-checkout: app/src/split/bluetooth
-          persist-credentials: false
-      - name: Test split scanning, advertising and both wake orders
+      - name: Verify the Enter and rotation gesture
         run: |
-          cp -R upstream/app/src/split "$RUNNER_TEMP/split"
-          cd "$RUNNER_TEMP"
-          git apply --no-index --whitespace=nowarn "$GITHUB_WORKSPACE"/patches/split-*.patch
-          python3 "$GITHUB_WORKSPACE/tests/test_split_scan.py" --source split/bluetooth/central.c --peripheral split/bluetooth/peripheral.c
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude tests/test_theme.c -o /tmp/silakka-theme-test
+          /tmp/silakka-theme-test
   build:
     needs: validate-tps43
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85

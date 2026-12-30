@@ -136,6 +136,9 @@ Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o v
 
 [Hardware e ligações](../hardware.md) · [MIT](../../LICENSE)
 
+
+Segure Enter no polegar direito e gire o encoder para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. Sem girar, soltar a tecla envia Enter; ao trocar o tema, não. Há duas imagens de diagnóstico USB.
+
 ## Espera e suspensão profunda
 
 - Após **30 segundos** sem atividade nas duas metades conectadas, as duas animações param. As telas mantêm a imagem estática, o RGB apaga e o Bluetooth continua conectado.

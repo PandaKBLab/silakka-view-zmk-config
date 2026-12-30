@@ -8,14 +8,16 @@
 #include <zephyr/sys/byteorder.h>
 #include <pandakb/activity_sync.h>
 #include <pandakb/split_status.h>
+#include <pandakb/theme.h>
 #include <zmk/activity.h>
 #include <zmk/event_manager.h>
 
-/* One clock message (tag, loop phase in ms, time since input in ms), and
+/* One clock message (tag, phase, input age, theme and modifiers), and
  * a layer message (index, padded display name) on change. Both fit ATT MTU 23.
  * The Panda UUID prevents old six-part key previews being parsed as layers. */
 #define CLOCK_TAG 0xff
-#define CLOCK_SIZE 7
+#define LEGACY_CLOCK_SIZE 7
+#define CLOCK_SIZE 9
 #define LAYER_SIZE (1 + SV_LAYER_CHARS)
 #define DISCONNECT_GRACE_MS 5000
 #define ACTIVE_SYNC_MS 1000
@@ -39,6 +41,7 @@ static struct bt_uuid_128 service_uuid = BT_UUID_INIT_128(SV_UUID(0x69560001));
 static struct sv_layer received;
 static bool layer_valid;
 static uint16_t central_phase;
+static uint8_t central_theme, central_mods;
 #else
 #define RX_UUID (&activity_uuid.uuid)
 #endif
@@ -65,11 +68,13 @@ bool sv_can_deep_sleep(void) {
 }
 
 #if IS_ENABLED(CONFIG_PANDAKB_DH06)
-uint16_t sv_split_display(int64_t now, struct sv_layer *layer) {
+uint16_t sv_split_display(int64_t now, struct sv_layer *layer, uint8_t *theme, uint8_t *mods) {
     const k_spinlock_key_t key = k_spin_lock(&lock);
     const bool synced = central_connected && central_idle_valid;
     const uint16_t phase = synced ? sv_phase(central_phase, MAX(0, now - central_idle_at))
                                   : sv_phase(0, now);
+    *theme = central_theme;
+    *mods = central_connected ? central_mods : 0;
     if (layer_valid && central_connected) {
         *layer = received;
     } else {
@@ -87,15 +92,24 @@ static ssize_t receive_status(struct bt_conn *conn, const struct bt_gatt_attr *a
     ARG_UNUSED(flags);
     if (offset) return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
     const uint8_t *packet = buf;
-    if (len == CLOCK_SIZE && packet[0] == CLOCK_TAG) {
+    if ((len == CLOCK_SIZE || len == LEGACY_CLOCK_SIZE) && packet[0] == CLOCK_TAG) {
         const k_spinlock_key_t key = k_spin_lock(&lock);
         central_idle_at = k_uptime_get();
         central_idle_ms = sys_get_le32(packet + 3);
         central_idle_valid = true;
 #if IS_ENABLED(CONFIG_PANDAKB_DH06)
         central_phase = sys_get_le16(packet + 1) % SV_LOOP_MS;
+        bool screen_update = false;
+        if (len == CLOCK_SIZE && packet[7] < SV_THEME_COUNT) {
+            screen_update = central_theme != packet[7] || central_mods != packet[8];
+            central_theme = packet[7];
+            central_mods = packet[8];
+        }
 #endif
         k_spin_unlock(&lock, key);
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+        if (screen_update) sv_screen_changed();
+#endif
         if (sys_get_le32(packet + 3) < CONFIG_ZMK_IDLE_TIMEOUT &&
             zmk_activity_get_state() != ZMK_ACTIVITY_ACTIVE) {
             sv_check_activity();
@@ -147,6 +161,8 @@ ZMK_SUBSCRIPTION(silakka_link, zmk_split_peripheral_status_changed);
 
 #else
 #include <zmk/keymap.h>
+#include <zmk/hid.h>
+#include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
 #if IS_ENABLED(CONFIG_ZMK_STUDIO)
@@ -157,7 +173,8 @@ static struct bt_conn *peer;
 static struct bt_gatt_discover_params discovery;
 static bool discovering, discovery_done, activity_only;
 static uint16_t status_handle;
-static int64_t status_sent;
+static int64_t status_sent, peer_ready_after;
+static uint8_t last_theme, last_mods;
 static bool layer_valid, last_active;
 static uint8_t last_layer[LAYER_SIZE];
 K_SEM_DEFINE(changed, 0, 1);
@@ -165,8 +182,19 @@ K_SEM_DEFINE(changed, 0, 1);
 uint32_t sv_adjust_idle_ms(uint32_t local_idle_ms) { return local_idle_ms; }
 bool sv_can_deep_sleep(void) { return true; }
 
+void sv_theme_notify(void) {
+    k_sem_give(&changed);
+#if IS_ENABLED(CONFIG_PANDAKB_DH06)
+    sv_screen_changed();
+#endif
+}
+
 static int sync_event(const zmk_event_t *event) {
-    ARG_UNUSED(event);
+    const struct zmk_keycode_state_changed *keycode = as_zmk_keycode_state_changed(event);
+    if (keycode && (sv_theme_get() != SV_EYES || keycode->usage_page != 7 ||
+                    keycode->keycode < 0xe0 || keycode->keycode > 0xe7)) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
     k_sem_give(&changed);
     return ZMK_EV_EVENT_BUBBLE;
 }
@@ -174,6 +202,7 @@ static int sync_event(const zmk_event_t *event) {
 ZMK_LISTENER(silakka_sync, sync_event);
 ZMK_SUBSCRIPTION(silakka_sync, zmk_activity_state_changed);
 ZMK_SUBSCRIPTION(silakka_sync, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(silakka_sync, zmk_keycode_state_changed);
 #if IS_ENABLED(CONFIG_ZMK_STUDIO)
 ZMK_SUBSCRIPTION(silakka_sync, zmk_studio_rpc_notification);
 #endif
@@ -248,6 +277,8 @@ static void update_peer(void) {
     }
     layer_valid = false;
     status_sent = 0;
+    /* Let ZMK establish the mandatory split service before optional UI discovery. */
+    peer_ready_after = k_uptime_get() + 1500;
 }
 
 static uint16_t get_handle(bool *status_only) {
@@ -279,6 +310,7 @@ static uint16_t get_handle(bool *status_only) {
 
 static int transmit(void) {
     update_peer();
+    if (peer && k_uptime_get() < peer_ready_after) return 150;
     bool status_only;
     const uint16_t handle = get_handle(&status_only);
     if (!handle) return peer ? 125 : 500;
@@ -286,13 +318,19 @@ static int transmit(void) {
     const int64_t now = k_uptime_get();
     const bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     const int period = active ? ACTIVE_SYNC_MS : IDLE_SYNC_MS;
-    if (!status_sent || active != last_active || now - status_sent >= period) {
+    const uint8_t theme = sv_theme_get();
+    const uint8_t mods = theme == SV_EYES ? zmk_hid_get_explicit_mods() : 0;
+    if (!status_sent || active != last_active || theme != last_theme || mods != last_mods || now - status_sent >= period) {
         uint8_t clock[CLOCK_SIZE] = {CLOCK_TAG};
         sys_put_le16(sv_phase(0, now), clock + 1);
         sys_put_le32(sv_local_idle_ms(), clock + 3);
+        clock[7] = theme;
+        clock[8] = mods;
         if (bt_gatt_write_without_response(peer, handle, clock, sizeof(clock), false)) return 100;
         status_sent = now;
         last_active = active;
+        last_theme = theme;
+        last_mods = mods;
     }
     if (!status_only) {
         uint8_t layer[LAYER_SIZE] = {zmk_keymap_highest_layer_active()};

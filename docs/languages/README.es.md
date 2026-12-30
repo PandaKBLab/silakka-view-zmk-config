@@ -136,6 +136,9 @@ En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
 
+
+Mantén pulsada la tecla Enter del pulgar derecho y gira el codificador para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Sin giro, al soltar se envía Enter; al cambiar de tema no. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
+
 ## Reposo y suspensión profunda
 
 - Tras **30 segundos** sin entrada en ninguna de las mitades conectadas, se detienen ambas animaciones. Las pantallas conservan su imagen fija, se apaga el RGB y Bluetooth sigue conectado.

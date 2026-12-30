@@ -2,6 +2,7 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_BLE), "Both halves must use the BLE split transport");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SLEEP), "Silakka builds support deep sleep");
 BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 10800000,
              "Idle and deep sleep use 30 seconds and 3 hours");
@@ -17,12 +18,17 @@ BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), rows) == 5, "PCB has 5 matrix r
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_transform), columns) == 14, "Shared transform reserves 7 columns per half");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), row_gpios) == 5, "Wrong PCB row pin count");
 #if IS_ENABLED(CONFIG_SHIELD_SILAKKA_VIEW_RIGHT)
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL), "Right must be central");
+BUILD_ASSERT(CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS == 1, "One left peripheral");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 6, "Right has six columns; P0.29 is encoder A");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), a_gpios) == 29, "Encoder A is P0.29");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), b_gpios) == 7, "Encoder B is P1.07");
+#if !IS_ENABLED(CONFIG_ZMK_USB_LOGGING)
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_STUDIO), "Enable Studio and DYA keymap editing on the central");
+#endif
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_LOCKING), "Studio must remain unlocked");
 #else
+BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL), "Left must be peripheral");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Left needs seven columns");
 #endif
 BUILD_ASSERT(DT_CHILD_NUM(DT_PATH(keymap)) == 8, "Eight useful default layers required");

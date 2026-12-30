@@ -55,6 +55,14 @@ For routine updates, flash the two selected images. Flash `silakka-mod-settings-
 
 The left TPS sends input through ZMK input-split channel 0; the right TPS is handled locally. The right central includes the receiver even in the non-TPS variants, so the combinations above do not require matching feature suffixes.
 
+### Display themes
+
+Hold the **right thumb Enter** key and rotate the right encoder to cycle through [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. Turn the other way to go back. The selected theme is saved on the right and sent to the left when connected. Tap Enter without turning to type Enter; releasing after rotating does not send Enter. The ordinary encoder functions are unchanged when Enter is not held. In Studio, the thumb key is **Enter / Theme** (remapping it to normal Enter disables this shortcut). The Numpad layer retains its keypad-zero binding.
+
+### Split diagnostics
+
+If the left display shows OFF and no left keys reach the host, try the same build's regular core images to isolate the split from optional modules. Shut down other split keyboards during first pairing. If it persists, flash both matching `*-display-rgb-debug.uf2` images and connect each half by USB for serial logs; open the CDC ACM port (115200) and single-reset to capture startup, advertising, scan, connection and security messages. Debug images log to USB and do not include Studio transport on the right; return to regular images afterward. See [ZMK USB logging](https://zmk.dev/docs/development/usb-logging).
+
 ## Full firmware and optional hardware
 
 For a pair with displays, RGB and TPS43, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. The touchpad workqueue probes the module in the background during keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
@@ -73,9 +81,9 @@ The right mount reverses raw X based on the installed-board test. Y and axis ord
 
 Firmware without TPS43 support omits the driver and its startup probe. Firmware without Color View support also avoids SPI display traffic.
 
-## Color View paired pandas
+## Color View paired themes
 
-Flash both halves from the same build. The two 128 × 128 displays use the paired Panda layout from [Color View Studio](https://pandakblab.github.io/color-view/). Both play a six-second loop at 10 frames per second while active. Each controller stores its own artwork.
+Flash both halves from the same build. The two 128 × 128 displays default to the paired Panda layout from [Color View Studio](https://pandakblab.github.io/color-view/). The five animated artworks play a six-second loop at 10 frames per second while active; Meter renders a live scale. Each controller stores its own artwork.
 
 - The left header shows the split link and its local battery. The bottom bar shows the active layer number and name. With no link it falls back to the default base layer.
 - The right header shows the connected computer output (USB or Bluetooth profile) and the right battery. The bottom bar shows live typing speed in WPM from ZMK, including input from the left.
@@ -203,4 +211,4 @@ The build checks matrix dimensions, contact counts, keymap layers and important 
 
 ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) uses the Sofle Mod gesture tuning and includes the cold-boot RDY interrupt fix.
 
-GitHub Actions builds all ten left/right images plus settings-reset. Firmware sources and build outputs are kept on GitHub.
+GitHub Actions builds all ten regular left/right images, settings-reset and two USB diagnostic images. Firmware sources and build outputs are kept on GitHub.
