@@ -136,6 +136,9 @@ En QWERTY, le contacteur gauche envoie les flèches et Entrée. L’encodeur dro
 
 [Matériel et câblage](../hardware.md) · [MIT](../../LICENSE)
 
+
+Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche. Deux images de diagnostic USB sont disponibles.
+
 ## Veille et veille profonde
 
 - Après **30 secondes** sans saisie sur les deux moitiés connectées, les deux animations s’arrêtent. Les écrans conservent leur image fixe, le RGB s’éteint et Bluetooth reste connecté.

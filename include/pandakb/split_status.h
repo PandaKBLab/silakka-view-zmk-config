@@ -21,4 +21,4 @@ static inline uint16_t sv_phase(uint16_t phase, int64_t elapsed_ms) {
 
 void sv_screen_changed(void);
 /* The left display follows the central clock while the two halves are linked. */
-uint16_t sv_split_display(int64_t now, struct sv_layer *layer);
+uint16_t sv_split_display(int64_t now, struct sv_layer *layer, uint8_t *theme, uint8_t *mods);

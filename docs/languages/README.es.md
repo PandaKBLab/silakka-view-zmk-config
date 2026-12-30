@@ -136,6 +136,9 @@ En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
 
+
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
+
 ## Reposo y suspensión profunda
 
 - Tras **30 segundos** sin entrada en ninguna de las mitades conectadas, se detienen ambas animaciones. Las pantallas conservan su imagen fija, se apaga el RGB y Bluetooth sigue conectado.

@@ -1,0 +1,3 @@
+# Paired Color View theme artwork
+
+The five animated scenes use the original PandaKB Color View Studio sprite sheets from [the website source, gh-pages commit 4e9af201](https://github.com/PandaKBLab/color-view/tree/4e9af201d5e9df6403bb88c8bebcaa4790c282b3/themes). Each PNG contains 60 paired 256 x 96 scenes at 10 frames/second. The existing Panda artwork is retained; `scripts/pack_themes.py` packs the four new PNG sheets into lossless indexed row runs with per-frame hashes. The sixth theme, Meter, uses pixel geometry generated from `paired-themes.js`. Overlays show live firmware values: left layer, right WPM, side battery/link and modifiers. WPM graphs use sampled firmware WPM history rather than browser demo keystrokes.

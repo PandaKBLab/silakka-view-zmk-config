@@ -7,7 +7,21 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/rgb.h>
-/ { keymap {
+/ {
+    behaviors {
+        sv_theme_hold: sv_theme_hold { compatible = "pandakb,behavior-theme-hold"; #binding-cells = <0>; display-name = "Theme Select Hold"; };
+    };
+    combos {
+        compatible = "zmk,combos";
+        theme_select {
+            timeout-ms = <60>;
+            require-prior-idle-ms = <100>;
+            key-positions = <50 51>;
+            bindings = <&sv_theme_hold>;
+            layers = <0 1 2 3 5 6 7>;
+        };
+    };
+    keymap {
     compatible = "zmk,keymap";
     base {
         display-name = "QWERTY";

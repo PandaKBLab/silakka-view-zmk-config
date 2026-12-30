@@ -136,6 +136,9 @@ In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro rego
 
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
 
+
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
+
 ## Standby e sospensione profonda
 
 - Dopo **30 secondi** senza input da nessuna delle due metà collegate, entrambe le animazioni si fermano. I display mantengono l’immagine statica, l’RGB si spegne e il Bluetooth rimane connesso.

@@ -7,8 +7,16 @@
 #define SV_VERIFY_FRAMES
 #ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
 #include "../src/ui/assets/panda_right.inc"
+#include "../src/ui/assets/orbit_right.inc"
+#include "../src/ui/assets/analog_right.inc"
+#include "../src/ui/assets/eyes_right.inc"
+#include "../src/ui/assets/quest_right.inc"
 #else
 #include "../src/ui/assets/panda_left.inc"
+#include "../src/ui/assets/orbit_left.inc"
+#include "../src/ui/assets/analog_left.inc"
+#include "../src/ui/assets/eyes_left.inc"
+#include "../src/ui/assets/quest_left.inc"
 #endif
 
 static uint8_t pixels[SV_SCREEN_PIXELS], original[SV_SCREEN_PIXELS];
@@ -73,6 +81,20 @@ int main(void) {
     assert(pixels[2 * 128 + 80] == 1);
     assert(scene_hash() == frame_hashes[0]);
     assert(memcmp(pixels + 112 * 128, original + 112 * 128, 16 * 128));
-    puts("PASS: 60 Panda scenes, RGB111 mount rotation, live readout and local status");
+    const uint32_t *hashes[] = {frame_hashes,orbit_hashes,analog_hashes,eyes_hashes,quest_hashes};
+    for (unsigned theme=0;theme<SV_THEME_COUNT;theme++) {
+        s.theme=theme; s.mods=0xff;
+        s.wpm=95; s.layer.index=5;
+        for(unsigned i=0;i<19;i++) s.history[i]=i*5;
+        for(unsigned frame=0;frame<SV_FRAME_COUNT;frame++) {
+            s.frame=frame;
+            memset(pixels,255,sizeof(pixels));
+            sv_render_artwork(&s,pixels);
+            if(theme<SV_METER) assert(scene_hash()==hashes[theme][frame]);
+            sv_render_screen(&s,pixels);
+            for(unsigned i=0;i<sizeof(pixels);i++) assert(pixels[i]<8);
+        }
+    }
+    puts("PASS: 300 exact source art frames per hand, six paired themes, RGB111 rotation, live readout and local status");
     return 0;
 }

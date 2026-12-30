@@ -136,6 +136,9 @@ W QWERTY lewy przełącznik wysyła strzałki i Enter. Prawy enkoder reguluje g�
 
 [Sprzęt i okablowanie](../hardware.md) · [MIT](../../LICENSE)
 
+
+Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek. Dostępne są dwa obrazy diagnostyczne USB.
+
 ## Tryb czuwania i głębokie uśpienie
 
 - Po **30 sekundach** bez aktywności na obu połączonych połówkach obie animacje zatrzymują się. Wyświetlacze zachowują nieruchomy obraz, oświetlenie RGB gaśnie, a Bluetooth pozostaje połączony.

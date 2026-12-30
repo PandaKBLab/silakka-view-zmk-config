@@ -37,3 +37,13 @@ include:
   - board: nice_nano@2.0.0/nrf52840/zmk
     shield: settings_reset
     artifact-name: silakka-mod-settings-reset
+  # USB CDC diagnostics (not for normal battery power/Studio use).
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_left sv_colorview sv_rgb
+    snippet: zmk-usb-logging
+    artifact-name: silakka-mod-left-display-rgb-debug
+  - board: nice_nano@2.0.0/nrf52840/zmk
+    shield: silakka_view_right sv_colorview sv_rgb
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_ZMK_STUDIO=n
+    artifact-name: silakka-mod-right-display-rgb-debug

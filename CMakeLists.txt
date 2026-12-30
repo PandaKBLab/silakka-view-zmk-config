@@ -30,12 +30,10 @@ endfunction()
 
 if(CONFIG_ZMK_SPLIT_BLE)
   target_sources(app PRIVATE src/split_status.c)
+  # Use the pinned ZMK transport without custom scanning/advertising patches.
+  target_sources(app PRIVATE src/theme.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    sv_patch_zmk_source(split/bluetooth/central.c split-scan.patch)
-  else()
-    sv_patch_zmk_source(split/bluetooth/peripheral.c split-advertising.patch)
-    # ZMK's peripheral.c uses two private headers in its original directory.
-    target_include_directories(app PRIVATE "${APPLICATION_SOURCE_DIR}/src/split/bluetooth")
+    sv_patch_zmk_source(keymap.c keymap-theme.patch)
   endif()
 endif()
 

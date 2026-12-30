@@ -12,6 +12,7 @@
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/events/battery_state_changed.h>
 #include <pandakb/dh06.h>
+#include <pandakb/theme.h>
 #include "ui/render.h"
 
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
@@ -24,6 +25,11 @@
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/wpm.h>
+#include <zmk/hid.h>
+#include <zmk/events/keycode_state_changed.h>
+#include <zmk/keymap.h>
+static uint8_t history[19];
+static int64_t history_slot = -1;
 #else
 #include <zmk/split/bluetooth/peripheral.h>
 #endif
@@ -44,6 +50,12 @@ void sv_screen_changed(void) {
 }
 
 static int handle_event(const zmk_event_t *event) {
+
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    const struct zmk_keycode_state_changed *keycode = as_zmk_keycode_state_changed(event);
+    if (keycode && (sv_theme_get() != SV_EYES || keycode->usage_page != 7 ||
+                    keycode->keycode < 0xe0 || keycode->keycode > 0xe7)) return ZMK_EV_EVENT_BUBBLE;
+#endif
     if (as_zmk_battery_state_changed(event)) atomic_set(&battery_seen, 1);
     sv_screen_changed();
     return ZMK_EV_EVENT_BUBBLE;
@@ -58,6 +70,7 @@ ZMK_SUBSCRIPTION(silakka_screen, zmk_usb_conn_state_changed);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 ZMK_SUBSCRIPTION(silakka_screen, zmk_endpoint_changed);
 ZMK_SUBSCRIPTION(silakka_screen, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(silakka_screen, zmk_keycode_state_changed);
 #endif
 
 static void refresh_screen(struct k_work *work) {
@@ -75,8 +88,21 @@ static void refresh_screen(struct k_work *work) {
         next.profile = output.ble.profile_index;
     }
     next.wpm = zmk_wpm_get_state();
+    next.theme = sv_theme_get();
+    next.mods = next.theme == SV_EYES ? zmk_hid_get_explicit_mods() : 0;
+    /* Sample WPM into a rolling trend: 19 equal bins over roughly one minute. */
+    const int64_t slot = now / 3158;
+    if (history_slot < 0 || slot - history_slot >= 19) memset(history, 0, sizeof(history));
+    else if (slot > history_slot) {
+        size_t n = (size_t)(slot - history_slot);
+        memmove(history, history + n, sizeof(history) - n);
+        memset(history + sizeof(history) - n, 0, n);
+    }
+    history_slot = slot;
+    history[18] = next.wpm;
+    if (next.theme == SV_ORBIT || next.theme == SV_METER) memcpy(next.history, history, sizeof(history));
 #else
-    const uint16_t phase = sv_split_display(now, &next.layer);
+    const uint16_t phase = sv_split_display(now, &next.layer, &next.theme, &next.mods);
     if (zmk_split_bt_peripheral_is_connected()) next.endpoint = SV_SPLIT;
 #endif
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
@@ -86,7 +112,8 @@ static void refresh_screen(struct k_work *work) {
     next.battery = charge || atomic_get(&battery_seen) ? charge : UINT8_MAX;
     next.frame = active ? phase / SV_FRAME_MS : previous.frame;
     if (!rendered || memcmp(&next, &previous, sizeof(next))) {
-        if (!rendered || next.frame != previous.frame) {
+        if (!rendered || next.frame != previous.frame || next.theme != previous.theme ||
+            next.theme == SV_EYES || next.theme == SV_METER) {
             sv_render_screen(&next, pixels);
         } else {
             sv_render_bars(&next, pixels);

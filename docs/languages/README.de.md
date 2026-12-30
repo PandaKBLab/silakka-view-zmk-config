@@ -136,6 +136,9 @@ Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte 
 
 [Hardware und Verdrahtung](../hardware.md) · [MIT](../../LICENSE)
 
+
+Halte die beiden Daumentasten Leertaste + Enter gleichzeitig und drücke Links oder Rechts am Fünfwegeschalter, um die sechs [Color-View-Themen](https://pandakblab.github.io/color-view/) auf beiden verbundenen Displays zu wechseln. Die Auswahl wird gespeichert. Einzeltasten funktionieren normal; die Kombination unterdrückt Leertaste, Enter und die Pfeiltasten. Bei Verbindungsfehlern stehen zwei USB-Diagnose-Images bereit.
+
 ## Bereitschaft und Tiefschlaf
 
 - Nach **30 Sekunden** ohne Eingabe auf einer der verbundenen Hälften stoppen beide Animationen. Die Displays behalten ihr Standbild, RGB schaltet ab und Bluetooth bleibt verbunden.
