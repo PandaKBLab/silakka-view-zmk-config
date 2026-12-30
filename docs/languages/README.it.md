@@ -137,7 +137,7 @@ In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro rego
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
 
 
-Tieni premuto Invio con il pollice destro e ruota l’encoder per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. Senza rotazione, al rilascio si invia Invio; durante il cambio di tema no. Sono disponibili due immagini diagnostiche USB.
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
 
 ## Standby e sospensione profonda
 

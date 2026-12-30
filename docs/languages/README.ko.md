@@ -137,7 +137,7 @@ QWERTY에서 왼쪽 5방향 스위치는 화살표와 Enter를 보냅니다. 오
 [하드웨어 및 배선](../hardware.md) · [MIT](../../LICENSE)
 
 
-오른쪽 엄지 Enter 키를 누른 채 오른쪽 인코더를 돌리면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 돌리지 않고 키를 놓으면 Enter가 입력되며, 테마를 바꿀 때는 입력되지 않습니다. 연결 진단용 USB 로그 펌웨어도 두 종류 제공됩니다.
+엄지 Space + Enter 키를 동시에 누른 채 왼쪽 5방향 스위치의 좌우를 누르면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 개별 키는 원래 기능을 유지하고 조합 중에는 Space, Enter 및 방향 키 입력이 전송되지 않습니다. 연결 진단용 USB 로그 펌웨어도 두 종류 제공됩니다.
 
 ## 대기 및 절전 모드
 

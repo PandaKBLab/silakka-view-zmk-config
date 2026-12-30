@@ -33,8 +33,7 @@ if(CONFIG_ZMK_SPLIT_BLE)
   # Use the pinned ZMK transport without custom scanning/advertising patches.
   target_sources(app PRIVATE src/theme.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    sv_patch_zmk_source(behaviors/behavior_sensor_rotate_common.c sensor-theme.patch)
-    target_include_directories(app PRIVATE "${APPLICATION_SOURCE_DIR}/src/behaviors")
+    sv_patch_zmk_source(keymap.c keymap-theme.patch)
   endif()
 endif()
 

@@ -137,7 +137,7 @@ Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o v
 [Hardware e ligações](../hardware.md) · [MIT](../../LICENSE)
 
 
-Segure Enter no polegar direito e gire o encoder para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. Sem girar, soltar a tecla envia Enter; ao trocar o tema, não. Há duas imagens de diagnóstico USB.
+Segure Espaço + Enter simultaneamente e pressione Esquerda ou Direita no seletor de cinco direções para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. As teclas isoladas funcionam normalmente; a combinação não envia Espaço, Enter nem setas. Há duas imagens de diagnóstico USB.
 
 ## Espera e suspensão profunda
 

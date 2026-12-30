@@ -137,7 +137,7 @@ QWERTY では左の 5 方向スイッチが矢印と Enter、右のエンコー�
 [ハードウェアと配線](../hardware.md) · [MIT](../../LICENSE)
 
 
-右親指の Enter を押しながら右エンコーダーを回すと、接続中の左右画面で [Color View の6テーマ](https://pandakblab.github.io/color-view/) を切り替えます。選択は保存されます。回さなければ離したときに Enter を入力し、テーマ切替時は入力しません。接続診断用の USB ログ版も2種類用意しています。
+親指の Space と Enter を同時に押しながら左の五方向スイッチの左右を押すと、接続中の左右画面で [Color View の6テーマ](https://pandakblab.github.io/color-view/) を切り替えます。選択は保存されます。単独のキーは通常どおり動作し、組み合わせでは Space、Enter、矢印キーを送信しません。接続診断用の USB ログ版も2種類用意しています。
 
 ## 待機とディープスリープ
 

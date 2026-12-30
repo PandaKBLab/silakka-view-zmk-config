@@ -57,7 +57,7 @@ The left TPS sends input through ZMK input-split channel 0; the right TPS is han
 
 ### Display themes
 
-Hold the **right thumb Enter** key and rotate the right encoder to cycle through [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. Turn the other way to go back. The selected theme is saved on the right and sent to the left when connected. Tap Enter without turning to type Enter; releasing after rotating does not send Enter. The ordinary encoder functions are unchanged when Enter is not held. In Studio, the thumb key is **Enter / Theme** (remapping it to normal Enter disables this shortcut). The Numpad layer retains its keypad-zero binding.
+Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms; release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. The combo uses the physical thumb keys and arrows and is disabled on the Numpad layer.
 
 ### Split diagnostics
 

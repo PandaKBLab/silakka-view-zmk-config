@@ -1,4 +1,0 @@
-# SPDX-License-Identifier: MIT
-description: Enter key with a held-encoder theme selection gesture
-compatible: "pandakb,behavior-theme-enter"
-include: zero_param.yaml

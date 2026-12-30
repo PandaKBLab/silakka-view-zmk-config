@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+description: Hold a combo to select paired display themes with the five-way arrows
+compatible: "pandakb,behavior-theme-hold"
+include: zero_param.yaml

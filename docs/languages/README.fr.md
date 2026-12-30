@@ -137,7 +137,7 @@ En QWERTY, le contacteur gauche envoie les flèches et Entrée. L’encodeur dro
 [Matériel et câblage](../hardware.md) · [MIT](../../LICENSE)
 
 
-Maintenez la touche Entrée du pouce droit et tournez l’encodeur pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Sans rotation, Entrée est envoyée au relâchement, mais pas lors du changement de thème. Deux images de diagnostic USB sont disponibles.
+Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche. Deux images de diagnostic USB sont disponibles.
 
 ## Veille et veille profonde
 

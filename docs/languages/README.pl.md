@@ -137,7 +137,7 @@ W QWERTY lewy przełącznik wysyła strzałki i Enter. Prawy enkoder reguluje g�
 [Sprzęt i okablowanie](../hardware.md) · [MIT](../../LICENSE)
 
 
-Przytrzymaj Enter pod prawym kciukiem i obróć prawy enkoder, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Bez obrotu zwolnienie klawisza wysyła Enter; zmiana motywu go nie wysyła. Dostępne są dwa obrazy diagnostyczne USB.
+Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek. Dostępne są dwa obrazy diagnostyczne USB.
 
 ## Tryb czuwania i głębokie uśpienie
 

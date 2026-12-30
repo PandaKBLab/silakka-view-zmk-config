@@ -137,7 +137,7 @@ En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
 
 
-Mantén pulsada la tecla Enter del pulgar derecho y gira el codificador para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Sin giro, al soltar se envía Enter; al cambiar de tema no. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
 
 ## Reposo y suspensión profunda
 

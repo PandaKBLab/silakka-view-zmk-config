@@ -1,12 +1,10 @@
 /* SPDX-License-Identifier: MIT */
-#define DT_DRV_COMPAT pandakb_behavior_theme_enter
+#define DT_DRV_COMPAT pandakb_behavior_theme_hold
 #include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
 #include <drivers/behavior.h>
-#include <dt-bindings/zmk/keys.h>
-#include <zmk/behavior_queue.h>
 #include <pandakb/theme.h>
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
@@ -44,11 +42,13 @@ static void save_theme(struct k_work *work) {
 K_WORK_DELAYABLE_DEFINE(theme_save, save_theme);
 #endif
 
-bool sv_theme_rotate(int turns) {
+bool sv_theme_direction_event(uint32_t position, bool pressed) {
     k_spinlock_key_t key = k_spin_lock(&theme_lock);
-    bool consumed = sv_theme_turn(&gesture, &selected, turns);
+    uint8_t before = selected;
+    bool consumed = sv_theme_direction(&gesture, &selected, position, pressed);
+    bool changed = selected != before;
     k_spin_unlock(&theme_lock, key);
-    if (consumed) {
+    if (changed) {
         sv_theme_notify();
 #if IS_ENABLED(CONFIG_SETTINGS)
         k_work_reschedule(&theme_save, K_MSEC(750));
@@ -62,7 +62,7 @@ static int pressed(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
     ARG_UNUSED(binding); ARG_UNUSED(event);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     k_spinlock_key_t key = k_spin_lock(&theme_lock);
-    sv_theme_hold(&gesture);
+    gesture.held = true;
     k_spin_unlock(&theme_lock, key);
 #endif
     return ZMK_BEHAVIOR_OPAQUE;
@@ -72,16 +72,8 @@ static int released(struct zmk_behavior_binding *binding, struct zmk_behavior_bi
     ARG_UNUSED(binding); ARG_UNUSED(event);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     k_spinlock_key_t key = k_spin_lock(&theme_lock);
-    bool tap = sv_theme_release(&gesture);
+    gesture.held = false;
     k_spin_unlock(&theme_lock, key);
-    if (tap) {
-        const struct zmk_behavior_binding enter = {
-            .behavior_dev = DEVICE_DT_NAME(DT_NODELABEL(kp)), .param1 = RET,
-        };
-        /* Release-to-tap prevents stray Enter events on a theme change. */
-        zmk_behavior_queue_add(&event, enter, true, 12);
-        zmk_behavior_queue_add(&event, enter, false, 0);
-    }
 #endif
     return ZMK_BEHAVIOR_OPAQUE;
 }
