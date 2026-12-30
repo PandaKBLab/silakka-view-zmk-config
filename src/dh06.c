@@ -84,7 +84,16 @@ static void sc_lcd_work(struct k_work *work) {
     }
     /* VCOM continues while the panel stays powered, including ordinary blanking. */
     if (!d->preparing_sleep) {
-        k_work_schedule_for_queue(&d->queue, &d->work, K_MSEC(50));
+        /* A draw reschedules immediately. At rest wake only at the next
+         * half-period, or retry a failed transaction after 50 ms. */
+        const int64_t now = k_uptime_get();
+        int delay_ms = 500 - (int)(now % 500);
+        if (rc < 0) {
+            delay_ms = 50;
+        } else if ((clearing && !d->blanked) || (((now / 500) & 1) != d->vcom)) {
+            delay_ms = 0;
+        }
+        k_work_schedule_for_queue(&d->queue, &d->work, K_MSEC(delay_ms));
     }
     k_mutex_unlock(&d->lock);
 }

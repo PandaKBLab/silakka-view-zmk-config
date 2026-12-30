@@ -6,7 +6,7 @@ config PANDAKB_DH06
     depends on DT_HAS_PANDAKB_DH06_ENABLED
     select DISPLAY
     select SPI
-    select ZMK_HID_INDICATORS if ZMK_SPLIT_ROLE_CENTRAL
+    select ZMK_WPM if ZMK_SPLIT_ROLE_CENTRAL
 config PANDAKB_RGB_POWER
     bool "Independent RGB high-side switch with safe DIN sequencing"
     depends on DT_HAS_PANDAKB_RGB_POWER_ENABLED

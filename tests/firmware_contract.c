@@ -57,7 +57,7 @@ BUILD_ASSERT(DT_PROP(DT_NODELABEL(sv_display), mount_rotation) == 180, "Rotate b
 BUILD_ASSERT(IS_ENABLED(CONFIG_PANDAKB_DH06), "Color View needs its LCD/VCOM driver");
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_DISPLAY), "Use the dedicated indexed Color View renderer");
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_HID_INDICATORS), "Show host lock indicators");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_WPM), "The right readout requires real WPM");
 #endif
 #endif
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_tps), okay)

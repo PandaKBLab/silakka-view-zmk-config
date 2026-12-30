@@ -2,106 +2,77 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <pandakb/display_frame.h>
 #include "../src/ui/render.h"
-#include "../src/ui/cat.h"
-#include "../src/ui/assets/dh06_assets.h"
+#define SV_VERIFY_FRAMES
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+#include "../src/ui/assets/panda_right.inc"
+#else
+#include "../src/ui/assets/panda_left.inc"
+#endif
 
-static uint8_t pixels[SV_SCREEN_PIXELS];
-static uint8_t original[SV_SCREEN_PIXELS];
-static uint8_t previous[SV_SCREEN_PIXELS];
+static uint8_t pixels[SV_SCREEN_PIXELS], original[SV_SCREEN_PIXELS];
 
-static int count_color(const uint8_t *p, unsigned len, uint8_t color) {
-    int n = 0;
-    for (unsigned i = 0; i < len; i++) {
-        assert(p[i] <= DH06_WHITE);
-        n += p[i] == color;
+static uint32_t scene_hash(void) {
+    uint32_t hash = 2166136261u;
+    for (unsigned i = 16 * 128; i < 112 * 128; i++) {
+        hash = (hash ^ pixels[i]) * 16777619u;
     }
-    return n;
-}
-
-static void test_cat_activity(void) {
-    struct sv_cat cat = {0};
-    assert(sv_cat_tick(&cat, 0, 0, true, 254) == 0 && !cat.active);
-    assert(sv_cat_tick(&cat, 10, 0, true, 255) == 0 && cat.active && cat.right);
-    assert(sv_cat_tick(&cat, 50, 0, true, 255) == 14);
-    /* Wraparound during continued typing queues the next stroke without restarting. */
-    assert(sv_cat_tick(&cat, 200, 0, true, 0) == 17 && cat.pending);
-    assert(sv_cat_tick(&cat, 290, 0, true, 0) == 0 && cat.active && !cat.pending);
-    assert(sv_cat_tick(&cat, 330, 0, true, 0) == 14);
-    assert(sv_cat_tick(&cat, 570, 0, true, 0) == 0 && !cat.active);
-
-    assert(sv_cat_tick(&cat, 580, 0, false, 0) == 0 && !cat.active);
-    assert(sv_cat_tick(&cat, 600, 1, false, 0) == 0 && cat.active && !cat.right);
-    assert(sv_cat_tick(&cat, 640, 1, false, 0) == 6);
-    assert(sv_cat_tick(&cat, 900, 1, true, 11) == 0 && !cat.active);
-    assert(sv_cat_tick(&cat, 910, 1, true, 12) == 0 && cat.active && cat.right);
+    return hash;
 }
 
 int main(void) {
-    test_cat_activity();
-    struct sv_screen_key keys[SV_PREVIEW_GRID_KEYS] = {0};
-    for (unsigned i = 0; i < 24; i++) {
-        keys[i].x = (i % 6) * 100;
-        keys[i].y = (i / 6) * 100;
-    }
-    keys[24] = (struct sv_screen_key){312, 413, 0};
-    keys[25] = (struct sv_screen_key){419, 427, 1500};
-    keys[26] = (struct sv_screen_key){525, 459, 3000};
-    const bool right =
-#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
-        true;
-#else
-        false;
-#endif
     struct sv_screen_state s = {
-        .status = {.battery = 75, .endpoint = SV_ENDPOINT_USB, .linked = true},
+        .battery = 75, .endpoint = SV_BLE, .profile = 4, .layer = {.name = "QWERTY"},
     };
-    strcpy(s.preview.layer, "QWERTY");
-    memcpy(s.preview.labels[0], "ESC", 3);
-    memcpy(s.preview.labels[1], "?", 2);
-    sv_render_screen(&s, keys, right, original);
-    assert(count_color(original + 14 * SV_SCREEN_SIZE, 48 * SV_SCREEN_SIZE, DH06_WHITE) > 0);
-    assert(original[13 * SV_SCREEN_SIZE] == DH06_WHITE && original[119 * SV_SCREEN_SIZE] == DH06_WHITE);
-
-    s.status.endpoint = SV_ENDPOINT_BLE;
-    sv_render_screen(&s, keys, right, pixels);
-    assert((memcmp(pixels, original, 13 * SV_SCREEN_SIZE) != 0) == right);
-    s.status.endpoint = SV_ENDPOINT_USB;
-    s.status.linked = false;
-    sv_render_screen(&s, keys, right, pixels);
-    assert((memcmp(pixels, original, 13 * SV_SCREEN_SIZE) != 0) == !right);
-    s.status.linked = true;
-    s.status.battery = 25;
-    sv_render_screen(&s, keys, right, pixels);
-    assert(pixels[5 * SV_SCREEN_SIZE + 111] == DH06_YELLOW);
-    assert(pixels[5 * SV_SCREEN_SIZE + 114] == DH06_BLACK);
-    s.status.battery = UINT8_MAX;
-    sv_render_screen(&s, keys, right, pixels);
-    assert(pixels[5 * SV_SCREEN_SIZE + 111] == DH06_BLACK);
-    s.status.battery = 75;
-
-    for (unsigned key = 0; key < sv_preview_key_count(right); key++) {
-        s.pressed = UINT32_C(1) << key;
-        sv_render_screen(&s, keys, right, pixels);
-        assert(count_color(pixels + 72 * SV_SCREEN_SIZE, 56 * SV_SCREEN_SIZE, DH06_YELLOW) > 5);
-        assert(!memcmp(original, pixels, 72 * SV_SCREEN_SIZE));
+    assert(sv_phase(5999, 1) == 0 && sv_phase(123, 6000) == 123);
+    assert(sv_phase(0, INT64_C(4294967296)) == 5296);
+    sv_render_screen(&s, original);
+    for (unsigned frame = 0; frame < SV_FRAME_COUNT; frame++) {
+        s.frame = frame;
+        memset(pixels, 255, sizeof(pixels));
+        sv_render_screen(&s, pixels);
+        assert(scene_hash() == frame_hashes[frame]);
+        assert(!memcmp(pixels, original, 16 * 128));
+        assert(!memcmp(pixels + 112 * 128, original + 112 * 128, 16 * 128));
+        for (unsigned i = 0; i < sizeof(pixels); i++) assert(pixels[i] < 8);
+        uint8_t row[SC_LCD_ROW_BYTES];
+        for (unsigned y = 0; y < 128; y++) {
+            sc_lcd_make_indexed_row(row, pixels, y, true);
+            for (unsigned x = 0; x < 128; x++) {
+                for (unsigned c = 0; c < 3; c++) {
+                    const unsigned b = 3 * x + c;
+                    assert(((row[b / 8] >> (b % 8)) & 1) ==
+                           ((pixels[16383 - 128 * y - x] >> c) & 1));
+                }
+            }
+        }
     }
-    s.pressed = 0;
-    sv_render_screen(&s, keys, right, pixels);
-    assert(!memcmp(original, pixels, sizeof(pixels)));
-
-    const unsigned count = right ? SV_BEE_FRAME_COUNT : 11;
-    bool varied = false;
-    memcpy(previous, original, sizeof(previous));
-    for (s.animation_frame = 1; s.animation_frame < count; s.animation_frame++) {
-        sv_render_screen(&s, keys, right, pixels);
-        assert(count_color(pixels, sizeof(pixels), DH06_WHITE) > 0);
-        assert(!memcmp(original + 62 * SV_SCREEN_SIZE, pixels + 62 * SV_SCREEN_SIZE,
-                       66 * SV_SCREEN_SIZE));
-        varied |= memcmp(previous, pixels, sizeof(pixels)) != 0;
-        memcpy(previous, pixels, sizeof(previous));
-    }
-    assert(varied);
-    puts("PASS: local screen status, keys and release, and linked cat activity");
+    s.frame = 60;
+    sv_render_screen(&s, pixels);
+    assert(!memcmp(pixels, original, sizeof(pixels)));
+    assert(pixels[4 * 128 + 87] == 2 && pixels[4 * 128 + 90] == 0);
+    s.battery = 25;
+    s.usb_power = true;
+    s.endpoint = SV_USB;
+    sv_render_bars(&s, pixels);
+    assert(pixels[4 * 128 + 81] == 1 && pixels[4 * 128 + 84] == 0);
+    assert(pixels[4 * 128 + 50] == 7);
+    assert(memcmp(pixels, original, 16 * 128));
+    assert(!memcmp(pixels + 16 * 128, original + 16 * 128, 112 * 128));
+    s.battery = UINT8_MAX;
+    s.endpoint = SV_OFF;
+    sv_render_bars(&s, pixels);
+    assert(pixels[4 * 128 + 81] == 0 && pixels[7 * 128 + 84] == 7);
+    s.battery = 0;
+    s.endpoint = SV_SPLIT;
+    s.wpm = 160;
+    s.layer.index = 6;
+    strcpy(s.layer.name, "Bluetooth and setup");
+    sv_render_bars(&s, pixels);
+    assert(pixels[2 * 128 + 80] == 1);
+    assert(scene_hash() == frame_hashes[0]);
+    assert(memcmp(pixels + 112 * 128, original + 112 * 128, 16 * 128));
+    puts("PASS: 60 Panda scenes, RGB111 mount rotation, live readout and local status");
     return 0;
 }

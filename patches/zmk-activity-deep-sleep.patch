@@ -20,7 +20,7 @@ diff --git a/activity.c b/activity.c
  
  #define MAX_IDLE_MS CONFIG_ZMK_IDLE_TIMEOUT
  
-@@ -64,33 +67,58 @@
+@@ -64,36 +67,63 @@
  enum zmk_activity_state zmk_activity_get_state(void) { return activity_state; }
  
  static int note_activity(void) {
@@ -92,7 +92,12 @@ diff --git a/activity.c b/activity.c
  }
  
  K_WORK_DEFINE(activity_work, activity_work_handler);
-@@ -100,7 +128,7 @@
++
++void sv_check_activity(void) { k_work_submit(&activity_work); }
+ 
+ void activity_expiry_function(struct k_timer *_timer) { k_work_submit(&activity_work); }
+ 
+@@ -100,7 +130,7 @@
  K_TIMER_DEFINE(activity_timer, activity_expiry_function, NULL);
  
  static int activity_init(void) {

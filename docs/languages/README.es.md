@@ -132,12 +132,12 @@ La configuración predeterminada carece de macros ZMK.
 
 ## Otros controles y periféricos
 
-En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. El gato reacciona a teclas de ambas mitades. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
+En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. Los dos pandas se animan en sincronía. La izquierda indica el número y el nombre de la capa activa y la derecha, la velocidad en WPM. Actualiza las dos mitades juntas. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
 
 ## Reposo y suspensión profunda
 
-- Tras **30 segundos** sin entrada en ninguna de las mitades conectadas, se detiene la animación derecha. Las pantallas conservan su imagen fija, se apaga el RGB y Bluetooth sigue conectado.
+- Tras **30 segundos** sin entrada en ninguna de las mitades conectadas, se detienen ambas animaciones. Las pantallas conservan su imagen fija, se apaga el RGB y Bluetooth sigue conectado.
 - Tras **30 minutos** sin entrada, la mitad derecha entra en suspensión profunda si funciona con batería. Antes de suspenderse, cada mitad borra su pantalla, si está instalada, y corta la alimentación de los periféricos. La izquierda espera unos cinco segundos tras perder el enlace para dar tiempo a que se restablezca y entra en suspensión cuando se cumple su propio plazo de inactividad.
 - Pulsa primero una tecla en la mitad derecha y, si la izquierda también está suspendida, pulsa una tecla en ella. Espera a que Bluetooth se reconecte. La mitad derecha alimentada por USB permanece activa, al igual que la izquierda mientras siga enlazada.

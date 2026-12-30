@@ -132,12 +132,12 @@ Es sind keine ZMK-Makros vorkonfiguriert.
 
 ## Weitere Tasten und Geräte
 
-Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte Drehgeber regelt die Lautstärke, ein Druck schaltet stumm. Bei frischen Einstellungen startet RGB mit 18 %. Gespeicherte Einstellungen haben Vorrang. Links erscheinen die Verbindung zur rechten Hälfte und der lokale Akkustand. Rechts erscheinen die Hostverbindung und der rechte Akkustand. Die Katze links reagiert auf Tasten beider Hälften. TPS43 unterstützt Tippen, Ziehen nach Halten und Scrollen mit zwei Fingern.
+Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte Drehgeber regelt die Lautstärke, ein Druck schaltet stumm. Bei frischen Einstellungen startet RGB mit 18 %. Gespeicherte Einstellungen haben Vorrang. Links erscheinen die Verbindung zur rechten Hälfte und der lokale Akkustand. Rechts erscheinen die Hostverbindung und der rechte Akkustand. Die beiden Pandas laufen synchron. Links stehen die aktive Ebene und ihr Name, rechts die Tippgeschwindigkeit in WPM. Aktualisiere beide Hälften zusammen. TPS43 unterstützt Tippen, Ziehen nach Halten und Scrollen mit zwei Fingern.
 
 [Hardware und Verdrahtung](../hardware.md) · [MIT](../../LICENSE)
 
 ## Bereitschaft und Tiefschlaf
 
-- Nach **30 Sekunden** ohne Eingabe auf einer der verbundenen Hälften stoppt die Animation rechts. Die Displays behalten ihr Standbild, RGB schaltet ab und Bluetooth bleibt verbunden.
+- Nach **30 Sekunden** ohne Eingabe auf einer der verbundenen Hälften stoppen beide Animationen. Die Displays behalten ihr Standbild, RGB schaltet ab und Bluetooth bleibt verbunden.
 - Nach **30 Minuten** ohne Eingabe geht die batteriebetriebene rechte Hälfte in den Tiefschlaf. Vor dem Einschlafen löscht jede Hälfte ihr vorhandenes Display und schaltet die Versorgung der Peripherie ab. Die linke Hälfte wartet nach dem Verbindungsabbruch noch etwa fünf Sekunden auf eine Wiederverbindung und schläft ein, sobald ihre eigene Leerlaufzeit erreicht ist.
 - Zum Aufwecken zuerst rechts eine Taste drücken und bei Bedarf auch links eine Taste drücken. Anschließend auf die Bluetooth-Verbindung warten. Am USB-Anschluss bleibt die rechte Hälfte wach, ebenso die mit ihr verbundene linke Hälfte.

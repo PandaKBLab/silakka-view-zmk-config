@@ -132,12 +132,12 @@ La configurazione predefinita non include macro ZMK.
 
 ## Altri comandi e periferiche
 
-In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. Il gatto reagisce ai tasti di entrambe le metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
+In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. I due panda sono sincronizzati. A sinistra compaiono numero e nome del livello attivo, a destra la velocità di digitazione in WPM. Aggiorna insieme le due metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
 
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
 
 ## Standby e sospensione profonda
 
-- Dopo **30 secondi** senza input da nessuna delle due metà collegate, l’animazione a destra si ferma. I display mantengono l’immagine statica, l’RGB si spegne e il Bluetooth rimane connesso.
+- Dopo **30 secondi** senza input da nessuna delle due metà collegate, entrambe le animazioni si fermano. I display mantengono l’immagine statica, l’RGB si spegne e il Bluetooth rimane connesso.
 - Dopo **30 minuti** senza input, la metà destra entra in sospensione profonda se va a batteria. Prima della sospensione, ciascuna metà cancella il display, se presente, e interrompe l’alimentazione delle periferiche. Dopo la perdita del collegamento, la metà sinistra lascia circa cinque secondi per la riconnessione e si sospende quando scade anche il proprio tempo di inattività.
 - Premi prima un tasto sulla metà destra, poi uno sulla sinistra se anche quella metà è in sospensione profonda. Attendi la riconnessione Bluetooth. La metà destra alimentata tramite USB resta attiva, così come la metà sinistra collegata.
