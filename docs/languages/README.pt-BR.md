@@ -139,5 +139,5 @@ Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o v
 ## Espera e suspensão profunda
 
 - Após **30 segundos** sem atividade nas duas metades conectadas, as duas animações param. As telas mantêm a imagem estática, o RGB apaga e o Bluetooth continua conectado.
-- Após **30 minutos** sem atividade, a metade direita entra em suspensão profunda se estiver usando a bateria. Antes de suspender, cada metade limpa a tela, se instalada, e desliga a alimentação dos periféricos. A metade esquerda aguarda cerca de cinco segundos após a perda do enlace para permitir a reconexão e entra em suspensão quando o próprio tempo de inatividade também é atingido.
+- Após **3 horas** sem atividade, a metade direita entra em suspensão profunda se estiver usando a bateria. Antes de suspender, cada metade limpa a tela, se instalada, e desliga a alimentação dos periféricos. A metade esquerda aguarda cerca de cinco segundos após a perda do enlace para permitir a reconexão e entra em suspensão quando o próprio tempo de inatividade também é atingido.
 - Pressione primeiro uma tecla na metade direita. Se a esquerda também estiver suspensa, pressione uma tecla nela e aguarde a reconexão do Bluetooth. A metade direita alimentada por USB permanece ativa, assim como a esquerda enquanto estiver conectada a ela.

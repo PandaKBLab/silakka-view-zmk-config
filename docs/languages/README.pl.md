@@ -139,5 +139,5 @@ W QWERTY lewy przełącznik wysyła strzałki i Enter. Prawy enkoder reguluje g�
 ## Tryb czuwania i głębokie uśpienie
 
 - Po **30 sekundach** bez aktywności na obu połączonych połówkach obie animacje zatrzymują się. Wyświetlacze zachowują nieruchomy obraz, oświetlenie RGB gaśnie, a Bluetooth pozostaje połączony.
-- Po **30 minutach** bez aktywności prawa połówka przechodzi w głębokie uśpienie, gdy jest zasilana z baterii. Każda połówka przed uśpieniem czyści zainstalowany ekran i odcina zasilanie urządzeń peryferyjnych. Po utracie łącza lewa połówka czeka około pięciu sekund na ponowne połączenie i zasypia, gdy upłynie także jej własny czas bezczynności.
+- Po **3 godzinach** bez aktywności prawa połówka przechodzi w głębokie uśpienie, gdy jest zasilana z baterii. Każda połówka przed uśpieniem czyści zainstalowany ekran i odcina zasilanie urządzeń peryferyjnych. Po utracie łącza lewa połówka czeka około pięciu sekund na ponowne połączenie i zasypia, gdy upłynie także jej własny czas bezczynności.
 - Najpierw naciśnij klawisz po prawej stronie. Jeżeli lewa połówka też jest uśpiona, naciśnij na niej klawisz i poczekaj na wznowienie połączenia Bluetooth. Prawa połówka zasilana przez USB pozostaje aktywna razem z połączoną lewą połówką.
