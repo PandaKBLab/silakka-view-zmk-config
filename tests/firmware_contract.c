@@ -48,6 +48,9 @@ BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_CUSTOM_SETTINGS_STUDIO_RPC) &&
              "All five DYA services must be available on every standard right build");
 BUILD_ASSERT(CONFIG_ZMK_RUNTIME_COMBO_MAX_COMBOS == 8 && CONFIG_ZMK_RUNTIME_MACRO_COUNT == 8 &&
              CONFIG_ZMK_RUNTIME_TAPDANCE_MAX_TAPDANCES == 16, "Keep advertised DYA editor capacities");
+BUILD_ASSERT(CONFIG_ZMK_RUNTIME_MACRO_POOL_BYTES >= CONFIG_ZMK_RUNTIME_MACRO_COUNT *
+             (CONFIG_ZMK_RUNTIME_MACRO_MAX_BYTES + sizeof("macro/") + CONFIG_ZMK_RUNTIME_MACRO_NAME_MAX_LEN),
+             "Reserve space for all named macros");
 #define CHECK_KNOB(n) BUILD_ASSERT(DT_NODE_HAS_COMPAT(DT_PHANDLE_BY_IDX(n, sensor_bindings, 0), \
                                     zmk_behavior_runtime_sensor_rotate), "Every layer needs a runtime knob");
 DT_FOREACH_CHILD(DT_PATH(keymap), CHECK_KNOB)

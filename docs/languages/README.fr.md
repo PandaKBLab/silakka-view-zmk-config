@@ -29,7 +29,9 @@ Une mise à jour habituelle conserve les affectations et les jumelages. Pour eff
 
 ## Édition avec Studio
 
-Branchez le côté droit avec un câble USB de données. Dans ZMK Studio ou l’éditeur de DYA Studio, sélectionnez le port série du clavier et enregistrez vos modifications. L’édition est déjà déverrouillée. Restore Stock Settings dans ZMK Studio restaure la disposition d’origine. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Branchez le côté droit avec un câble USB de données. Dans ZMK Studio ou l’éditeur de DYA Studio, sélectionnez le port série du clavier et enregistrez vos modifications. L’édition est déjà déverrouillée. Restore Stock Settings dans ZMK Studio restaure la disposition d’origine. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Utilisez un seul éditeur à la fois. DYA permet de configurer jusqu’à 8 combinaisons, 8 macros et 16 actions Tap Dance, ainsi que les deux sens de rotation de la molette sur chaque couche. Réservez les touches de pouce Espace et Entrée au changement de thème.
 
 <a name="default-keymap"></a>
 

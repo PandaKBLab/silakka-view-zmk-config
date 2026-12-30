@@ -29,7 +29,9 @@ Ein normales Update behält Tastenbelegungen und Kopplungen. Wenn du beides lös
 
 ## Mit Studio bearbeiten
 
-Verbinde die rechte Hälfte über ein USB-Datenkabel. Wähle den seriellen Anschluss in ZMK Studio oder im Tastenbelegungseditor von DYA Studio und speichere deine Änderungen. Das Bearbeiten ist ohne Entsperren möglich. Restore Stock Settings in ZMK Studio stellt die Standardbelegung wieder her. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Verbinde die rechte Hälfte über ein USB-Datenkabel. Wähle den seriellen Anschluss in ZMK Studio oder im Tastenbelegungseditor von DYA Studio und speichere deine Änderungen. Das Bearbeiten ist ohne Entsperren möglich. Restore Stock Settings in ZMK Studio stellt die Standardbelegung wieder her. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Öffne immer nur einen Editor. In DYA kannst du bis zu 8 Tastenkombinationen, 8 Makros und 16 Tap-Dance-Aktionen anlegen und beide Drehrichtungen pro Ebene belegen. Lass die beiden Daumentasten für Leertaste und Eingabe für den Themenwechsel frei.
 
 <a name="default-keymap"></a>
 

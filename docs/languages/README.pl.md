@@ -29,7 +29,9 @@ Zwykła aktualizacja zachowuje zapisane przypisania i parowania. Aby je usunąć
 
 ## Edycja w Studio
 
-Podłącz prawą połowę kablem USB do transmisji danych. W ZMK Studio lub edytorze klawiszy DYA Studio wybierz port szeregowy klawiatury i zapisz zmiany. Edycja nie wymaga odblokowania. Restore Stock Settings w ZMK Studio przywraca układ fabryczny. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Podłącz prawą połowę kablem USB do transmisji danych. W ZMK Studio lub edytorze klawiszy DYA Studio wybierz port szeregowy klawiatury i zapisz zmiany. Edycja nie wymaga odblokowania. Restore Stock Settings w ZMK Studio przywraca układ fabryczny. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Korzystaj z jednego edytora naraz. W DYA możesz ustawić do 8 kombinacji klawiszy, 8 makr i 16 akcji Tap Dance oraz przypisać oba kierunki obrotu pokrętła na każdej warstwie. Zostaw kombinację klawiszy kciukowych Spacja i Enter do zmiany motywu.
 
 <a name="default-keymap"></a>
 

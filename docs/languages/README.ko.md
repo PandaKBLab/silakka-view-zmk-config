@@ -29,7 +29,9 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## Studio에서 편집
 
-데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+편집기는 한 번에 하나만 여세요. DYA에서 콤보 최대 8개, 매크로 최대 8개, 탭 댄스 최대 16개를 설정하고 레이어마다 노브의 양쪽 회전 동작을 바꿀 수 있습니다. 엄지로 누르는 Space와 Enter 조합은 테마 전환용으로 남겨 두세요.
 
 <a name="default-keymap"></a>
 

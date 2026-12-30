@@ -29,7 +29,9 @@ Las actualizaciones normales conservan las asignaciones y los emparejamientos. P
 
 ## Edición con Studio
 
-Conecta la mitad derecha mediante un cable USB de datos. Selecciona el puerto serie en ZMK Studio o en el editor de teclas de DYA Studio, edita y guarda. La edición está desbloqueada. Restore Stock Settings en ZMK Studio restaura la configuración de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Conecta la mitad derecha mediante un cable USB de datos. Selecciona el puerto serie en ZMK Studio o en el editor de teclas de DYA Studio, edita y guarda. La edición está desbloqueada. Restore Stock Settings en ZMK Studio restaura la configuración de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Usa un solo editor a la vez. DYA permite configurar hasta 8 combinaciones, 8 macros y 16 acciones Tap Dance, además de los dos sentidos de giro del mando en cada capa. Reserva las teclas de pulgar Espacio y Enter para cambiar el tema.
 
 <a name="default-keymap"></a>
 

@@ -29,7 +29,9 @@ Uma atualização normal mantém as teclas salvas e os pareamentos. Para apagá-
 
 ## Edição no Studio
 
-Conecte um cabo USB de dados à metade direita. Selecione a porta serial do teclado no ZMK Studio ou no editor de teclas do DYA Studio e salve as alterações. A edição já está desbloqueada. Restore Stock Settings no ZMK Studio restaura o mapa de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Conecte um cabo USB de dados à metade direita. Selecione a porta serial do teclado no ZMK Studio ou no editor de teclas do DYA Studio e salve as alterações. A edição já está desbloqueada. Restore Stock Settings no ZMK Studio restaura o mapa de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Use um editor por vez. No DYA, você pode configurar até 8 combinações, 8 macros e 16 ações Tap Dance, além dos dois sentidos de rotação do botão em cada camada. Reserve a combinação das teclas de polegar Espaço e Enter para alternar os temas.
 
 <a name="default-keymap"></a>
 

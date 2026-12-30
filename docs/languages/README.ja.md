@@ -29,7 +29,9 @@ Actions で `main` の成功したビルドを開き、`silakka-view-firmware` �
 
 ## Studio で変更する
 
-データ対応の USB ケーブルで右側を接続し、ZMK Studio または DYA Studio のキーマップエディターからキーボードのシリアルポートを選択します。アンロック操作なしで変更・保存できます。初期配列に戻すには ZMK Studio の Restore Stock Settings を使用します。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+データ対応の USB ケーブルで右側を接続し、ZMK Studio または DYA Studio のキーマップエディターからキーボードのシリアルポートを選択します。アンロック操作なしで変更・保存できます。初期配列に戻すには ZMK Studio の Restore Stock Settings を使用します。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+エディターは一度に 1 つだけ開いてください。DYA ではコンボを最大 8 個、マクロを最大 8 個、タップダンスを最大 16 個設定できます。ノブの左右の回転動作もレイヤーごとに変更できます。親指の Space と Enter の組み合わせはテーマ切り替え用に空けてください。
 
 <a name="default-keymap"></a>
 

@@ -29,7 +29,9 @@ Un aggiornamento normale conserva le assegnazioni dei tasti e gli abbinamenti. P
 
 ## Modifica con Studio
 
-Collega la metà destra con un cavo USB dati. In ZMK Studio o nell’editor tasti di DYA Studio scegli la porta seriale della tastiera, modifica e salva. La modifica è abilitata senza sblocco. Restore Stock Settings in ZMK Studio ripristina la disposizione di fabbrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Collega la metà destra con un cavo USB dati. In ZMK Studio o nell’editor tasti di DYA Studio scegli la porta seriale della tastiera, modifica e salva. La modifica è abilitata senza sblocco. Restore Stock Settings in ZMK Studio ripristina la disposizione di fabbrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Usa un solo editor alla volta. DYA permette di configurare fino a 8 combinazioni, 8 macro e 16 azioni Tap Dance, oltre ai due sensi di rotazione della manopola per ogni livello. Riserva la combinazione dei tasti Spazio e Invio sotto i pollici al cambio del tema.
 
 <a name="default-keymap"></a>
 
