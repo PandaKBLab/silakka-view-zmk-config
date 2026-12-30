@@ -25,7 +25,7 @@ struct sc_lcd_data {
     uint8_t frame[SC_LCD_FRAME_BYTES];
     uint8_t tx[SC_LCD_PACKET_BYTES];
     bool dirty[SC_LCD_HEIGHT];
-    bool blanked, clear_pending, vcom;
+    bool blanked, clear_pending, vcom, preparing_sleep;
     int64_t last_full;
     unsigned failures;
 };
@@ -37,6 +37,10 @@ static void sc_lcd_work(struct k_work *work) {
     bool clearing = false, writing = false, all_rows = false;
     size_t n = 0;
     k_mutex_lock(&d->lock, K_FOREVER);
+    if (d->preparing_sleep) {
+        k_mutex_unlock(&d->lock);
+        return;
+    }
     if (!d->blanked && k_uptime_get() - d->last_full >= 3600000) {
         memset(d->dirty, 1, sizeof(d->dirty));
     }
@@ -59,11 +63,14 @@ static void sc_lcd_work(struct k_work *work) {
         d->tx[1] = 0; n = 2;
     }
     k_mutex_unlock(&d->lock);
+    int rc = 0;
     if (n) {
         struct spi_buf b = {.buf = d->tx, .len = n};
         struct spi_buf_set tx = {.buffers = &b, .count = 1};
-        int rc = spi_write_dt(&cfg->spi, &tx);
-        k_mutex_lock(&d->lock, K_FOREVER);
+        rc = spi_write_dt(&cfg->spi, &tx);
+    }
+    k_mutex_lock(&d->lock, K_FOREVER);
+    if (n) {
         if (rc < 0) {
             if (clearing) d->clear_pending = true;
             if (writing) memset(d->dirty, 1, sizeof(d->dirty));
@@ -74,10 +81,74 @@ static void sc_lcd_work(struct k_work *work) {
             d->failures = 0;
             if (all_rows) d->last_full = k_uptime_get();
         }
-        k_mutex_unlock(&d->lock);
     }
-    /* VCOM remains active during HOLD and blanking; full profiles prohibit deep sleep. */
-    k_work_schedule_for_queue(&d->queue, &d->work, K_MSEC(50));
+    /* VCOM continues while the panel stays powered, including ordinary blanking. */
+    if (!d->preparing_sleep) {
+        /* A draw reschedules immediately. At rest wake only at the next
+         * half-period, or retry a failed transaction after 50 ms. */
+        const int64_t now = k_uptime_get();
+        int delay_ms = 500 - (int)(now % 500);
+        if (rc < 0) {
+            delay_ms = 50;
+        } else if ((clearing && !d->blanked) || (((now / 500) & 1) != d->vcom)) {
+            delay_ms = 0;
+        }
+        k_work_schedule_for_queue(&d->queue, &d->work, K_MSEC(delay_ms));
+    }
+    k_mutex_unlock(&d->lock);
+}
+
+int sm_dh06_prepare_sleep(const struct device *dev) {
+    if (!device_is_ready(dev)) {
+        return -ENODEV;
+    }
+
+    struct sc_lcd_data *d = dev->data;
+    const struct sc_lcd_config *cfg = dev->config;
+    struct k_work_sync sync;
+    k_mutex_lock(&d->lock, K_FOREVER);
+    d->preparing_sleep = true;
+    k_mutex_unlock(&d->lock);
+    k_work_cancel_delayable_sync(&d->work, &sync);
+
+    /* Sharp power-off sequence: All Clear, then at least 30 us before power falls. */
+    uint8_t clear[] = {sc_reverse8(0x04), 0};
+    struct spi_buf buf = {.buf = clear, .len = sizeof(clear)};
+    struct spi_buf_set tx = {.buffers = &buf, .count = 1};
+    int rc = spi_write_dt(&cfg->spi, &tx);
+    if (rc < 0) {
+        return rc;
+    }
+    k_busy_wait(30);
+    k_mutex_lock(&d->lock, K_FOREVER);
+    d->vcom = false;
+    k_mutex_unlock(&d->lock);
+    return 0;
+}
+
+void sm_dh06_abort_sleep(const struct device *dev) {
+    if (!device_is_ready(dev)) {
+        return;
+    }
+
+    struct sc_lcd_data *d = dev->data;
+    k_mutex_lock(&d->lock, K_FOREVER);
+    if (d->preparing_sleep) {
+        d->preparing_sleep = false;
+        d->clear_pending = d->blanked;
+        if (!d->blanked) {
+            memset(d->dirty, 1, sizeof(d->dirty));
+        }
+        k_work_reschedule_for_queue(&d->queue, &d->work, K_NO_WAIT);
+    }
+    k_mutex_unlock(&d->lock);
+}
+
+/* Caller keeps the frame and sleep flag serialized with the driver worker. */
+static void sc_lcd_request_update(struct sc_lcd_data *d) {
+    if (!d->preparing_sleep) {
+        k_work_reschedule_for_queue(&d->queue, &d->work, K_NO_WAIT);
+    }
 }
 
 static int sc_lcd_write(const struct device *dev, uint16_t x, uint16_t y,
@@ -97,8 +168,8 @@ static int sc_lcd_write(const struct device *dev, uint16_t x, uint16_t y,
             sc_lcd_write_pixel(d->frame, d->dirty, x + dx, y + dy, c, cfg->rotate180);
         }
     }
+    sc_lcd_request_update(d);
     k_mutex_unlock(&d->lock);
-    k_work_reschedule_for_queue(&d->queue, &d->work, K_NO_WAIT);
     return 0;
 }
 
@@ -116,8 +187,10 @@ int sm_dh06_write_indexed(const struct device *dev,const uint8_t *pixels,size_t 
             d->dirty[y]=true;changed=true;
         }
     }
+    if (changed) {
+        sc_lcd_request_update(d);
+    }
     k_mutex_unlock(&d->lock);
-    if(changed) k_work_reschedule_for_queue(&d->queue,&d->work,K_NO_WAIT);
     return 0;
 }
 
@@ -125,8 +198,8 @@ static int sc_lcd_blank(const struct device *dev) {
     struct sc_lcd_data *d = dev->data;
     k_mutex_lock(&d->lock, K_FOREVER);
     d->blanked = true; d->clear_pending = true;
+    sc_lcd_request_update(d);
     k_mutex_unlock(&d->lock);
-    k_work_reschedule_for_queue(&d->queue, &d->work, K_NO_WAIT);
     return 0;
 }
 static int sc_lcd_unblank(const struct device *dev) {
@@ -134,8 +207,8 @@ static int sc_lcd_unblank(const struct device *dev) {
     k_mutex_lock(&d->lock, K_FOREVER);
     d->blanked = false;
     memset(d->dirty, 1, sizeof(d->dirty));
+    sc_lcd_request_update(d);
     k_mutex_unlock(&d->lock);
-    k_work_reschedule_for_queue(&d->queue, &d->work, K_NO_WAIT);
     return 0;
 }
 static void sc_lcd_caps(const struct device *dev, struct display_capabilities *caps) {

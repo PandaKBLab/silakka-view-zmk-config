@@ -1,0 +1,81 @@
+diff --git a/split/bluetooth/central.c b/split/bluetooth/central.c
+--- a/split/bluetooth/central.c
++++ b/split/bluetooth/central.c
+@@ -7,5 +7,7 @@
+ #include <zephyr/types.h>
+ #include <zephyr/init.h>
++#include <zephyr/kernel.h>
++#include <errno.h>
+
+ #include <zephyr/bluetooth/bluetooth.h>
+ #include <zephyr/bluetooth/conn.h>
+@@ -1018,7 +1019,19 @@ static void split_central_process_connection(struct bt_conn *conn) {
+     start_scanning();
+ }
+
++// During wake the controller or command buffers may not be ready yet.
++static uint8_t scan_retries;
++
++static void retry_scan(struct k_work *work) {
++    // Recheck transport, scan and slot state even for an already queued retry.
++    start_scanning();
++}
++
++static K_WORK_DELAYABLE_DEFINE(scan_retry_work, retry_scan);
++
+ static int stop_scanning(void) {
++    k_work_cancel_delayable(&scan_retry_work);
++    scan_retries = 0;
+     LOG_DBG("Stopping peripheral scanning");
+     is_scanning = false;
+
+@@ -1047,6 +1060,9 @@ static bool split_central_eir_found(const bt_addr_le_t *addr) {
+     // Stop scanning so we can connect to the peripheral device.
+     int err = stop_scanning();
+     if (err < 0) {
++        // A failed scan stop must not strand the only slot in CONNECTING.
++        release_peripheral_slot(slot_idx);
++        start_scanning();
+         return false;
+     }
+
+@@ -1134,7 +1150,7 @@ static int start_scanning(void) {
+     // If all the devices are connected, there is no need to scan.
+     bool has_unconnected = false;
+     for (int i = 0; i < CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS; i++) {
+-        if (peripherals[i].conn == NULL) {
++        if (peripherals[i].state == PERIPHERAL_SLOT_STATE_OPEN && !peripherals[i].conn) {
+             has_unconnected = true;
+             break;
+         }
+@@ -1144,14 +1160,28 @@ static int start_scanning(void) {
+         return 0;
+     }
+
+-    // Start scanning otherwise.
++    // Silakka: leave discovery running while the left half is absent. A
++    // 12.5 ms window every 250 ms also covers cold boot and directed adverts.
++    // Keep these settings separate from the connected link and host advertising.
++    static const struct bt_le_scan_param split_scan = BT_LE_SCAN_PARAM_INIT(
++        BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE,
++        BT_GAP_MS_TO_SCAN_INTERVAL(250), BT_GAP_US_TO_SCAN_WINDOW(12500));
+     is_scanning = true;
+-    int err = bt_le_scan_start(BT_LE_SCAN_PASSIVE, split_central_device_found);
++    int err = bt_le_scan_start(&split_scan, split_central_device_found);
+     if (err < 0) {
++        is_scanning = false;
++        if ((err == -EAGAIN || err == -EBUSY || err == -ENOMEM || err == -ENOBUFS ||
++             err == -EPERM) && is_enabled && scan_retries < 6) {
++            // Zephyr also returns -EPERM while scan and initiation conflict.
++            const int delay_ms = 100 << scan_retries++;
++            k_work_schedule(&scan_retry_work, K_MSEC(delay_ms));
++        }
+         LOG_ERR("Scanning failed to start (err %d)", err);
+         return err;
+     }
+
++    k_work_cancel_delayable(&scan_retry_work);
++    scan_retries = 0;
+     LOG_DBG("Scanning successfully started");
+     return 0;
+ }

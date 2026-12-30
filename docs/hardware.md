@@ -91,7 +91,7 @@ PMOS drain -----------------> 3V3_RGB -> 27 LED VDD pins
 P0.06 ----------------------> first LED DIN
 ```
 
-P1.02 low enables RGB; high disconnects it. The pull-up keeps RGB off through reset. nice!nano v2 internal P0.13 is held high by a GPIO hog to keep AUX on, independently of stored external-power settings.
+P1.02 low enables RGB; high disconnects it. The pull-up keeps RGB off through reset. The GPIO hog sets nice!nano v2 internal P0.13 high at boot to enable AUX. Firmware drives it low before deep sleep.
 
 SPI3 emits eight SPI clocks per SK6812MINI-E data bit at 4 MHz. This gives a 2.0 µs symbol period, a 0.25 µs high pulse for zero, a 0.75 µs high pulse for one, and a 100 µs latch interval. Each SPI byte starts and ends low. The encoding matches the [ZMK Uno reference](https://github.com/zmkfirmware/zmk/blob/4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85/app/boards/shields/zmk_uno/zmk_uno.dtsi) and the durations meet the limits in the [SK6812MINI-E timing table](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf#page=7).
 
@@ -104,4 +104,20 @@ The chosen LED device is a serialized power-control wrapper around the SPI3 stri
 
 Sending black while keeping VDD present still consumes LED controller current. Disconnecting VDD and preventing DIN back-powering removes that static LED load; MOS leakage and actual off current must be measured on the finished board. Keep the brightness limit appropriate to the actual 3.3 V supply and load.
 
-Color View requires continuing serial VCOM maintenance while powered, so deep sleep remains disabled. Changing UI pages or RGB state must not stop this maintenance.
+## Standby and deep sleep
+
+After 30 seconds without input, the display holds a static image. The DH06 still requires serial VCOM while powered. The RGB switch can turn off the LEDs independently of AUX.
+
+After 30 minutes without input on battery power, the right half prepares for deep sleep. The left half keeps its link until it disconnects, then allows about five seconds for reconnection and waits for its inactivity timer to expire. Each half clears the DH06, if installed, while it still has power, disables the RGB output, and switches off `3V3_AUX` through P0.13 before entering System OFF. Cutting AUX also turns off any installed TPS43. A local matrix key wakes each sleeping half. Boot restores AUX power and initializes the installed accessories.
+
+Verify both sleep transitions on battery with the two halves connected. Check that input on either half postpones sleep, the screen clears before AUX drops, and the right half stays awake on USB power. Measure both halves’ sleep current and confirm that they reconnect after a local key press.
+
+## Paired Panda display and split power checks
+
+The logical layout is upright with a 16-pixel status header, a 128 × 96 scene and a 16-pixel readout. The panel driver compensates for the physical 180° mount once. Refresh the two asset tables with `node scripts/pack_panda.js <export.json>` from the repository root using a matching Panda export. The script maps the export palette to RGB111, deduplicates runs by row and computes a reference hash for each of the 120 source scenes. The Studio example keyboard and preview inputs do not affect the R2 matrix or keymap.
+
+The right half sends a seven-byte activity and phase update every second while active, every ten seconds while idle and at state changes. The left display also receives the layer number and up to 19 bytes of its name when the layer changes or the link returns. The font supports Latin labels. The artwork stays local. Nominal phase alignment is subject to BLE transport and SPI timing. Idle stops animation work. The powered LCD still receives VCOM transitions every 500 ms and a periodic full refresh.
+
+The split reconnect logic follows the [GridRoll implementation](https://github.com/PandaKBLab/GridRoll-zmk-config/tree/5f7dfcd2d8169f83b880618e7e8e267f74a38cfe/patches), adapted to this repository’s pinned ZMK. During discovery, the right listens for 12.5 ms every 250 ms. The left switches to low-duty directed advertising after the fast timeout. Neither change alters the connected link interval. Reduced scan duty can increase discovery time.
+
+With both halves on the same build, check both wake orders and an absent left half. On 3.7 V battery input, compare the pre-idle and post-idle averages, record the 30-minute transition, then wake each half with a local key and time the first usable input on both sides. Separately verify USB power, RGB preference restoration, both batteries, Studio layer renaming, WPM and TPS43 recovery. A USB plug icon only indicates power. There is no dedicated charger-status input in the R2 pin map.

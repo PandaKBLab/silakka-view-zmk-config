@@ -57,7 +57,7 @@ The left TPS sends input through ZMK input-split channel 0; the right TPS is han
 
 ## Full firmware and optional hardware
 
-For a pair with displays and RGB, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. The touchpad workqueue probes the module in the background during keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
+For a pair with displays, RGB and TPS43, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. The touchpad workqueue probes the module in the background during keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
 
 ### TPS43 controls
 
@@ -73,11 +73,13 @@ The right mount reverses raw X based on the installed-board test. Y and axis ord
 
 Firmware without TPS43 support omits the driver and its startup probe. Firmware without Color View support also avoids SPI display traffic.
 
-## Color View key preview
+## Color View paired pandas
 
-The two 180° Color View screens use the [Sofle Mod RGB3 theme](https://github.com/PandaKBLab/sofle-mod-zmk-config/tree/461ce032c9c7eb1d5f4268fb8093005567d55d77/src/ui). The header follows the local status convention of [Helix View](https://github.com/PandaKBLab/Helix-view-zmk-config/tree/d4b8175624762980d8be9681b02add284e927a5d/src). The left shows its link to the right and its local battery. The right shows the selected host connection (USB, the active Bluetooth profile or off) and its local battery. The left shows the cat animation and five-way controls. The right shows the bee animation and encoder controls. The left cat reacts to presses from either half. Right-hand presses are sent as a counter on the display link, so short taps still trigger a stroke. Modifiers and lock indicators appear above the key grid.
+Flash both halves from the same build. The two 128 × 128 displays use the paired Panda layout from [Color View Studio](https://pandakblab.github.io/color-view/). Both play a six-second loop at 10 frames per second while active. Each controller stores its own artwork.
 
-Each half draws its own 27 keys using the physical layout shared with Studio. Pressed keys and controls are yellow and release returns them to white. The labels reflect the active layer, including transparent fall-through and Studio changes. The right sends live left-hand labels over the split link. When the link is unavailable, the left can still show its base layout and respond to its local keys. Update both halves to enable right-hand cat activity.
+- The left header shows the split link and its local battery. The bottom bar shows the active layer number and name. With no link it falls back to the default base layer.
+- The right header shows the connected computer output (USB or Bluetooth profile) and the right battery. The bottom bar shows live typing speed in WPM from ZMK, including input from the left.
+- A plug means local USB power is present. The board does not report charging current or charger state.
 
 ## Default keymap
 
@@ -183,6 +185,12 @@ Connect a USB data cable to the right half. Open [ZMK Studio](https://zmk.studio
 
 A routine firmware update preserves saved bindings. To restore the compiled defaults, use **Restore Stock Settings** in ZMK Studio. Use the settings-reset UF2 only when you also intend to clear Bluetooth bonds and other saved settings.
 
+## Standby and deep sleep
+
+- After **30 seconds** without input on either connected half, both animations stop. The displays keep their static image, RGB switches off temporarily, and Bluetooth stays connected.
+- After **30 minutes** without input, the right half enters deep sleep on battery power. Each half clears its screen if installed and cuts peripheral power before sleeping. After the split link drops, the left half allows about five seconds for reconnection and sleeps once its own inactivity timer has also expired.
+- Press a key on the right half first. If the left half is also asleep, press a key on that half too, then wait for Bluetooth to reconnect. The right half stays awake on USB power, and the left half stays awake while connected to it.
+
 ## Pins, power and validation
 
 See [hardware and wiring](docs/hardware.md).
@@ -190,8 +198,6 @@ See [hardware and wiring](docs/hardware.md).
 TPS43 FPC pinout is checked against the supplied DigiKey/Azoteq **v1.06, page 7**. NRST is NC; the pinned driver supports an omitted reset GPIO. Check module-side I2C pull-ups before assembly; if absent, add suitable pull-ups. Match cable pin numbers and contact orientation at both ends.
 
 The build checks matrix dimensions, contact counts, keymap layers and important pin assignments. Passing CI validates compilation and those contracts; physical key direction, touch orientation, I2C pull-ups, supply load and powered-off current still require testing on the assembled keyboard.
-
-Color View retains the existing dedicated driver/serial-VCOM maintenance. Deep sleep stays disabled while the screen is powered. RGB off does not stop display maintenance.
 
 ## Dependencies
 
