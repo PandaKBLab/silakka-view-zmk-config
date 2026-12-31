@@ -1,6 +1,6 @@
 # silakka mod R2 wiring
 
-This document applies to `main` and PCB `silakka mod`, not the original PCB on `old`. The power and reset pads below were checked against the saved `silakka_mod_panel` PCB.
+This document applies to Silakka Mod R2 on `main`. The power and reset pads below were checked against the saved `silakka_mod_panel` PCB.
 
 ## Controller GPIOs
 
@@ -75,7 +75,7 @@ Checked against [the supplied DigiKey TPS43 PDF](https://mm.digikey.com/Volume0/
 
 The supplied PDF matches the current PCB, so **no pin reassignment is needed**. The IQS572 NRST has an internal pull-up and the driver supports an omitted reset GPIO. During cold boot the driver prepares the I2C lock and work item before enabling the RDY interrupt. I2C0 runs at 100 kHz, address 0x74. The purchased module must provide appropriate SCL/SDA pull-ups; the keyboard PCB has no fitted I2C pull-ups.
 
-Display SPI2, TPS I2C0 and RGB SPI3 do not share pins or peripheral instances. Both modules may run on either half simultaneously. Use the `full` image on that half.
+Display SPI2, TPS I2C0 and RGB SPI3 do not share pins or peripheral instances. Both modules may run on either half simultaneously. Use the respective full image on each half, including when either socket is empty. TPS43 uses a bounded I2C probe on a private queue. The display's write-only interface cannot report connection status. Both signals and VCOM continue when the socket is empty.
 
 FPC pin numbers assume a verified pin-1-to-pin-1 connection. Choose the FFC contact orientation for the actual connector mounting; do not infer electrical order from a front/back picture.
 
@@ -118,6 +118,10 @@ The six paired themes use the Color View Studio artwork and logical 16-pixel sta
 
 The right half sends a nine-byte theme, modifier, activity and phase update every second while active, every ten seconds while idle and at state changes. The left display also receives the layer number and up to 19 bytes of its name when the layer changes or the link returns. The font supports Latin labels. The artwork stays local. The central stores the selected theme after the gesture settles and re-sends it after reconnect; the peripheral accepts the legacy seven-byte clock packet. Optional UI characteristic discovery waits 1.5 seconds after a secured split link, so initial standard key-service discovery takes priority. Nominal phase alignment is subject to BLE transport and SPI timing. Idle stops animation work. The powered LCD still receives VCOM transitions every 500 ms and a periodic full refresh.
 
-After the left-half pairing failure persisted following the earlier two scan/retry revisions, regular firmware uses the pinned original ZMK split BLE implementation without patches to its scan or advertising state machine. Compile-time contracts check both BLE split roles and the single expected peripheral. Two USB logging images preserve the Display-RGB setup for actual radio/connection diagnostics; test regular core or older known-working firmware to isolate modules if necessary. No measured root cause is established yet.
+The split uses the pinned ZMK scan and advertising code. Compile-time checks cover both roles and a single peripheral. Verify both controllers have actually accepted their respective UF2 images before diagnosing pairing.
+
+### Legacy nice!nano bootloader
+
+[UF2 0.6.0](https://github.com/adafruit/Adafruit_nRF52_Bootloader/blob/0.6.0/src/usb/uf2/uf2cfg.h#L19-L21) caps application writes at 0xad000 (exclusive). The [write handler](https://github.com/adafruit/Adafruit_nRF52_Bootloader/blob/0.6.0/src/usb/uf2/ghostfat.c#L414-L425) rejects higher blocks without completing the transfer. The R2 shield keeps the S140 start at 0x26000 and limits code to 0x87000 bytes. Settings stay at the board default. Run `python3 scripts/check_uf2.py <unpacked-directory>` to check all three UF2 images.
 
 With both halves on the same build, check both wake orders and an absent left half. On 3.7 V battery input, compare the pre-idle and post-idle averages, record the 3-hour transition, then wake each half with a local key and time the first usable input on both sides. Separately verify USB power, RGB preference restoration, both batteries, Studio layer renaming, WPM and TPS43 recovery. A USB plug icon only indicates power. There is no dedicated charger-status input in the R2 pin map.

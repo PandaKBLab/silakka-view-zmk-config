@@ -21,9 +21,11 @@ jobs:
       - name: Verify both Color View renderers
         run: |
           src=(tests/test_screen.c src/ui/render.c src/ui/assets/dh06_fonts.c)
-          cc -std=c11 -Wall -Wextra -Werror -Iinclude "${src[@]}" -o /tmp/silakka-screen-left
+          python3 scripts/pack_animation.py left /tmp/sv_animation.inc
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude -I/tmp "${src[@]}" -o /tmp/silakka-screen-left
           /tmp/silakka-screen-left
-          cc -std=c11 -Wall -Wextra -Werror -Iinclude -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/silakka-screen-right
+          python3 scripts/pack_animation.py right /tmp/sv_animation.inc
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude -I/tmp -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/silakka-screen-right
           /tmp/silakka-screen-right
       - name: Verify the Space+Enter and direction gesture
         run: |
@@ -35,3 +37,14 @@ jobs:
     with:
       build_matrix_path: build.yaml
       archive_name: silakka-view-firmware
+  verify-uf2:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: silakka-view-firmware
+          path: images
+      - name: Validate all flash blocks against nice!nano UF2 0.6.0
+        run: python3 scripts/check_uf2.py images

@@ -2,7 +2,7 @@
 
 **English** · [简体中文](docs/languages/README.zh-CN.md) · [日本語](docs/languages/README.ja.md) · [Deutsch](docs/languages/README.de.md) · [Français](docs/languages/README.fr.md) · [Español](docs/languages/README.es.md) · [Português (Brasil)](docs/languages/README.pt-BR.md) · [한국어](docs/languages/README.ko.md) · [Italiano](docs/languages/README.it.md) · [Русский](docs/languages/README.ru.md) · [Polski](docs/languages/README.pl.md)
 
-`main` targets **silakka mod R2 (2026-11-07)**. The original Silakka View PCB firmware is preserved unchanged on [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` targets **silakka mod R2 (2026-11-07)**. The [original PCB revision](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/b93f7ae96456fd82776aaaebb949a65947f6a399) remains in the history of this branch.
 
 [Default keymap and quick start](#default-keymap) · [Studio editing](#editing-with-studio) · [Download firmware](#download-firmware)
 
@@ -24,48 +24,29 @@ Open the [Build Silakka View workflow](https://github.com/PandaKBLab/silakka-vie
 
 Double-tap Reset on each controller to open its UF2 drive, then copy its own image to the drive. Connect the computer to the right half over USB or pair with **Silakka View** over Bluetooth.
 
-Pick one image for **each** half according to the modules actually installed:
+Use the two full images from **one** build for all R2 module combinations.
 
-| Suffix | Enabled hardware |
+| File | Use |
 | --- | --- |
-| `core` | Matrix, five-way or encoder. Right also has USB Studio and the left TPS receiver. |
-| `rgb` | Core + independently switched RGB. Use `right-rgb` for an RGB-enabled left half when the right has neither optional module. |
-| `display-rgb` | Core + Color View + independently switched RGB. |
-| `tps-rgb` | Core + TPS43 + independently switched RGB. |
-| `full` | Core + Color View + TPS43 + independently switched RGB on the same half. |
+| `silakka-mod-left-full.uf2` | Left peripheral with five-way switch |
+| `silakka-mod-right-full.uf2` | Right central with encoder, USB, Bluetooth, DYA and ZMK Studio |
+| `silakka-mod-settings-reset.uf2` | Optional erase of saved settings and bonds on either controller |
 
-| Installed modules | Left image suffix | Right image suffix |
-| --- | --- | --- |
-| Color View on both, no TPS43 | `left-display-rgb` | `right-display-rgb` |
-| Color View on both, TPS43 on right | `left-display-rgb` | `right-full` |
-| Color View on both, TPS43 on left | `left-full` | `right-display-rgb` |
-| Color View and TPS43 on both | `left-full` | `right-full` |
-| Left Color View, right TPS43 | `left-display-rgb` | `right-tps-rgb` |
-| Left TPS43, right Color View | `left-tps-rgb` | `right-display-rgb` |
-| TPS43 on both, no displays | `left-tps-rgb` | `right-tps-rgb` |
-| Left Color View, right with neither module | `left-display-rgb` | `right-rgb` |
-| Left TPS43, right with neither module | `left-tps-rgb` | `right-rgb` |
-| Left with both modules, right with neither | `left-full` | `right-rgb` |
-| Neither module on either half, RGB needed | `left-rgb` if fitted, otherwise `left-core` | `right-rgb` |
-| Neither module on either half, no RGB | `left-core` | `right-core` |
+For a routine update, flash each side's full image and restart both halves. Pair only the right half with the computer. If a reset is needed, let the reset image run on each controller before installing its corresponding full image.
 
-File names start with `silakka-mod-` and end in `.uf2`. You can use `right-rgb` with the right LEDs unpopulated. It enables ZMK's split RGB commands for the left strip and also drives the right strip when fitted. All right images with `rgb` or `full` enable those commands. Select the image for each side independently using the table.
-
-For routine updates, flash the two selected images. Flash `silakka-mod-settings-reset.uf2` to both controllers first when migrating from the original PCB/firmware or when clearing pairing and Studio state. Resetting settings erases saved keymaps and Bluetooth bonds. Allow each settings-reset image to boot and erase its settings before flashing the regular images. After both regular images are installed, power-cycle both halves and wait for the left half to connect to the right. Pair only the right half with the computer; if necessary, forget the old host pairing first.
-
-The left TPS sends input through ZMK input-split channel 0; the right TPS is handled locally. The right central includes the receiver even in the non-TPS variants, so the combinations above do not require matching feature suffixes.
+On the nice!nano UF2 0.6.0 bootloader with S140 6.1.1, an oversized image can leave the drive mounted indefinitely. The application starts at `0x26000` and all UF2 blocks must end by `0xAD000`. Both full images enforce this 540 KiB limit at link time. CI checks every block of all three files. If an older transfer stalled, re-enter the bootloader and copy the latest full image for that side.
 
 ### Display themes
 
 Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. The combo uses the physical thumb keys and arrows and is disabled on the Numpad layer.
 
-### Split diagnostics
-
-If the left display shows OFF and no left keys reach the host, try the same build's regular core images to isolate the split from optional modules. Shut down other split keyboards during first pairing. If it persists, flash both matching `*-display-rgb-debug.uf2` images and connect each half by USB for serial logs; open the CDC ACM port (115200) and single-reset to capture startup, advertising, scan, connection and security messages. Debug images log to USB and do not include Studio transport on the right; return to regular images afterward. See [ZMK USB logging](https://zmk.dev/docs/development/usb-logging).
-
 ## Full firmware and optional hardware
 
-For a pair with displays, RGB and TPS43, use `silakka-mod-left-full.uf2` and `silakka-mod-right-full.uf2`. Either half can leave its TPS43 connector empty. The touchpad workqueue probes the module in the background during keyboard, Bluetooth and display startup. After the bounded probe, an absent module is idle until the next boot. Connect or disconnect the module with power removed.
+Install or remove accessories with power disconnected. Both sides run the same optional-device logic.
+
+- TPS43 is probed in the background on each boot. An empty socket stops probing after a bounded timeout. The left touchpad sends input to the right over the split link.
+- Color View works when fitted. Its five-pin SPI connector has no return data or presence signal. The keyboard starts with the socket empty and still sends frame and VCOM updates.
+- When the left display shows OFF, first check that **both** UF2 drives ejected after copying and that you used the matching pair. Restart both halves together, away from other split keyboards.
 
 ### TPS43 controls
 
@@ -154,7 +135,7 @@ Hold Fn and the left **E** position. The right thumb Enter position becomes keyp
 
 ### 5 · Media and RGB
 
-Hold Fn and the left **R** position. The left home row shows the RGB variant in purple. On `core` those six keys are unassigned.
+Hold Fn and the left **R** position. The six purple keys on the left home row control RGB.
 
 ![Silakka Mod R2 layer 5 · Media and RGB](docs/keymap/layer-5.svg)
 
@@ -189,7 +170,13 @@ The default keymap has no ZMK macros.
 
 ## Editing with Studio
 
-Connect a USB data cable to the right half. Open [ZMK Studio](https://zmk.studio/) or the keymap editor in [DYA Studio](https://studio.dya.cormoran.works/), choose the keyboard's USB serial port, edit a key and save. Studio editing is unlocked. Both clients use the standard ZMK Studio API for basic keymap editing.
+Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Fn + T** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
+
+- [ZMK Studio](https://zmk.studio/) and [DYA Studio Keymap](https://studio.dya.cormoran.works/keymap) share the same 60 positions and eight default layers, including the five-way switch and encoder press.
+- Use DYA for up to eight runtime combos, eight macros, sixteen tap dances and separate clockwise and counterclockwise actions per layer. Macro storage is shared. Edit these actions in DYA even if another client shows only a behavior ID.
+- The firmware reserves the physical Space + Enter thumb pair for theme selection. Avoid putting those thumb keys into a second combo. Hold both and tap left or right on the five-way switch. The knob keeps its normal layer action.
+
+The firmware uses a pinned cormoran ZMK revision with custom Studio RPC support. The right half hosts both editors.
 
 A routine firmware update preserves saved bindings. To restore the compiled defaults, use **Restore Stock Settings** in ZMK Studio. Use the settings-reset UF2 only when you also intend to clear Bluetooth bonds and other saved settings.
 
@@ -211,4 +198,4 @@ The build checks matrix dimensions, contact counts, keymap layers and important 
 
 ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) uses the Sofle Mod gesture tuning and includes the cold-boot RDY interrupt fix.
 
-GitHub Actions builds all ten regular left/right images, settings-reset and two USB diagnostic images. Firmware sources and build outputs are kept on GitHub.
+GitHub Actions checks the TPS43 driver, verifies all 600 artwork frames and tests the theme gesture before building the three UF2 files.

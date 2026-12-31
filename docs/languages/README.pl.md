@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · **Polski**
 
-Gałąź `main` obsługuje Silakka Mod R2 (2026-11-07) z 54 klawiszami MX, przełącznikiem pięciokierunkowym po lewej, wciskanym enkoderem EC11 po prawej i kontrolerami zgodnymi z nice!nano v2. Prawa połowa łączy się z komputerem przez USB lub Bluetooth. Pierwotna płytka używa gałęzi [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+Gałąź `main` obsługuje Silakka Mod R2 (2026-11-07) z 54 klawiszami MX, przełącznikiem pięciokierunkowym po lewej, wciskanym enkoderem EC11 po prawej i kontrolerami zgodnymi z nice!nano v2. Prawa połowa łączy się z komputerem przez USB lub Bluetooth.
 
 [Domyślny układ klawiszy](#default-keymap) · [Pobieranie i instalacja](#download-firmware) · [Edycja w Studio](#studio)
 
@@ -15,13 +15,7 @@ Otwórz udaną kompilację `main` w Actions i pobierz `silakka-view-firmware`. N
 - Lewa — `silakka-mod-left-full.uf2`
 - Prawa — `silakka-mod-right-full.uf2`
 
-| Wariant | Czynność |
-| --- | --- |
-| `core` | Klawisze, przełącznik pięciokierunkowy i enkoder |
-| `rgb` | Dodaje RGB |
-| `display-rgb` | Dodaje Color View i RGB |
-| `tps-rgb` | Dodaje TPS43 i RGB |
-| `full` | Dodaje Color View, TPS43 i RGB |
+Pliki full działają z akcesoriami i bez nich. TPS43 jest wykrywany przy uruchomieniu. Złącze ekranu jest jednokierunkowe. Bez ekranu klawiatura uruchamia się i nadal wysyła obraz.
 
 Zwykła aktualizacja zachowuje zapisane przypisania i parowania. Aby je usunąć, wgraj `silakka-mod-settings-reset.uf2`, a potem zwykłe pliki obu połówek.
 
@@ -29,7 +23,9 @@ Zwykła aktualizacja zachowuje zapisane przypisania i parowania. Aby je usunąć
 
 ## Edycja w Studio
 
-Podłącz prawą połowę kablem USB do transmisji danych. W ZMK Studio lub edytorze klawiszy DYA Studio wybierz port szeregowy klawiatury i zapisz zmiany. Edycja nie wymaga odblokowania. Restore Stock Settings w ZMK Studio przywraca układ fabryczny. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Podłącz prawą połowę kablem USB do transmisji danych. W ZMK Studio lub edytorze klawiszy DYA Studio wybierz port szeregowy klawiatury i zapisz zmiany. Edycja nie wymaga odblokowania. Restore Stock Settings w ZMK Studio przywraca układ fabryczny. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Korzystaj z jednego edytora naraz. W DYA możesz ustawić do 8 kombinacji klawiszy, 8 makr i 16 akcji Tap Dance oraz przypisać oba kierunki obrotu pokrętła na każdej warstwie. Zostaw kombinację klawiszy kciukowych Spacja i Enter do zmiany motywu.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Przytrzymaj Fn i lewe E. Enter pod prawym kciukiem staje się zerem bloku numery
 
 ### 5 · Multimedia i RGB
 
-Przytrzymaj Fn i lewe R. W `core` sześć fioletowych klawiszy nie ma przypisań.
+Przytrzymaj Fn i lewe R.
 
 ![Multimedia i RGB · 5](../keymap/layer-5.svg)
 

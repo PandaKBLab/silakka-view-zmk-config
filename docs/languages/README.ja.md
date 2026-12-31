@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · **日本語** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` は Silakka Mod R2（2026-11-07）向けです。54 個の MX キー、左の 5 方向スイッチと右のプッシュ付き EC11 を備え、nice!nano v2 互換コントローラーを使用します。PC には右側を USB または Bluetooth で接続します。旧 PCB 用は [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) ブランチです。
+`main` は Silakka Mod R2（2026-11-07）向けです。54 個の MX キー、左の 5 方向スイッチと右のプッシュ付き EC11 を備え、nice!nano v2 互換コントローラーを使用します。PC には右側を USB または Bluetooth で接続します。
 
 [既定のキーマップ](#default-keymap) · [ダウンロードと書き込み](#download-firmware) · [Studio で変更する](#studio)
 
@@ -15,13 +15,7 @@ Actions で `main` の成功したビルドを開き、`silakka-view-firmware` �
 - 左 — `silakka-mod-left-full.uf2`
 - 右 — `silakka-mod-right-full.uf2`
 
-| ビルド | 操作 |
-| --- | --- |
-| `core` | キー、5 方向スイッチ、エンコーダー |
-| `rgb` | RGB を追加 |
-| `display-rgb` | Color View と RGB を追加 |
-| `tps-rgb` | TPS43 と RGB を追加 |
-| `full` | Color View、TPS43、RGB を追加 |
+周辺機器の有無にかかわらず左右の full 版を使います。TPS43 は起動時に自動検出されます。画面端子は送信専用です。画面がなくても起動し、画像の送信は続きます。
 
 通常の更新では保存済みのキーマップとペアリングを引き継ぎます。設定とペアリングを消去する場合は `silakka-mod-settings-reset.uf2` を書き込んだ後、各側の通常版を書き込みます。
 
@@ -29,7 +23,9 @@ Actions で `main` の成功したビルドを開き、`silakka-view-firmware` �
 
 ## Studio で変更する
 
-データ対応の USB ケーブルで右側を接続し、ZMK Studio または DYA Studio のキーマップエディターからキーボードのシリアルポートを選択します。アンロック操作なしで変更・保存できます。初期配列に戻すには ZMK Studio の Restore Stock Settings を使用します。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+データ対応の USB ケーブルで右側を接続し、ZMK Studio または DYA Studio のキーマップエディターからキーボードのシリアルポートを選択します。アンロック操作なしで変更・保存できます。初期配列に戻すには ZMK Studio の Restore Stock Settings を使用します。 [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+エディターは一度に 1 つだけ開いてください。DYA ではコンボを最大 8 個、マクロを最大 8 個、タップダンスを最大 16 個設定できます。ノブの左右の回転動作もレイヤーごとに変更できます。親指の Space と Enter の組み合わせはテーマ切り替え用に空けてください。
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Fn と左 E を長押しします。右親指の Enter がテンキーの 0 に�
 
 ### 5 · メディアと RGB
 
-Fn と左 R を長押しします。`core` では紫の 6 キーは未割り当てです。
+Fn と左 R を長押しします。
 
 ![メディアと RGB · 5](../keymap/layer-5.svg)
 

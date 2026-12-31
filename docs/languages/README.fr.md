@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` cible Silakka Mod R2 (2026-11-07), avec 54 touches MX, un contacteur à cinq directions à gauche et un EC11 avec bouton à droite. Les contrôleurs sont compatibles nice!nano v2. Le côté droit se connecte à l’ordinateur en USB ou Bluetooth. La branche [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) correspond au premier PCB.
+`main` cible Silakka Mod R2 (2026-11-07), avec 54 touches MX, un contacteur à cinq directions à gauche et un EC11 avec bouton à droite. Les contrôleurs sont compatibles nice!nano v2. Le côté droit se connecte à l’ordinateur en USB ou Bluetooth.
 
 [Disposition par défaut](#default-keymap) · [Téléchargement et installation](#download-firmware) · [Édition avec Studio](#studio)
 
@@ -15,13 +15,7 @@ Ouvrez une compilation Actions réussie de `main` et récupérez `silakka-view-f
 - Gauche — `silakka-mod-left-full.uf2`
 - Droite — `silakka-mod-right-full.uf2`
 
-| Variante | Action |
-| --- | --- |
-| `core` | Touches, contacteur à cinq directions et encodeur |
-| `rgb` | Ajoute le RGB |
-| `display-rgb` | Ajoute Color View et le RGB |
-| `tps-rgb` | Ajoute TPS43 et le RGB |
-| `full` | Ajoute Color View, TPS43 et le RGB |
+Utilisez les fichiers full avec ou sans accessoires. Le clavier détecte le TPS43 au démarrage. L’écran ne peut pas signaler sa présence. Si le connecteur est vide, le clavier démarre et continue à envoyer les images.
 
 Une mise à jour habituelle conserve les affectations et les jumelages. Pour effacer les deux, flashez `silakka-mod-settings-reset.uf2`, puis les images normales.
 
@@ -29,7 +23,9 @@ Une mise à jour habituelle conserve les affectations et les jumelages. Pour eff
 
 ## Édition avec Studio
 
-Branchez le côté droit avec un câble USB de données. Dans ZMK Studio ou l’éditeur de DYA Studio, sélectionnez le port série du clavier et enregistrez vos modifications. L’édition est déjà déverrouillée. Restore Stock Settings dans ZMK Studio restaure la disposition d’origine. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Branchez le côté droit avec un câble USB de données. Dans ZMK Studio ou l’éditeur de DYA Studio, sélectionnez le port série du clavier et enregistrez vos modifications. L’édition est déjà déverrouillée. Restore Stock Settings dans ZMK Studio restaure la disposition d’origine. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Utilisez un seul éditeur à la fois. DYA permet de configurer jusqu’à 8 combinaisons, 8 macros et 16 actions Tap Dance, ainsi que les deux sens de rotation de la molette sur chaque couche. Réservez les touches de pouce Espace et Entrée au changement de thème.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Maintenez Fn et E à gauche. La touche Entrée du pouce droit devient le 0 du pa
 
 ### 5 · Média et RGB
 
-Maintenez Fn et R à gauche. Les six touches violettes restent sans affectation sur `core`.
+Maintenez Fn et R à gauche.
 
 ![Média et RGB · 5](../keymap/layer-5.svg)
 

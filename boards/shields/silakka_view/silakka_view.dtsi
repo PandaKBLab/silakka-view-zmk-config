@@ -89,3 +89,10 @@
         line-name = "Silakka 3V3_AUX";
     };
 };
+
+/* nice!nano UF2 0.6.0 accepts application blocks below 0xad000 only.
+ * Keep the stock S140 offset and the separate settings partition unchanged.
+ * This shield is not used in the stock settings_reset build. */
+&code_partition {
+    reg = <0x26000 0x87000>;
+};

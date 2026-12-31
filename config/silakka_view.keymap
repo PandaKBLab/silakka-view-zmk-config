@@ -7,6 +7,14 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/rgb.h>
+
+/* The left and serial logging images have no Studio modules. */
+#ifndef SV_KNOB_VOLUME
+#define SV_KNOB_VOLUME &inc_dec_kp C_VOL_UP C_VOL_DN
+#define SV_KNOB_PAGE &inc_dec_kp PG_UP PG_DN
+#define SV_KNOB_CURSOR &inc_dec_kp RIGHT LEFT
+#endif
+
 / {
     behaviors {
         sv_theme_hold: sv_theme_hold { compatible = "pandakb,behavior-theme-hold"; #binding-cells = <0>; display-name = "Theme Select Hold"; };
@@ -33,7 +41,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp RET &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        sensor-bindings = <SV_KNOB_VOLUME>;
     };
     function {
         display-name = "Function";
@@ -45,7 +53,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp ESC &kp C_PP
         >;
-        sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
+        sensor-bindings = <SV_KNOB_PAGE>;
     };
     symbols {
         display-name = "Symbols";
@@ -57,7 +65,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp RET &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp RIGHT LEFT>;
+        sensor-bindings = <SV_KNOB_CURSOR>;
     };
     navigation {
         display-name = "Navigation";
@@ -69,7 +77,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp PG_UP &kp PG_DN &kp LC(LEFT) &kp LC(RIGHT) &kp ESC &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
+        sensor-bindings = <SV_KNOB_PAGE>;
     };
     numpad {
         display-name = "Numpad";
@@ -81,7 +89,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp KP_N0 &mo 1 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp RET &kp KP_ENTER
         >;
-        sensor-bindings = <&inc_dec_kp RIGHT LEFT>;
+        sensor-bindings = <SV_KNOB_CURSOR>;
     };
     media {
         display-name = "Media and RGB";
@@ -93,7 +101,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp C_VOL_UP &kp C_VOL_DN &kp C_PREV &kp C_NEXT &kp C_PP &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        sensor-bindings = <SV_KNOB_VOLUME>;
     };
     settings {
         display-name = "Bluetooth and setup";
@@ -105,7 +113,7 @@
             &kp LGUI &kp LALT &kp SPACE &kp RET &mo 1 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp RET &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        sensor-bindings = <SV_KNOB_VOLUME>;
     };
     gaming {
         display-name = "Gaming";
@@ -117,6 +125,6 @@
             &kp LCTRL &kp LALT &kp SPACE &kp RET &to 0 &kp RCTRL
             &kp UP &kp DOWN &kp LEFT &kp RIGHT &kp RET &kp C_MUTE
         >;
-        sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        sensor-bindings = <SV_KNOB_VOLUME>;
     };
 }; };

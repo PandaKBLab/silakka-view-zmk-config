@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **한국어** · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main`은 Silakka Mod R2(2026-11-07)용입니다. MX 키 54개, 왼쪽 5방향 스위치, 오른쪽 누름식 EC11과 nice!nano v2 호환 컨트롤러를 사용합니다. 오른쪽이 컴퓨터에 USB 또는 Bluetooth로 연결됩니다. 초기 PCB용은 [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) 브랜치입니다.
+`main`은 Silakka Mod R2(2026-11-07)용입니다. MX 키 54개, 왼쪽 5방향 스위치, 오른쪽 누름식 EC11과 nice!nano v2 호환 컨트롤러를 사용합니다. 오른쪽이 컴퓨터에 USB 또는 Bluetooth로 연결됩니다.
 
 [기본 키맵](#default-keymap) · [다운로드 및 설치](#download-firmware) · [Studio에서 편집](#studio)
 
@@ -15,13 +15,7 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 - 왼쪽 — `silakka-mod-left-full.uf2`
 - 오른쪽 — `silakka-mod-right-full.uf2`
 
-| 버전 | 작업 |
-| --- | --- |
-| `core` | 키, 5방향 스위치, 인코더 |
-| `rgb` | RGB 추가 |
-| `display-rgb` | Color View 및 RGB 추가 |
-| `tps-rgb` | TPS43 및 RGB 추가 |
-| `full` | Color View, TPS43 및 RGB 추가 |
+액세서리 유무와 관계없이 양쪽에 각각 full 파일을 사용하세요. TPS43은 부팅할 때 자동으로 감지됩니다. 화면 단자는 송신 전용입니다. 화면이 없어도 부팅되며 화면 데이터는 계속 전송됩니다.
 
 일반 업데이트는 저장된 키 설정과 페어링을 유지합니다. 둘 다 지우려면 `silakka-mod-settings-reset.uf2`를 넣은 다음 일반 펌웨어를 다시 설치합니다.
 
@@ -29,7 +23,9 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## Studio에서 편집
 
-데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+편집기는 한 번에 하나만 여세요. DYA에서 콤보 최대 8개, 매크로 최대 8개, 탭 댄스 최대 16개를 설정하고 레이어마다 노브의 양쪽 회전 동작을 바꿀 수 있습니다. 엄지로 누르는 Space와 Enter 조합은 테마 전환용으로 남겨 두세요.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Fn과 왼쪽 E를 누릅니다. 오른쪽 엄지 Enter는 숫자 패드 0이 됩
 
 ### 5 · 미디어 및 RGB
 
-Fn과 왼쪽 R을 누릅니다. `core`에서 보라색 키 6개는 할당되지 않습니다.
+Fn과 왼쪽 R을 누릅니다.
 
 ![미디어 및 RGB · 5](../keymap/layer-5.svg)
 

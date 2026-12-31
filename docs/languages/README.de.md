@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` ist für Silakka Mod R2 (2026-11-07) mit nice!nano-v2-kompatiblen Controllern, 54 MX-Tasten, einem Fünfwegeschalter links und einem EC11 mit Drucktaste rechts. Die rechte Hälfte verbindet sich per USB oder Bluetooth mit dem Computer. Die ursprüngliche Platine gehört zum Zweig [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` ist für Silakka Mod R2 (2026-11-07) mit nice!nano-v2-kompatiblen Controllern, 54 MX-Tasten, einem Fünfwegeschalter links und einem EC11 mit Drucktaste rechts. Die rechte Hälfte verbindet sich per USB oder Bluetooth mit dem Computer.
 
 [Standardbelegung](#default-keymap) · [Download und Installation](#download-firmware) · [Mit Studio bearbeiten](#studio)
 
@@ -15,13 +15,7 @@
 - Links — `silakka-mod-left-full.uf2`
 - Rechts — `silakka-mod-right-full.uf2`
 
-| Variante | Aktion |
-| --- | --- |
-| `core` | Tasten, Fünfwegeschalter und Drehgeber |
-| `rgb` | zusätzlich RGB |
-| `display-rgb` | zusätzlich Color View und RGB |
-| `tps-rgb` | zusätzlich TPS43 und RGB |
-| `full` | zusätzlich Color View, TPS43 und RGB |
+Beide Full-Dateien funktionieren mit und ohne Zubehör. Das TPS43 wird beim Start erkannt. Der Bildschirmanschluss kann keine Anwesenheit melden. Bei leerer Buchse startet die Tastatur normal und sendet weiterhin Bilddaten.
 
 Ein normales Update behält Tastenbelegungen und Kopplungen. Wenn du beides löschen willst, verwende `silakka-mod-settings-reset.uf2` und installiere danach die regulären Dateien.
 
@@ -29,7 +23,9 @@ Ein normales Update behält Tastenbelegungen und Kopplungen. Wenn du beides lös
 
 ## Mit Studio bearbeiten
 
-Verbinde die rechte Hälfte über ein USB-Datenkabel. Wähle den seriellen Anschluss in ZMK Studio oder im Tastenbelegungseditor von DYA Studio und speichere deine Änderungen. Das Bearbeiten ist ohne Entsperren möglich. Restore Stock Settings in ZMK Studio stellt die Standardbelegung wieder her. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Verbinde die rechte Hälfte über ein USB-Datenkabel. Wähle den seriellen Anschluss in ZMK Studio oder im Tastenbelegungseditor von DYA Studio und speichere deine Änderungen. Das Bearbeiten ist ohne Entsperren möglich. Restore Stock Settings in ZMK Studio stellt die Standardbelegung wieder her. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Öffne immer nur einen Editor. In DYA kannst du bis zu 8 Tastenkombinationen, 8 Makros und 16 Tap-Dance-Aktionen anlegen und beide Drehrichtungen pro Ebene belegen. Lass die beiden Daumentasten für Leertaste und Eingabe für den Themenwechsel frei.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Fn und links E halten. Die rechte Enter-Daumentaste sendet Ziffernblock-0.
 
 ### 5 · Medien und RGB
 
-Fn und links R halten. Die sechs violetten Positionen sind in `core` unbelegt.
+Fn und links R halten.
 
 ![Medien und RGB · 5](../keymap/layer-5.svg)
 
