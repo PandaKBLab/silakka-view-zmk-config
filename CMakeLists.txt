@@ -48,6 +48,12 @@ if(CONFIG_ZMK_SPLIT_BLE)
   target_sources(app PRIVATE src/split_status.c)
 endif()
 
+# Only the right central chooses the HID transport. Do not patch reset or
+# move the split Bluetooth sources in the application's initialization order.
+if(CONFIG_SHIELD_SILAKKA_VIEW_RIGHT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_USB)
+  sv_patch_zmk_source(endpoints.c zmk-usb-priority.patch)
+endif()
+
 if(CONFIG_PANDAKB_RGB_POWER)
   zephyr_library_sources(src/rgb_power.c)
   sv_patch_zmk_source(rgb_underglow.c zmk-rgb-power-preference.patch)

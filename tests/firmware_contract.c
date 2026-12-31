@@ -8,6 +8,8 @@
 #include <dt-bindings/zmk/outputs.h>
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #include <zmk/ble.h>
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_USB) && IS_ENABLED(CONFIG_ZMK_BLE),
+             "USB priority requires both wired HID and Bluetooth fallback");
 BUILD_ASSERT(ZMK_BLE_PROFILE_COUNT == 5, "Five host profiles in addition to the left half");
 #endif
 

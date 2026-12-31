@@ -82,11 +82,17 @@ The thumb keys from left to right are **GUI · Left Alt · Space** and **Enter �
 | [3 · Adjust](#layer-3) | Hold Adjust | Bluetooth, output, media, RGB and maintenance | Volume up / down · mute |
 | [4](#layer-4) · [5](#layer-5) · [6](#layer-6) · [7](#layer-7) | Reserved for Studio | Transparent keys. Assign a layer switch to use one. | Volume up / down · inherited press |
 
+### USB priority and layers
+
+Connect the **right half** to a computer with a USB data cable. Once the host recognizes the USB keyboard, keystrokes go to USB even if you previously chose Bluetooth. Unplugging the cable returns output to the selected Bluetooth profile as soon as it is connected. A power-only connection leaves Bluetooth available.
+
+The output does not change the active layer. Hold **Space** for Lower (1), **Enter** for Raise (2) or the **right middle thumb** for Adjust (3). Release to return. The left screen shows the active layer.
+
 ### Selecting a Bluetooth host
 
 Hold **Adjust** until the left screen shows **3 Adjust**. Tap **1–5** on the number row. The five Studio bindings `BT SEL 0` through `BT SEL 4` correspond to **BT1** through **BT5**. The right screen shows the selected slot even when the output reads USB or OFF. Cyan means available for pairing, yellow means paired but disconnected, green means connected.
 
-- **Adjust + 2** selects BT2. If the screen reads **USB** and **BT2**, keystrokes still go to USB. Use **Adjust + 7** to prefer Bluetooth and **Adjust + 6** to prefer USB.
+- **Adjust + 2** selects BT2. If the screen reads **USB** and **BT2**, keystrokes still go to USB. **Adjust + 7** temporarily prefers Bluetooth. **Adjust + 6** restores wired priority. USB priority also returns on reboot or the next USB keyboard connection.
 - Use **Adjust + Backspace** only to erase the pairing of the selected slot. Ordinary switching keeps all pairings.
 - If an older Studio map still has a different thumb binding, assign **Momentary Layer 3** to KEY53 and save. Back up edits before using Restore Stock Settings.
 
@@ -165,7 +171,7 @@ The default keymap has no ZMK macros.
 
 ## Editing with Studio
 
-Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Adjust** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
+Use the right full image and a USB data cable. If you temporarily selected Bluetooth, hold **Adjust** and tap **6** to return to USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
 
 - [ZMK Studio](https://zmk.studio/) and [DYA Studio Keymap](https://studio.dya.cormoran.works/keymap) share the same 60 positions and eight default layers, including the five-way switch and encoder press.
 - Use DYA for up to eight runtime combos, eight macros, sixteen tap dances and separate clockwise and counterclockwise actions per layer. Macro storage is shared. Edit these actions in DYA even if another client shows only a behavior ID.

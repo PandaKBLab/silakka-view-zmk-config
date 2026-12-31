@@ -1,0 +1,93 @@
+diff --git a/endpoints.c b/endpoints.c
+--- a/endpoints.c
++++ b/endpoints.c
+@@ -25,5 +25,11 @@
+ 
+ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+ 
++/* Silakka View keeps OUT_USB/OUT_BLE local to this connection. Do not
++ * restore a previous BLE override after boot, or write it back to flash.
++ * The BLE profile, bonds, and Studio settings have separate handlers. */
++#define SV_PERSIST_ENDPOINT_PREFERENCE \
++    (IS_ENABLED(CONFIG_SETTINGS) && !IS_ENABLED(CONFIG_SHIELD_SILAKKA_VIEW_RIGHT))
++
+ // Name of the subtree for endpoint-related settings
+ #define SETTING_SUBTREE "endpoints"
+@@ -53,7 +59,7 @@
+ 
+ static void update_current_endpoint(void);
+ 
+-#if IS_ENABLED(CONFIG_SETTINGS)
++#if SV_PERSIST_ENDPOINT_PREFERENCE
+ static void endpoints_save_preferred_work(struct k_work *work) {
+     settings_save_one(SETTING_PREFERRED_TRANSPORT, &preferred_transport,
+                       sizeof(preferred_transport));
+@@ -63,7 +69,7 @@
+ #endif
+ 
+ static int endpoints_save_preferred(void) {
+-#if IS_ENABLED(CONFIG_SETTINGS)
++#if SV_PERSIST_ENDPOINT_PREFERENCE
+     return k_work_reschedule(&endpoints_save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
+ #else
+     return 0;
+@@ -300,7 +306,7 @@
+ }
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+ 
+-#if IS_ENABLED(CONFIG_SETTINGS)
++#if SV_PERSIST_ENDPOINT_PREFERENCE
+ 
+ // Type for the deprecated SETTING_PREFERRED_TRANSPORT_V1 setting. To maintain backwards
+ // compatibility when ZMK_TRANSPORT_NONE was inserted into the beginning of enum zmk_transport, the
+@@ -403,7 +409,7 @@
+ SETTINGS_STATIC_HANDLER_DEFINE(endpoints, SETTING_SUBTREE, NULL, endpoint_settings_set,
+                                endpoint_settings_commit, NULL);
+ 
+-#endif /* IS_ENABLED(CONFIG_SETTINGS) */
++#endif /* SV_PERSIST_ENDPOINT_PREFERENCE */
+ 
+ static bool is_usb_ready(void) {
+ #if IS_ENABLED(CONFIG_ZMK_USB)
+@@ -422,13 +428,23 @@
+ }
+ 
+ static enum zmk_transport get_selected_transport(void) {
++    /* A cable with power alone is not a host. Only prefer USB when HID
++     * becomes ready, never on repeated notifications, resume, or a profile
++     * change during a manual OUT_BLE session. Keep ZMK's normal fallback. */
++    static bool had_usb_hid;
++    const bool usb_ready = is_usb_ready();
++    if (usb_ready && !had_usb_hid) {
++        preferred_transport = ZMK_TRANSPORT_USB;
++    }
++    had_usb_hid = usb_ready;
++
+     switch (preferred_transport) {
+     case ZMK_TRANSPORT_NONE:
+         LOG_DBG("No endpoint transport selected");
+         return ZMK_TRANSPORT_NONE;
+ 
+     case ZMK_TRANSPORT_USB:
+-        if (is_usb_ready()) {
++        if (usb_ready) {
+             LOG_DBG("USB is preferred and ready");
+             return ZMK_TRANSPORT_USB;
+         }
+@@ -443,7 +459,7 @@
+             LOG_DBG("BLE is preferred and ready");
+             return ZMK_TRANSPORT_BLE;
+         }
+-        if (is_usb_ready()) {
++        if (usb_ready) {
+             LOG_DBG("BLE is not ready. Falling back to USB");
+             return ZMK_TRANSPORT_USB;
+         }
+@@ -459,6 +475,6 @@
+ }
+ 
+ static int zmk_endpoints_init(void) {
+-#if IS_ENABLED(CONFIG_SETTINGS)
++#if SV_PERSIST_ENDPOINT_PREFERENCE
+     k_work_init_delayable(&endpoints_save_work, endpoints_save_preferred_work);
+ #endif
