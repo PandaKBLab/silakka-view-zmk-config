@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · **Italiano** · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` è per Silakka Mod R2 (2026-11-07), con 54 tasti MX, un selettore a cinque direzioni a sinistra e un EC11 con pulsante a destra. Usa controller compatibili con nice!nano v2. La metà destra si collega al computer via USB o Bluetooth. Il PCB originale usa il ramo [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` è per Silakka Mod R2 (2026-11-07), con 54 tasti MX, un selettore a cinque direzioni a sinistra e un EC11 con pulsante a destra. Usa controller compatibili con nice!nano v2. La metà destra si collega al computer via USB o Bluetooth.
 
 [Disposizione predefinita](#default-keymap) · [Download e installazione](#download-firmware) · [Modifica con Studio](#studio)
 
@@ -15,13 +15,7 @@ Apri una build `main` riuscita in Actions e scarica `silakka-view-firmware`. Pre
 - Sinistra — `silakka-mod-left-full.uf2`
 - Destra — `silakka-mod-right-full.uf2`
 
-| Variante | Operazione |
-| --- | --- |
-| `core` | Tasti, selettore a cinque direzioni ed encoder |
-| `rgb` | Aggiunge RGB |
-| `display-rgb` | Aggiunge Color View e RGB |
-| `tps-rgb` | Aggiunge TPS43 e RGB |
-| `full` | Aggiunge Color View, TPS43 e RGB |
+Usa i file full anche senza accessori. Il TPS43 viene rilevato all’avvio. Il display può solo ricevere dati. Con il connettore vuoto la tastiera si avvia e continua a inviare le immagini.
 
 Un aggiornamento normale conserva le assegnazioni dei tasti e gli abbinamenti. Per cancellarli, installa `silakka-mod-settings-reset.uf2`, poi reinstalla i file normali.
 
@@ -100,7 +94,7 @@ Tieni premuti Fn ed E a sinistra. L’Invio del pollice destro diventa lo 0 del 
 
 ### 5 · Media e RGB
 
-Tieni premuti Fn e R a sinistra. I sei tasti viola non sono assegnati su `core`.
+Tieni premuti Fn e R a sinistra.
 
 ![Media e RGB · 5](../keymap/layer-5.svg)
 

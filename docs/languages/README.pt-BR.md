@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Português (Brasil)** · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` atende à Silakka Mod R2 (2026-11-07), com 54 teclas MX, chave de cinco direções à esquerda e encoder EC11 com clique à direita. Usa controladores compatíveis com nice!nano v2. A metade direita se conecta ao computador via USB ou Bluetooth. A placa original usa a branch [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` atende à Silakka Mod R2 (2026-11-07), com 54 teclas MX, chave de cinco direções à esquerda e encoder EC11 com clique à direita. Usa controladores compatíveis com nice!nano v2. A metade direita se conecta ao computador via USB ou Bluetooth.
 
 [Mapa de teclas padrão](#default-keymap) · [Download e gravação](#download-firmware) · [Edição no Studio](#studio)
 
@@ -15,13 +15,7 @@ Abra uma compilação bem-sucedida de `main` no Actions e baixe `silakka-view-fi
 - Esquerda — `silakka-mod-left-full.uf2`
 - Direita — `silakka-mod-right-full.uf2`
 
-| Variante | Ação |
-| --- | --- |
-| `core` | Teclas, chave de cinco direções e encoder |
-| `rgb` | Adiciona RGB |
-| `display-rgb` | Adiciona Color View e RGB |
-| `tps-rgb` | Adiciona TPS43 e RGB |
-| `full` | Adiciona Color View, TPS43 e RGB |
+Use os arquivos full com ou sem acessórios. O TPS43 é detectado ao iniciar. A conexão da tela é unidirecional. Sem a tela, o teclado inicia e continua enviando imagens.
 
 Uma atualização normal mantém as teclas salvas e os pareamentos. Para apagá-los, grave `silakka-mod-settings-reset.uf2` e depois grave os arquivos normais.
 
@@ -100,7 +94,7 @@ Segure Fn e E à esquerda. O Enter do polegar direito vira o 0 numérico.
 
 ### 5 · Mídia e RGB
 
-Segure Fn e R à esquerda. As seis teclas roxas ficam sem atribuição no `core`.
+Segure Fn e R à esquerda.
 
 ![Mídia e RGB · 5](../keymap/layer-5.svg)
 
