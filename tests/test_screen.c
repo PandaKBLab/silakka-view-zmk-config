@@ -29,9 +29,55 @@ static uint32_t scene_hash(void) {
     return hash;
 }
 
+/* On USB or with no active host, changing the selected slot must alter only
+ * the BTn field. Left-side OFF must not acquire a bogus host number. */
+static void check_profile_header(void) {
+    const uint8_t modes[] = {SV_USB, SV_OFF};
+    for (unsigned m = 0; m < sizeof(modes); ++m) {
+        struct sv_screen_state s = {
+            .endpoint = modes[m], .battery = 75, .usb_power = true,
+            .profile = UINT8_MAX, .profile_state = SV_PROFILE_OPEN,
+        };
+        sv_render_screen(&s, original);
+        for (int state = SV_PROFILE_OPEN; state <= SV_PROFILE_CONNECTED; ++state) {
+            s.profile_state = state;
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+            const uint8_t colors[] = {6, 3, 2};
+            uint64_t digits[5] = {0};
+#endif
+            for (int slot = 0; slot < 5; ++slot) {
+                s.profile = slot;
+                sv_render_bars(&s, pixels);
+                for (int y = 0; y < 16; ++y) {
+                    for (int x = 0; x < 128; ++x) {
+                        int i = y * 128 + x;
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+                        if (x >= 58 && x <= 74 && y >= 4 && y < 11) {
+                            if (pixels[i]) {
+                                assert(pixels[i] == colors[state]);
+                                if (x >= 70)
+                                    digits[slot] |= UINT64_C(1) << (5 * (y - 4) + x - 70);
+                            }
+                            continue;
+                        }
+#endif
+                        assert(pixels[i] == original[i]);
+                    }
+                }
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+                assert(digits[slot] != 0);
+                for (int j = 0; j < slot; ++j) assert(digits[j] != digits[slot]);
+#endif
+            }
+        }
+    }
+    puts("PASS: BT1-BT5 selection, USB/OFF status, profile colors and left header isolation");
+}
+
 int main(void) {
+    check_profile_header();
     struct sv_screen_state s = {
-        .battery = 75, .endpoint = SV_BLE, .profile = 4, .layer = {.name = "QWERTY"},
+        .battery = 75, .endpoint = SV_BLE, .profile = 4, .profile_state = SV_PROFILE_CONNECTED, .layer = {.name = "QWERTY"},
     };
     assert(sv_phase(5999, 1) == 0 && sv_phase(123, 6000) == 123);
     assert(sv_phase(0, INT64_C(4294967296)) == 5296);

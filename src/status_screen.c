@@ -101,11 +101,21 @@ static void refresh_screen(struct k_work *work) {
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     const uint16_t phase = sv_phase(0, now);
     const struct zmk_endpoint_instance output = zmk_endpoint_get_selected();
+    /* BT_SEL can change while the selected HID endpoint stays USB (or offline).
+     * Use the same profile index for both the label and its connection state. */
+    next.profile = zmk_ble_active_profile_index();
+    if (zmk_ble_profile_is_open(next.profile)) {
+        next.profile_state = SV_PROFILE_OPEN;
+    } else {
+        next.profile_state = zmk_ble_profile_is_connected(next.profile) ?
+                             SV_PROFILE_CONNECTED : SV_PROFILE_OFFLINE;
+    }
     if (output.transport == ZMK_TRANSPORT_USB && zmk_usb_is_hid_ready()) {
         next.endpoint = SV_USB;
-    } else if (output.transport == ZMK_TRANSPORT_BLE && zmk_ble_active_profile_is_connected()) {
+    } else if (output.transport == ZMK_TRANSPORT_BLE &&
+               output.ble.profile_index == next.profile &&
+               next.profile_state == SV_PROFILE_CONNECTED) {
         next.endpoint = SV_BLE;
-        next.profile = output.ble.profile_index;
     }
     next.wpm = zmk_wpm_get_state();
     next.theme = sv_theme_get();

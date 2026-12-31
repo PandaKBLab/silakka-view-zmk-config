@@ -4,6 +4,14 @@
 #include <zephyr/sys/util.h>
 #include <pandakb/theme.h>
 #include <pandakb/factory.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#include <zmk/ble.h>
+BUILD_ASSERT(ZMK_BLE_PROFILE_COUNT == 5, "Five host profiles in addition to the left half");
+#endif
+
+#include <dt-bindings/zmk/keys.h>
 #define TEST_COMBO DT_PATH(combos, matrix_test)
 #define TEST_KEY(i) BIT64(DT_PROP_BY_IDX(TEST_COMBO, key_positions, i))
 BUILD_ASSERT(DT_PROP_LEN(TEST_COMBO, key_positions) == 4 &&
@@ -13,10 +21,34 @@ BUILD_ASSERT(DT_PROP_LEN(TEST_COMBO, key_positions) == 4 &&
              "The production chord must release all four switches before entry");
 BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(TEST_COMBO, bindings, 0), DT_NODELABEL(sv_matrix_test)),
              "Bind the test to Esc + Space + Enter + Backspace");
-#define ADJUST DT_PATH(conditional_layers, adjust)
-BUILD_ASSERT(DT_PROP_BY_IDX(ADJUST, if_layers, 0) == 1 &&
-             DT_PROP_BY_IDX(ADJUST, if_layers, 1) == 2 && DT_PROP(ADJUST, then_layer) == 3,
-             "Lower and Raise must activate Adjust together");
+/* Check the actual compiled bindings, including both parameters of BT_SEL. */
+#define SV_BASE DT_PATH(keymap, base)
+#define SV_ADJUST DT_PATH(keymap, adjust)
+#define SV_BINDING(node, pos, label) \
+    DT_SAME_NODE(DT_PHANDLE_BY_IDX(node, bindings, pos), DT_NODELABEL(label))
+#define SV_ARG(node, pos, cell) DT_PHA_BY_IDX(node, bindings, pos, cell)
+BUILD_ASSERT(!DT_NODE_EXISTS(DT_PATH(conditional_layers, adjust)),
+             "Do not let the old tri-layer rule cancel direct MO(3)");
+BUILD_ASSERT(SV_BINDING(SV_BASE, 52, mo) && SV_ARG(SV_BASE, 52, param1) == 3,
+             "Right middle thumb must enter Adjust on its own");
+BUILD_ASSERT(SV_BINDING(SV_BASE, 50, lt) && SV_ARG(SV_BASE, 50, param1) == 1 &&
+             SV_ARG(SV_BASE, 50, param2) == SPACE &&
+             SV_BINDING(SV_BASE, 51, lt) && SV_ARG(SV_BASE, 51, param1) == 2 &&
+             SV_ARG(SV_BASE, 51, param2) == RET, "Space and Enter double as Lower and Raise");
+#define SV_CHECK_PROFILE(key, slot) \
+    BUILD_ASSERT(SV_BINDING(SV_ADJUST, key, bt) && \
+                 SV_ARG(SV_ADJUST, key, param1) == BT_SEL_CMD && \
+                 SV_ARG(SV_ADJUST, key, param2) == slot, "Wrong Bluetooth profile")
+SV_CHECK_PROFILE(1, 0);
+SV_CHECK_PROFILE(2, 1);
+SV_CHECK_PROFILE(3, 2);
+SV_CHECK_PROFILE(4, 3);
+SV_CHECK_PROFILE(5, 4);
+BUILD_ASSERT(SV_BINDING(SV_ADJUST, 6, out) && SV_ARG(SV_ADJUST, 6, param1) == OUT_USB &&
+             SV_BINDING(SV_ADJUST, 7, out) && SV_ARG(SV_ADJUST, 7, param1) == OUT_BLE,
+             "Output selection must remain separate from host selection");
+BUILD_ASSERT(SV_BINDING(SV_ADJUST, 11, bt) && SV_ARG(SV_ADJUST, 11, param1) == BT_CLR_CMD,
+             "Only the selected profile should be cleared by Adjust + Backspace");
 #define THEME_COMBO DT_PATH(combos, theme_select)
 BUILD_ASSERT(DT_PROP_LEN(THEME_COMBO, key_positions) == 2 &&
              DT_PROP_BY_IDX(THEME_COMBO, key_positions, 0) == 50 &&

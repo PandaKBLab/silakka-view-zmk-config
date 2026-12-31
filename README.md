@@ -38,7 +38,7 @@ On the nice!nano UF2 0.6.0 bootloader with S140 6.1.1, an oversized image can le
 
 ### Display themes
 
-Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. This gesture uses the same physical switches on all eight layers.
+Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Tap either thumb key alone for Space or Enter. Hold one alone for its layer. The selected theme is stored on the right and sent to the left when connected. This gesture uses the same physical switches on all eight layers.
 
 ## Full firmware and optional hardware
 
@@ -67,22 +67,30 @@ Firmware without TPS43 support omits the driver and its startup probe. Firmware 
 Flash both halves from the same build. The two 128 × 128 displays default to the paired Panda layout from [Color View Studio](https://pandakblab.github.io/color-view/). The five animated artworks play a six-second loop at 10 frames per second while active; Meter renders a live scale. Each controller stores its own artwork.
 
 - The left header shows the split link and its local battery. The bottom bar shows the active layer number and name. With no link it falls back to the default base layer.
-- The right header shows the connected computer output (USB or Bluetooth profile) and the right battery. The bottom bar shows live typing speed in WPM from ZMK, including input from the left.
+- The right header shows the active output, the selected Bluetooth profile and the right battery. The bottom bar shows live typing speed in WPM from ZMK, including input from the left.
 - A plug means local USB power is present. The board does not report charging current or charger state.
 
 ## Default keymap
 
-The Lily58-style layout has three everyday layers and one settings layer. From left to right the thumb keys are **GUI · Lower · Space** and **Enter · Raise · Alt**. Hold either middle thumb key to use its layer. Release it to return. Symbols follow US QWERTY.
+The thumb keys from left to right are **GUI · Left Alt · Space** and **Enter · Adjust · Left Alt**. Tap Space or Enter to type, or hold one for 200 ms to switch layers. Hold the right middle thumb key (KEY53, `MO 3`) to go directly to Adjust. Release it to return. Left Shift sits beside A, left Ctrl beside Z. Symbols follow US QWERTY.
 
 | Layer | How to reach it | Main functions | Encoder clockwise / counterclockwise · press |
 | --- | --- | --- | --- |
 | [0 · QWERTY](#layer-0) | Default | Numbers, letters, five-way arrows and Enter | Volume up / down · mute |
-| [1 · Lower](#layer-1) | Hold Lower | Symbols, brackets, undo, cut, copy and paste | Right / left · mute |
-| [2 · Raise](#layer-2) | Hold Raise | F1–F12 across the top, I/J/K/L for ↑/←/↓/→, navigation and editing | Page up / down · play or pause |
-| [3 · Adjust](#layer-3) | Hold Lower + Raise | Bluetooth, output, media, RGB and maintenance | Volume up / down · mute |
+| [1 · Lower](#layer-1) | Hold Space | Symbols, brackets, undo, cut, copy and paste | Right / left · mute |
+| [2 · Raise](#layer-2) | Hold Enter | F1–F12 across the top, I/J/K/L for ↑/←/↓/→, navigation and editing | Page up / down · play or pause |
+| [3 · Adjust](#layer-3) | Hold Adjust | Bluetooth, output, media, RGB and maintenance | Volume up / down · mute |
 | [4](#layer-4) · [5](#layer-5) · [6](#layer-6) · [7](#layer-7) | Reserved for Studio | Transparent keys. Assign a layer switch to use one. | Volume up / down · inherited press |
 
-While holding **Lower + Raise**, tap **1–5** for a Bluetooth profile, **6** for USB or **7** for Bluetooth. Backspace clears the selected profile. Left Ctrl toggles RGB, A/S adjust brightness and D/H cycle effects forward/backward. The backslash position enters the bootloader and the apostrophe position reboots the controller.
+### Selecting a Bluetooth host
+
+Hold **Adjust** until the left screen shows **3 Adjust**. Tap **1–5** on the number row. The five Studio bindings `BT SEL 0` through `BT SEL 4` correspond to **BT1** through **BT5**. The right screen shows the selected slot even when the output reads USB or OFF. Cyan means available for pairing, yellow means paired but disconnected, green means connected.
+
+- **Adjust + 2** selects BT2. If the screen reads **USB** and **BT2**, keystrokes still go to USB. Use **Adjust + 7** to prefer Bluetooth and **Adjust + 6** to prefer USB.
+- Use **Adjust + Backspace** only to erase the pairing of the selected slot. Ordinary switching keeps all pairings.
+- If an older Studio map still has a different thumb binding, assign **Momentary Layer 3** to KEY53 and save. Back up edits before using Restore Stock Settings.
+
+On Adjust, the left Shift position toggles RGB, A/S adjust brightness and D/H cycle effects forward/backward. The backslash position enters the bootloader and the apostrophe position reboots the controller.
 
 Fresh settings start with **Swirl at 18%**. Saved effects, brightness, power state and Studio edits survive ordinary updates. To change the effect on both halves, cycle it with both connected. Idle blanking is temporary.
 
@@ -157,7 +165,7 @@ The default keymap has no ZMK macros.
 
 ## Editing with Studio
 
-Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Lower + Raise** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
+Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Adjust** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
 
 - [ZMK Studio](https://zmk.studio/) and [DYA Studio Keymap](https://studio.dya.cormoran.works/keymap) share the same 60 positions and eight default layers, including the five-way switch and encoder press.
 - Use DYA for up to eight runtime combos, eight macros, sixteen tap dances and separate clockwise and counterclockwise actions per layer. Macro storage is shared. Edit these actions in DYA even if another client shows only a behavior ID.

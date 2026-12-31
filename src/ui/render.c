@@ -110,13 +110,13 @@ static void header(uint8_t *p, const struct sv_screen_state *s) {
     };
     const char *link = "OFF";
     char profile[] = "BT1";
+    if (s->profile < 5) profile[2] += s->profile;
     if (s->endpoint == SV_USB) {
         symbol(p, 5, 2, usb, 20, 12, GREEN);
         link = "USB";
     } else if (s->endpoint == SV_BLE && s->profile < 5) {
         symbol(p, 5, 2, bluetooth, 9, 12, BLUE);
         symbol(p, 16, 7, profiles[s->profile], 5, 7, BLUE);
-        profile[2] += s->profile;
         link = profile;
     } else if (s->endpoint == SV_SPLIT) {
         symbol(p, 5, 2, bluetooth, 9, 12, CYAN);
@@ -125,7 +125,16 @@ static void header(uint8_t *p, const struct sv_screen_state *s) {
         symbol(p, 7, 5, off, 6, 5, RED);
         rect(p, 4, 15, 120, 1, WHITE);
     }
-    label(p, link, 27, 0, 17, 16, WHITE);
+    label(p, link, 27, 0, 17, 16, s->endpoint == SV_BLE ? GREEN : WHITE);
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+    /* Keep the USB/OFF label and the power plug. The selected slot occupies
+     * columns 58..74 before the battery at 79. BLE already shows BTn. */
+    if ((s->endpoint == SV_USB || s->endpoint == SV_OFF) && s->profile < 5) {
+        uint8_t color = s->profile_state == SV_PROFILE_CONNECTED ? GREEN :
+                        s->profile_state == SV_PROFILE_OFFLINE ? YELLOW : CYAN;
+        label(p, profile, 58, 0, 17, 16, color);
+    }
+#endif
     if (s->usb_power) symbol(p, 49, 4, plug, 5, 7, WHITE);
 
     /* R2 exposes USB power, but no charger status signal. */

@@ -31,16 +31,16 @@ Usa un solo editor a la vez. DYA permite configurar hasta 8 combinaciones, 8 mac
 
 ## Distribución predeterminada
 
-**GUI · Lower · Space**　|　**Enter · Raise · Alt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |
-| [1 · Lower](../keymap/layer-1.svg) | Lower | Símbolos |
-| [2 · Raise](../keymap/layer-2.svg) | Raise | Navegación y edición · I/J/K/L · F1–F12 |
-| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Ajustes · BT · RGB |
+| [1 · Lower](../keymap/layer-1.svg) | Space (mantener, 200 ms) | Símbolos |
+| [2 · Raise](../keymap/layer-2.svg) | Enter (mantener, 200 ms) | Navegación y edición · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Adjust (KEY53 · MO 3) | Ajustes · BT · RGB |
 | [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Reserva transparente |
 
-**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
+**Adjust**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LShift → RGB · D/H → FX +/−
 
 ## Prueba de matriz
 

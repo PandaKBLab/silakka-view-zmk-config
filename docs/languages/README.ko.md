@@ -31,16 +31,16 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## 기본 키맵
 
-**GUI · Lower · Space**　|　**Enter · Raise · Alt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |
-| [1 · Lower](../keymap/layer-1.svg) | Lower | 기호 |
-| [2 · Raise](../keymap/layer-2.svg) | Raise | 이동 및 편집 · I/J/K/L · F1–F12 |
-| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | 설정 · BT · RGB |
+| [1 · Lower](../keymap/layer-1.svg) | Space (길게 누르기, 200 ms) | 기호 |
+| [2 · Raise](../keymap/layer-2.svg) | Enter (길게 누르기, 200 ms) | 이동 및 편집 · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Adjust (KEY53 · MO 3) | 설정 · BT · RGB |
 | [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | 예비 레이어(투명) |
 
-**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
+**Adjust**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LShift → RGB · D/H → FX +/−
 
 ## 매트릭스 검사
 
