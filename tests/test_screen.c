@@ -95,6 +95,13 @@ int main(void) {
             for(unsigned i=0;i<sizeof(pixels);i++) assert(pixels[i]<8);
         }
     }
+    /* Reconnect, wake and theme changes can jump to any bank. */
+    for (unsigned i = 0; i < 300; ++i) {
+        s.theme = (i * 3) % SV_METER;
+        s.frame = ((i / SV_METER) * 43 + s.theme) % SV_FRAME_COUNT;
+        sv_render_artwork(&s, pixels);
+        assert(scene_hash() == hashes[s.theme][s.frame]);
+    }
     puts("PASS: 300 exact source art frames per hand, six paired themes, RGB111 rotation, live readout and local status");
     return 0;
 }

@@ -5,26 +5,57 @@
 #include <stdio.h>
 #include <string.h>
 #include "assets/dh06_fonts.h"
-#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
-#include "assets/panda_right.inc"
-#include "assets/orbit_right.inc"
-#include "assets/analog_right.inc"
-#include "assets/eyes_right.inc"
-#include "assets/quest_right.inc"
-#else
-#include "assets/panda_left.inc"
-#include "assets/orbit_left.inc"
-#include "assets/analog_left.inc"
-#include "assets/eyes_left.inc"
-#include "assets/quest_left.inc"
-#endif
-
+#include <sv_animation.inc>
 #include "assets/meter_arc.inc"
 
 enum { BLACK, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE };
 enum { SCENE_TOP = 16, SCENE_HEIGHT = 96 };
-_Static_assert(sizeof(row_offsets) / sizeof(*row_offsets) == SV_FRAME_COUNT * SCENE_HEIGHT,
-               "Missing Panda rows");
+enum { SV_BANK_INDEX = 2 * SV_BANK_FRAMES * SCENE_HEIGHT };
+_Static_assert(SV_FRAME_COUNT % SV_BANK_FRAMES == 0, "Incomplete animation bank");
+_Static_assert(sizeof(bank_offsets) / sizeof(bank_offsets[0]) ==
+               SV_METER * (SV_FRAME_COUNT / SV_BANK_FRAMES) + 1, "Missing animation banks");
+
+/* Only the display work queue renders. No allocation on the key or SPI paths. */
+static uint8_t bank[SV_BANK_CAPACITY];
+static size_t bank_used;
+static int cached_bank = -1;
+
+static unsigned read_le16(const uint8_t *p) {
+    return p[0] | ((unsigned)p[1] << 8);
+}
+
+static bool load_bank(unsigned id) {
+    if (cached_bank == (int)id) return true;
+    const size_t end = bank_offsets[id + 1];
+    size_t src = bank_offsets[id], dst = 0;
+    cached_bank = -1;
+    if (src >= end || end > sizeof(bank_bytes)) return false;
+    while (src < end) {
+        unsigned flags = bank_bytes[src++];
+        for (unsigned bit = 0; bit < 8 && src < end; ++bit, flags >>= 1) {
+            if (flags & 1u) {
+                if (end - src < 2) return false;
+                unsigned pair = read_le16(&bank_bytes[src]);
+                src += 2;
+                unsigned distance = pair & 4095u;
+                unsigned count = (pair >> 12) + 3;
+                if (!distance || distance > dst || count > sizeof(bank) - dst) return false;
+                /* LZSS matches can overlap the data being written. */
+                while (count--) {
+                    bank[dst] = bank[dst - distance];
+                    ++dst;
+                }
+            } else {
+                if (dst == sizeof(bank)) return false;
+                bank[dst++] = bank_bytes[src++];
+            }
+        }
+    }
+    if (dst <= SV_BANK_INDEX) return false;
+    bank_used = dst;
+    cached_bank = (int)id;
+    return true;
+}
 
 static void rect(uint8_t *p, int x, int y, int w, int h, uint8_t color) {
     for (int row = 0; row < h; row++) {
@@ -326,20 +357,18 @@ static void decode_row(uint8_t *dst, const uint8_t *runs, size_t size, size_t po
     }
     if(x<SV_SCREEN_SIZE) memset(dst+x,BLACK,SV_SCREEN_SIZE-x);
 }
-#define DECODE(name) decode_row(dst,name##_runs,sizeof(name##_runs),name##_offsets[index])
 void sv_render_artwork(const struct sv_screen_state *s, uint8_t p[SV_SCREEN_PIXELS]) {
-    const unsigned first=(s->frame%SV_FRAME_COUNT)*SCENE_HEIGHT;
-    for(unsigned y=0;y<SCENE_HEIGHT;y++) {
-        uint8_t *dst=p+(SCENE_TOP+y)*SV_SCREEN_SIZE;
-        const unsigned index=first+y;
-        switch(s->theme) {
-        case SV_ORBIT: DECODE(orbit); break;
-        case SV_ANALOG: DECODE(analog); break;
-        case SV_EYES: DECODE(eyes); break;
-        case SV_QUEST: DECODE(quest); break;
-        case SV_METER: memset(dst,BLACK,SV_SCREEN_SIZE); break;
-        default: decode_row(dst,row_runs,sizeof(row_runs),row_offsets[index]); break;
-        }
+    const unsigned frame = s->frame % SV_FRAME_COUNT;
+    const unsigned first = (frame % SV_BANK_FRAMES) * SCENE_HEIGHT;
+    const unsigned theme = s->theme < SV_THEME_COUNT ? s->theme : SV_PANDA;
+    uint8_t *scene = p + SCENE_TOP * SV_SCREEN_SIZE;
+    if (theme == SV_METER || !load_bank((theme * SV_FRAME_COUNT + frame) / SV_BANK_FRAMES)) {
+        memset(scene, BLACK, SCENE_HEIGHT * SV_SCREEN_SIZE);
+        return;
+    }
+    for (unsigned y = 0; y < SCENE_HEIGHT; ++y) {
+        size_t offset = read_le16(&bank[2 * (first + y)]);
+        decode_row(scene + y * SV_SCREEN_SIZE, bank, bank_used, SV_BANK_INDEX + offset);
     }
 }
 void sv_render_screen(const struct sv_screen_state *s, uint8_t p[SV_SCREEN_PIXELS]) {
