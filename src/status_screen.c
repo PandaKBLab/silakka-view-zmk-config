@@ -75,6 +75,26 @@ ZMK_SUBSCRIPTION(silakka_screen, zmk_keycode_state_changed);
 
 static void refresh_screen(struct k_work *work) {
     ARG_UNUSED(work);
+    struct sv_factory_view test;
+    if (sv_factory_snapshot(false, &test)) {
+        static bool showing_test;
+        static struct sv_factory_view previous_test;
+        bool retry = false;
+        if (rendered || !showing_test || memcmp(&previous_test, &test, sizeof(test))) {
+            sv_render_factory(&test, pixels);
+            retry = sm_dh06_write_indexed(panel, pixels, sizeof(pixels)) != 0;
+            if (!retry) {
+                if (!rendered && !showing_test) display_blanking_off(panel);
+                showing_test = true;
+                previous_test = test;
+                /* Force the complete normal artwork to be restored on exit. */
+                rendered = false;
+            }
+        }
+        if (retry || (IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) && test.flash))
+            k_work_schedule_for_queue(&queue, &refresh, K_MSEC(50));
+        return;
+    }
     struct sv_screen_state next = {0};
     const int64_t now = k_uptime_get();
     const bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;

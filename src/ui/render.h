@@ -3,6 +3,7 @@
 
 #include <pandakb/split_status.h>
 #include <pandakb/theme.h>
+#include <pandakb/factory.h>
 
 enum { SV_SCREEN_SIZE = 128, SV_SCREEN_PIXELS = SV_SCREEN_SIZE * SV_SCREEN_SIZE };
 
@@ -24,3 +25,5 @@ void sv_render_bars(const struct sv_screen_state *state, uint8_t pixels[SV_SCREE
 void sv_render_screen(const struct sv_screen_state *state, uint8_t pixels[SV_SCREEN_PIXELS]);
 
 void sv_render_artwork(const struct sv_screen_state *state, uint8_t pixels[SV_SCREEN_PIXELS]);
+
+void sv_render_factory(const struct sv_factory_view *view, uint8_t pixels[SV_SCREEN_PIXELS]);

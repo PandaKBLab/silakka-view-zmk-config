@@ -7,6 +7,7 @@
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/byteorder.h>
 #include <pandakb/activity_sync.h>
+#include <pandakb/factory.h>
 #include <pandakb/split_status.h>
 #include <pandakb/theme.h>
 #include <zmk/activity.h>
@@ -15,6 +16,11 @@
 /* One clock message (tag, phase, input age, theme and modifiers), and
  * a layer message (index, padded display name) on change. Both fit ATT MTU 23.
  * The Panda UUID prevents old six-part key previews being parsed as layers. */
+/* During inspection the central echoes only the left half's raw contact
+ * masks. This confirms the path from the keys through the split transport.
+ * 17 bytes fit the default 20-byte ATT payload. */
+#define TEST_TAG 0xfe
+#define TEST_SIZE 17
 #define CLOCK_TAG 0xff
 #define LEGACY_CLOCK_SIZE 7
 #define CLOCK_SIZE 9
@@ -92,6 +98,21 @@ static ssize_t receive_status(struct bt_conn *conn, const struct bt_gatt_attr *a
     ARG_UNUSED(flags);
     if (offset) return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
     const uint8_t *packet = buf;
+    if (len == TEST_SIZE && packet[0] == TEST_TAG) {
+        const struct sv_factory_view view = {
+            .down = sys_get_le32(packet + 5), .seen = sys_get_le32(packet + 9),
+            .flash = sys_get_le32(packet + 13),
+        };
+        const k_spinlock_key_t key = k_spin_lock(&lock);
+        central_idle_at = k_uptime_get();
+        central_idle_ms = sys_get_le32(packet + 1);
+        central_idle_valid = true;
+        k_spin_unlock(&lock, key);
+        sv_factory_follow(&view);
+        if (sys_get_le32(packet + 1) < CONFIG_ZMK_IDLE_TIMEOUT &&
+            zmk_activity_get_state() != ZMK_ACTIVITY_ACTIVE) sv_check_activity();
+        return len;
+    }
     if ((len == CLOCK_SIZE || len == LEGACY_CLOCK_SIZE) && packet[0] == CLOCK_TAG) {
         const k_spinlock_key_t key = k_spin_lock(&lock);
         central_idle_at = k_uptime_get();
@@ -108,6 +129,7 @@ static ssize_t receive_status(struct bt_conn *conn, const struct bt_gatt_attr *a
 #endif
         k_spin_unlock(&lock, key);
 #if IS_ENABLED(CONFIG_PANDAKB_DH06)
+        sv_factory_follow(NULL);
         if (screen_update) sv_screen_changed();
 #endif
         if (sys_get_le32(packet + 3) < CONFIG_ZMK_IDLE_TIMEOUT &&
@@ -150,6 +172,7 @@ static int link_changed(const zmk_event_t *event) {
         }
         k_spin_unlock(&lock, key);
 #if IS_ENABLED(CONFIG_PANDAKB_DH06)
+        if (!status->connected) sv_factory_follow(NULL);
         sv_screen_changed();
 #endif
     }
@@ -173,7 +196,8 @@ static struct bt_conn *peer;
 static struct bt_gatt_discover_params discovery;
 static bool discovering, discovery_done, activity_only;
 static uint16_t status_handle;
-static int64_t status_sent, peer_ready_after;
+static int64_t status_sent, peer_ready_after, test_sent;
+static struct sv_factory_view last_test;
 static uint8_t last_theme, last_mods;
 static bool layer_valid, last_active;
 static uint8_t last_layer[LAYER_SIZE];
@@ -269,7 +293,9 @@ static void update_peer(void) {
     activity_only = false;
     status_handle = 0;
     k_spin_unlock(&lock, key);
+    test_sent = 0;
     if (old) {
+        sv_factory_unlink();
         if (cancel_pending) {
             bt_gatt_cancel(old, &discovery);
         }
@@ -316,6 +342,27 @@ static int transmit(void) {
     if (!handle) return peer ? 125 : 500;
 
     const int64_t now = k_uptime_get();
+    struct sv_factory_view view;
+    if (!status_only && sv_factory_snapshot(true, &view)) {
+        /* Poll only during the test. Send on changes and a periodic refresh,
+         * so a missed write cannot permanently hide a short tap or release. */
+        if (!test_sent || now - test_sent >= 750 || view.down != last_test.down ||
+            view.seen != last_test.seen || view.flash != last_test.flash) {
+            uint8_t packet[TEST_SIZE] = {TEST_TAG};
+            sys_put_le32(sv_local_idle_ms(), packet + 1);
+            sys_put_le32(view.down, packet + 5);
+            sys_put_le32(view.seen, packet + 9);
+            sys_put_le32(view.flash, packet + 13);
+            if (bt_gatt_write_without_response(peer, handle, packet, sizeof(packet), false)) return 50;
+            last_test = view;
+            test_sent = now;
+        }
+        return 40;
+    }
+    if (test_sent) {
+        test_sent = status_sent = 0;
+        layer_valid = false;
+    }
     const bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     const int period = active ? ACTIVE_SYNC_MS : IDLE_SYNC_MS;
     const uint8_t theme = sv_theme_get();

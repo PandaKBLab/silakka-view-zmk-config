@@ -17,7 +17,7 @@ if(CONFIG_PANDAKB_DH06)
                           "${CMAKE_CURRENT_BINARY_DIR}/sv_animation.inc"
                   COMMAND_ERROR_IS_FATAL ANY)
   zephyr_library_include_directories("${CMAKE_CURRENT_BINARY_DIR}")
-  zephyr_library_sources(src/dh06.c src/ui/render.c src/ui/assets/dh06_fonts.c)
+  zephyr_library_sources(src/dh06.c src/ui/factory.c src/ui/render.c src/ui/assets/dh06_fonts.c)
   target_sources(app PRIVATE src/status_screen.c)
 endif()
 
@@ -62,9 +62,19 @@ if(CONFIG_SHIELD_SILAKKA_VIEW_LEFT OR CONFIG_SHIELD_SILAKKA_VIEW_RIGHT)
   endif()
 endif()
 
-# Retain ZMK's native BLE initialization and combo-before-keymap ordering.
-# The arrow filter runs after idle tracking, before ordinary key bindings.
+# Leave the BLE sources in ZMK's own initialization order. Test mode
+# intercepts physical events after activity and before any key behaviors.
 if(CONFIG_ZMK_SPLIT_BLE)
+  target_sources(app PRIVATE src/factory.c)
+  if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    # The 4-key test overlaps Space+Enter. Native combo.c can replay the
+    # first arrow from *after* its own listener. Put the filter after it.
+    set(stock_combo "${APPLICATION_SOURCE_DIR}/src/combo.c")
+    set(ordered_combo "${CMAKE_CURRENT_BINARY_DIR}/ordered-combo.c")
+    configure_file("${stock_combo}" "${ordered_combo}" COPYONLY)
+    set_property(SOURCE "${stock_combo}" TARGET_DIRECTORY app PROPERTY HEADER_FILE_ONLY TRUE)
+    target_sources(app PRIVATE "${ordered_combo}")
+  endif()
   target_sources(app PRIVATE src/theme.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     zephyr_linker_sources(SECTIONS tests/theme_event_order.ld)

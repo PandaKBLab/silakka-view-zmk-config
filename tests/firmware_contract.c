@@ -3,6 +3,19 @@
 #include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
 #include <pandakb/theme.h>
+#include <pandakb/factory.h>
+#define TEST_COMBO DT_PATH(combos, matrix_test)
+#define TEST_KEY(i) BIT64(DT_PROP_BY_IDX(TEST_COMBO, key_positions, i))
+BUILD_ASSERT(DT_PROP_LEN(TEST_COMBO, key_positions) == 4 &&
+             (TEST_KEY(0) | TEST_KEY(1) | TEST_KEY(2) | TEST_KEY(3)) == SV_FACTORY_CHORD &&
+             DT_PROP(TEST_COMBO, slow_release) && DT_PROP(TEST_COMBO, timeout_ms) == SV_FACTORY_MS,
+             "The production chord must release all four switches before entry");
+BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(TEST_COMBO, bindings, 0), DT_NODELABEL(sv_matrix_test)),
+             "Bind the test to Esc + Space + Enter + Backspace");
+#define ADJUST DT_PATH(conditional_layers, adjust)
+BUILD_ASSERT(DT_PROP_BY_IDX(ADJUST, if_layers, 0) == 1 &&
+             DT_PROP_BY_IDX(ADJUST, if_layers, 1) == 2 && DT_PROP(ADJUST, then_layer) == 3,
+             "Lower and Raise must activate Adjust together");
 #define THEME_COMBO DT_PATH(combos, theme_select)
 BUILD_ASSERT(DT_PROP_LEN(THEME_COMBO, key_positions) == 2 &&
              DT_PROP_BY_IDX(THEME_COMBO, key_positions, 0) == 50 &&
@@ -64,7 +77,7 @@ BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Left needs seve
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_RPC) && !IS_ENABLED(CONFIG_ZMK_CUSTOM_SETTINGS),
              "Keep Studio services off the left and diagnostic builds");
 #endif
-BUILD_ASSERT(DT_CHILD_NUM(DT_PATH(keymap)) == 8, "Eight useful default layers required");
+BUILD_ASSERT(DT_CHILD_NUM(DT_PATH(keymap)) == 8, "Keep four active and four reserved layers");
 #define CHECK_LAYER(n) BUILD_ASSERT(DT_PROP_LEN(n, bindings) == 60, "Layer is missing physical contacts");
 DT_FOREACH_CHILD(DT_PATH(keymap), CHECK_LAYER)
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(sv_strip), okay)
@@ -82,6 +95,7 @@ BUILD_ASSERT(DT_SAME_NODE(DT_GPIO_CTLR(DT_NODELABEL(sv_rgb_power), enable_gpios)
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER), "RGB must not cut AUX");
 BUILD_ASSERT(IS_ENABLED(CONFIG_SETTINGS), "RGB power preference must survive power cycling");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START), "Enable RGB on a fresh setup");
+BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_EFF_START == 3, "Fresh settings must select Swirl");
 BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_START == 18, "PandaKB default RGB brightness is 18%");
 BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN <= CONFIG_ZMK_RGB_UNDERGLOW_BRT_START &&
                  CONFIG_ZMK_RGB_UNDERGLOW_BRT_START <= CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX,

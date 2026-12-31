@@ -27,6 +27,15 @@ jobs:
           python3 scripts/pack_animation.py right /tmp/sv_animation.inc
           cc -std=c11 -Wall -Wextra -Werror -Iinclude -I/tmp -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/silakka-screen-right
           /tmp/silakka-screen-right
+      - name: Verify factory input handling and both matrix screens
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude tests/test_factory.c -o /tmp/test-factory
+          /tmp/test-factory
+          src=(tests/test_factory_view.c src/ui/factory.c src/ui/assets/dh06_fonts.c)
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude "${src[@]}" -o /tmp/test-left
+          /tmp/test-left
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL "${src[@]}" -o /tmp/test-right
+          /tmp/test-right
       - name: Verify the Space+Enter and direction gesture
         run: |
           cc -std=c11 -Wall -Wextra -Werror -Iinclude tests/test_theme.c -o /tmp/silakka-theme-test
