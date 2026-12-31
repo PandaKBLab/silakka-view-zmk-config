@@ -31,7 +31,7 @@ Utilisez un seul éditeur à la fois. DYA permet de configurer jusqu’à 8 comb
 
 ## Disposition par défaut
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |

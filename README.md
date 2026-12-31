@@ -72,7 +72,7 @@ Flash both halves from the same build. The two 128 × 128 displays default to th
 
 ## Default keymap
 
-The thumb keys from left to right are **GUI · Left Alt · Space** and **Enter · Adjust · Left Alt**. Tap Space or Enter to type, or hold one for 200 ms to switch layers. Hold the right middle thumb key (KEY53, `MO 3`) to go directly to Adjust. Release it to return. Left Shift sits beside A, left Ctrl beside Z. Symbols follow US QWERTY.
+The thumb keys from left to right are **GUI · Left Alt · Space** and **Enter · Adjust · Delete**. Tap Space or Enter to type, or hold one for 200 ms to switch layers. Hold the right middle thumb key (KEY53, `MO 3`) to go directly to Adjust. Release it to return. Left Shift sits beside A, left Ctrl beside Z. Symbols follow US QWERTY.
 
 | Layer | How to reach it | Main functions | Encoder clockwise / counterclockwise · press |
 | --- | --- | --- | --- |

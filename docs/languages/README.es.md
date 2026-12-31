@@ -31,7 +31,7 @@ Usa un solo editor a la vez. DYA permite configurar hasta 8 combinaciones, 8 mac
 
 ## Distribución predeterminada
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |

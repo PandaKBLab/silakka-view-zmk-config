@@ -31,7 +31,7 @@
 
 ## Раскладка по умолчанию
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |

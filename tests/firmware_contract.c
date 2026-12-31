@@ -37,6 +37,8 @@ BUILD_ASSERT(SV_BINDING(SV_BASE, 50, lt) && SV_ARG(SV_BASE, 50, param1) == 1 &&
              SV_ARG(SV_BASE, 50, param2) == SPACE &&
              SV_BINDING(SV_BASE, 51, lt) && SV_ARG(SV_BASE, 51, param1) == 2 &&
              SV_ARG(SV_BASE, 51, param2) == RET, "Space and Enter double as Lower and Raise");
+BUILD_ASSERT(SV_BINDING(SV_BASE, 53, kp) && SV_ARG(SV_BASE, 53, param1) == DEL,
+             "Right outer thumb defaults to Delete");
 #define SV_CHECK_PROFILE(key, slot) \
     BUILD_ASSERT(SV_BINDING(SV_ADJUST, key, bt) && \
                  SV_ARG(SV_ADJUST, key, param1) == BT_SEL_CMD && \

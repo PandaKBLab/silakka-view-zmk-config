@@ -31,7 +31,7 @@ Korzystaj z jednego edytora naraz. W DYA możesz ustawić do 8 kombinacji klawis
 
 ## Domyślny układ klawiszy
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |

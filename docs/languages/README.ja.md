@@ -31,7 +31,7 @@ Actions で `main` の成功したビルドを開き、`silakka-view-firmware` �
 
 ## 既定のキーマップ
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |

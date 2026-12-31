@@ -31,7 +31,7 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## 기본 키맵
 
-**GUI · LAlt · Space**　|　**Enter · Adjust · LAlt**
+**GUI · LAlt · Space**　|　**Enter · Adjust · Del**
 
 | [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
 | --- | --- | --- |
