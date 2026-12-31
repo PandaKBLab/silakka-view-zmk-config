@@ -26,5 +26,4 @@ static inline bool sv_theme_direction(struct sv_theme_gesture *g, uint8_t *theme
     return true;
 }
 uint8_t sv_theme_get(void);
-bool sv_theme_direction_event(uint32_t position, bool pressed);
 void sv_theme_notify(void);

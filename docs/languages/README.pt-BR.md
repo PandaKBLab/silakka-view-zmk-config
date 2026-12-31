@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Português (Brasil)** · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` atende à Silakka Mod R2 (2026-11-07), com 54 teclas MX, chave de cinco direções à esquerda e encoder EC11 com clique à direita. Usa controladores compatíveis com nice!nano v2. A metade direita se conecta ao computador via USB ou Bluetooth. A placa original usa a branch [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` atende à Silakka Mod R2 (2026-11-07), com 54 teclas MX, chave de cinco direções à esquerda e encoder EC11 com clique à direita. Usa controladores compatíveis com nice!nano v2. A metade direita se conecta ao computador via USB ou Bluetooth.
 
 [Mapa de teclas padrão](#default-keymap) · [Download e gravação](#download-firmware) · [Edição no Studio](#studio)
 
@@ -15,13 +15,7 @@ Abra uma compilação bem-sucedida de `main` no Actions e baixe `silakka-view-fi
 - Esquerda — `silakka-mod-left-full.uf2`
 - Direita — `silakka-mod-right-full.uf2`
 
-| Variante | Ação |
-| --- | --- |
-| `core` | Teclas, chave de cinco direções e encoder |
-| `rgb` | Adiciona RGB |
-| `display-rgb` | Adiciona Color View e RGB |
-| `tps-rgb` | Adiciona TPS43 e RGB |
-| `full` | Adiciona Color View, TPS43 e RGB |
+Use os arquivos full com ou sem acessórios. O TPS43 é detectado ao iniciar. A conexão da tela é unidirecional. Sem a tela, o teclado inicia e continua enviando imagens.
 
 Uma atualização normal mantém as teclas salvas e os pareamentos. Para apagá-los, grave `silakka-mod-settings-reset.uf2` e depois grave os arquivos normais.
 
@@ -29,7 +23,9 @@ Uma atualização normal mantém as teclas salvas e os pareamentos. Para apagá-
 
 ## Edição no Studio
 
-Conecte um cabo USB de dados à metade direita. Selecione a porta serial do teclado no ZMK Studio ou no editor de teclas do DYA Studio e salve as alterações. A edição já está desbloqueada. Restore Stock Settings no ZMK Studio restaura o mapa de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Conecte um cabo USB de dados à metade direita. Selecione a porta serial do teclado no ZMK Studio ou no editor de teclas do DYA Studio e salve as alterações. A edição já está desbloqueada. Restore Stock Settings no ZMK Studio restaura o mapa de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Use um editor por vez. No DYA, você pode configurar até 8 combinações, 8 macros e 16 ações Tap Dance, além dos dois sentidos de rotação do botão em cada camada. Reserve a combinação das teclas de polegar Espaço e Enter para alternar os temas.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Segure Fn e E à esquerda. O Enter do polegar direito vira o 0 numérico.
 
 ### 5 · Mídia e RGB
 
-Segure Fn e R à esquerda. As seis teclas roxas ficam sem atribuição no `core`.
+Segure Fn e R à esquerda.
 
 ![Mídia e RGB · 5](../keymap/layer-5.svg)
 
@@ -122,7 +118,7 @@ Segure Fn e pressione G à esquerda. Pressione a tecla central do polegar direit
 
 ## Combinações
 
-O mapa padrão não contém combos ZMK. Fn com outra tecla controla as camadas.
+Segure Espaço + Enter simultaneamente e pressione Esquerda ou Direita no seletor de cinco direções para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. As teclas isoladas funcionam normalmente; a combinação não envia Espaço, Enter nem setas. Há duas imagens de diagnóstico USB.
 
 <a name="macros"></a>
 
@@ -135,9 +131,6 @@ O mapa padrão não contém macros ZMK.
 Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o volume e seu clique ativa o mudo. Com as configurações de fábrica, o RGB liga a 18%. Os valores salvos têm prioridade. A tela esquerda mostra o link entre as metades e a bateria local. A direita mostra a conexão ao computador e a bateria local. Os dois pandas se movem em sincronia. À esquerda aparecem o número e o nome da camada ativa e à direita a velocidade de digitação em WPM. Atualize as duas metades juntas. O TPS43 aceita toques, arraste após pressionar e rolagem com dois dedos.
 
 [Hardware e ligações](../hardware.md) · [MIT](../../LICENSE)
-
-
-Segure Espaço + Enter simultaneamente e pressione Esquerda ou Direita no seletor de cinco direções para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. As teclas isoladas funcionam normalmente; a combinação não envia Espaço, Enter nem setas. Há duas imagens de diagnóstico USB.
 
 ## Espera e suspensão profunda
 

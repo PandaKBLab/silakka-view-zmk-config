@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · **Italiano** · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` è per Silakka Mod R2 (2026-11-07), con 54 tasti MX, un selettore a cinque direzioni a sinistra e un EC11 con pulsante a destra. Usa controller compatibili con nice!nano v2. La metà destra si collega al computer via USB o Bluetooth. Il PCB originale usa il ramo [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` è per Silakka Mod R2 (2026-11-07), con 54 tasti MX, un selettore a cinque direzioni a sinistra e un EC11 con pulsante a destra. Usa controller compatibili con nice!nano v2. La metà destra si collega al computer via USB o Bluetooth.
 
 [Disposizione predefinita](#default-keymap) · [Download e installazione](#download-firmware) · [Modifica con Studio](#studio)
 
@@ -15,13 +15,7 @@ Apri una build `main` riuscita in Actions e scarica `silakka-view-firmware`. Pre
 - Sinistra — `silakka-mod-left-full.uf2`
 - Destra — `silakka-mod-right-full.uf2`
 
-| Variante | Operazione |
-| --- | --- |
-| `core` | Tasti, selettore a cinque direzioni ed encoder |
-| `rgb` | Aggiunge RGB |
-| `display-rgb` | Aggiunge Color View e RGB |
-| `tps-rgb` | Aggiunge TPS43 e RGB |
-| `full` | Aggiunge Color View, TPS43 e RGB |
+Usa i file full anche senza accessori. Il TPS43 viene rilevato all’avvio. Il display può solo ricevere dati. Con il connettore vuoto la tastiera si avvia e continua a inviare le immagini.
 
 Un aggiornamento normale conserva le assegnazioni dei tasti e gli abbinamenti. Per cancellarli, installa `silakka-mod-settings-reset.uf2`, poi reinstalla i file normali.
 
@@ -29,7 +23,9 @@ Un aggiornamento normale conserva le assegnazioni dei tasti e gli abbinamenti. P
 
 ## Modifica con Studio
 
-Collega la metà destra con un cavo USB dati. In ZMK Studio o nell’editor tasti di DYA Studio scegli la porta seriale della tastiera, modifica e salva. La modifica è abilitata senza sblocco. Restore Stock Settings in ZMK Studio ripristina la disposizione di fabbrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Collega la metà destra con un cavo USB dati. In ZMK Studio o nell’editor tasti di DYA Studio scegli la porta seriale della tastiera, modifica e salva. La modifica è abilitata senza sblocco. Restore Stock Settings in ZMK Studio ripristina la disposizione di fabbrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Usa un solo editor alla volta. DYA permette di configurare fino a 8 combinazioni, 8 macro e 16 azioni Tap Dance, oltre ai due sensi di rotazione della manopola per ogni livello. Riserva la combinazione dei tasti Spazio e Invio sotto i pollici al cambio del tema.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Tieni premuti Fn ed E a sinistra. L’Invio del pollice destro diventa lo 0 del 
 
 ### 5 · Media e RGB
 
-Tieni premuti Fn e R a sinistra. I sei tasti viola non sono assegnati su `core`.
+Tieni premuti Fn e R a sinistra.
 
 ![Media e RGB · 5](../keymap/layer-5.svg)
 
@@ -122,7 +118,7 @@ Tieni premuto Fn e premi G a sinistra. Premi il tasto centrale del pollice destr
 
 ## Combinazioni
 
-La configurazione predefinita non include combo ZMK. Fn con un altro tasto seleziona i livelli.
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
 
 <a name="macros"></a>
 
@@ -135,9 +131,6 @@ La configurazione predefinita non include macro ZMK.
 In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. I due panda sono sincronizzati. A sinistra compaiono numero e nome del livello attivo, a destra la velocità di digitazione in WPM. Aggiorna insieme le due metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
 
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
-
-
-Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
 
 ## Standby e sospensione profonda
 

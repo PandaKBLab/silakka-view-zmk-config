@@ -2,6 +2,16 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/devicetree/gpio.h>
 #include <zephyr/sys/util.h>
+#include <pandakb/theme.h>
+#define THEME_COMBO DT_PATH(combos, theme_select)
+BUILD_ASSERT(DT_PROP_LEN(THEME_COMBO, key_positions) == 2 &&
+             DT_PROP_BY_IDX(THEME_COMBO, key_positions, 0) == 50 &&
+             DT_PROP_BY_IDX(THEME_COMBO, key_positions, 1) == 51,
+             "Use the two thumb switches for Space + Enter");
+BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(THEME_COMBO, bindings, 0), DT_NODELABEL(sv_theme_hold)),
+             "The thumb combo must hold the theme selector");
+BUILD_ASSERT(SV_ARROW_LEFT_POS == 56 && SV_ARROW_RIGHT_POS == 57,
+             "Use the left and right positions of the five-way switch");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_BLE), "Both halves must use the BLE split transport");
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SLEEP), "Silakka builds support deep sleep");
 BUILD_ASSERT(CONFIG_ZMK_IDLE_TIMEOUT == 30000 && CONFIG_ZMK_IDLE_SLEEP_TIMEOUT == 10800000,
@@ -24,12 +34,35 @@ BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 6, "Right has six c
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), a_gpios) == 29, "Encoder A is P0.29");
 BUILD_ASSERT(DT_GPIO_PIN(DT_NODELABEL(right_encoder), b_gpios) == 7, "Encoder B is P1.07");
 #if !IS_ENABLED(CONFIG_ZMK_USB_LOGGING)
-BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_STUDIO), "Enable Studio and DYA keymap editing on the central");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_STUDIO) && IS_ENABLED(CONFIG_ZMK_STUDIO_RPC) &&
+             IS_ENABLED(CONFIG_ZMK_STUDIO_TRANSPORT_UART) && IS_ENABLED(CONFIG_ZMK_STUDIO_TRANSPORT_BLE),
+             "Keep Studio serial and BLE transports on the right");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE) && IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING) &&
+             IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA) && IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE),
+             "Keep Studio editing, persistence and saved behavior IDs");
+BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_CUSTOM_SETTINGS_STUDIO_RPC) &&
+             IS_ENABLED(CONFIG_ZMK_RUNTIME_COMBO_STUDIO_RPC) &&
+             IS_ENABLED(CONFIG_ZMK_RUNTIME_MACRO_STUDIO_RPC) &&
+             IS_ENABLED(CONFIG_ZMK_RUNTIME_TAPDANCE_STUDIO_RPC) &&
+             IS_ENABLED(CONFIG_ZMK_RUNTIME_SENSOR_ROTATE_STUDIO_RPC),
+             "All five DYA services must be available on every standard right build");
+BUILD_ASSERT(CONFIG_ZMK_RUNTIME_COMBO_MAX_COMBOS == 8 && CONFIG_ZMK_RUNTIME_MACRO_COUNT == 8 &&
+             CONFIG_ZMK_RUNTIME_TAPDANCE_MAX_TAPDANCES == 16, "Keep advertised DYA editor capacities");
+BUILD_ASSERT(CONFIG_ZMK_RUNTIME_MACRO_POOL_BYTES >= CONFIG_ZMK_RUNTIME_MACRO_COUNT *
+             (CONFIG_ZMK_RUNTIME_MACRO_MAX_BYTES + sizeof("macro/") + CONFIG_ZMK_RUNTIME_MACRO_NAME_MAX_LEN),
+             "Reserve space for all named macros");
+#define CHECK_KNOB(n) BUILD_ASSERT(DT_NODE_HAS_COMPAT(DT_PHANDLE_BY_IDX(n, sensor_bindings, 0), \
+                                    zmk_behavior_runtime_sensor_rotate), "Every layer needs a runtime knob");
+DT_FOREACH_CHILD(DT_PATH(keymap), CHECK_KNOB)
 #endif
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_LOCKING), "Studio must remain unlocked");
 #else
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL), "Left must be peripheral");
 BUILD_ASSERT(DT_PROP_LEN(DT_NODELABEL(kscan0), col_gpios) == 7, "Left needs seven columns");
+#endif
+#if !IS_ENABLED(CONFIG_SHIELD_SV_DYA)
+BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO_RPC) && !IS_ENABLED(CONFIG_ZMK_CUSTOM_SETTINGS),
+             "Keep Studio services off the left and diagnostic builds");
 #endif
 BUILD_ASSERT(DT_CHILD_NUM(DT_PATH(keymap)) == 8, "Eight useful default layers required");
 #define CHECK_LAYER(n) BUILD_ASSERT(DT_PROP_LEN(n, bindings) == 60, "Layer is missing physical contacts");

@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main` corresponde a Silakka Mod R2 (2026-11-07), con 54 teclas MX, un mando de cinco direcciones a la izquierda y un EC11 pulsable a la derecha. Usa controladores compatibles con nice!nano v2. La mitad derecha se conecta al ordenador por USB o Bluetooth. La placa original usa la rama [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old).
+`main` corresponde a Silakka Mod R2 (2026-11-07), con 54 teclas MX, un mando de cinco direcciones a la izquierda y un EC11 pulsable a la derecha. Usa controladores compatibles con nice!nano v2. La mitad derecha se conecta al ordenador por USB o Bluetooth.
 
 [Distribución predeterminada](#default-keymap) · [Descarga e instalación](#download-firmware) · [Edición con Studio](#studio)
 
@@ -15,13 +15,7 @@ Abre una compilación correcta de `main` en Actions y descarga `silakka-view-fir
 - Izquierda — `silakka-mod-left-full.uf2`
 - Derecha — `silakka-mod-right-full.uf2`
 
-| Variante | Acción |
-| --- | --- |
-| `core` | Teclas, mando de cinco direcciones y codificador |
-| `rgb` | Añade RGB |
-| `display-rgb` | Añade Color View y RGB |
-| `tps-rgb` | Añade TPS43 y RGB |
-| `full` | Añade Color View, TPS43 y RGB |
+Usa los archivos full con o sin accesorios. Al arrancar se detecta el TPS43. La pantalla solo recibe datos. Con el conector vacío, el teclado arranca y sigue enviando imágenes.
 
 Las actualizaciones normales conservan las asignaciones y los emparejamientos. Para borrarlos, instala `silakka-mod-settings-reset.uf2` y luego vuelve a instalar las imágenes normales.
 
@@ -29,7 +23,9 @@ Las actualizaciones normales conservan las asignaciones y los emparejamientos. P
 
 ## Edición con Studio
 
-Conecta la mitad derecha mediante un cable USB de datos. Selecciona el puerto serie en ZMK Studio o en el editor de teclas de DYA Studio, edita y guarda. La edición está desbloqueada. Restore Stock Settings en ZMK Studio restaura la configuración de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+Conecta la mitad derecha mediante un cable USB de datos. Selecciona el puerto serie en ZMK Studio o en el editor de teclas de DYA Studio, edita y guarda. La edición está desbloqueada. Restore Stock Settings en ZMK Studio restaura la configuración de fábrica. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+Usa un solo editor a la vez. DYA permite configurar hasta 8 combinaciones, 8 macros y 16 acciones Tap Dance, además de los dos sentidos de giro del mando en cada capa. Reserva las teclas de pulgar Espacio y Enter para cambiar el tema.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Mantén Fn y E izquierda. Enter del pulgar derecho pasa a ser el 0 numérico.
 
 ### 5 · Multimedia y RGB
 
-Mantén Fn y R izquierda. Las seis teclas violetas quedan sin asignar en `core`.
+Mantén Fn y R izquierda.
 
 ![Multimedia y RGB · 5](../keymap/layer-5.svg)
 
@@ -122,7 +118,7 @@ Mantén Fn y pulsa G izquierda. Pulsa la tecla central del pulgar derecho para v
 
 ## Combinaciones
 
-La configuración predeterminada carece de combos ZMK. Fn con otra tecla controla las capas.
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
 
 <a name="macros"></a>
 
@@ -135,9 +131,6 @@ La configuración predeterminada carece de macros ZMK.
 En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. Los dos pandas se animan en sincronía. La izquierda indica el número y el nombre de la capa activa y la derecha, la velocidad en WPM. Actualiza las dos mitades juntas. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
-
-
-Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
 
 ## Reposo y suspensión profunda
 

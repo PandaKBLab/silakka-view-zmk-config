@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **한국어** · [Italiano](README.it.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-`main`은 Silakka Mod R2(2026-11-07)용입니다. MX 키 54개, 왼쪽 5방향 스위치, 오른쪽 누름식 EC11과 nice!nano v2 호환 컨트롤러를 사용합니다. 오른쪽이 컴퓨터에 USB 또는 Bluetooth로 연결됩니다. 초기 PCB용은 [`old`](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/old) 브랜치입니다.
+`main`은 Silakka Mod R2(2026-11-07)용입니다. MX 키 54개, 왼쪽 5방향 스위치, 오른쪽 누름식 EC11과 nice!nano v2 호환 컨트롤러를 사용합니다. 오른쪽이 컴퓨터에 USB 또는 Bluetooth로 연결됩니다.
 
 [기본 키맵](#default-keymap) · [다운로드 및 설치](#download-firmware) · [Studio에서 편집](#studio)
 
@@ -15,13 +15,7 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 - 왼쪽 — `silakka-mod-left-full.uf2`
 - 오른쪽 — `silakka-mod-right-full.uf2`
 
-| 버전 | 작업 |
-| --- | --- |
-| `core` | 키, 5방향 스위치, 인코더 |
-| `rgb` | RGB 추가 |
-| `display-rgb` | Color View 및 RGB 추가 |
-| `tps-rgb` | TPS43 및 RGB 추가 |
-| `full` | Color View, TPS43 및 RGB 추가 |
+액세서리 유무와 관계없이 양쪽에 각각 full 파일을 사용하세요. TPS43은 부팅할 때 자동으로 감지됩니다. 화면 단자는 송신 전용입니다. 화면이 없어도 부팅되며 화면 데이터는 계속 전송됩니다.
 
 일반 업데이트는 저장된 키 설정과 페어링을 유지합니다. 둘 다 지우려면 `silakka-mod-settings-reset.uf2`를 넣은 다음 일반 펌웨어를 다시 설치합니다.
 
@@ -29,7 +23,9 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## Studio에서 편집
 
-데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/)
+데이터용 USB 케이블을 오른쪽에 연결합니다. ZMK Studio 또는 DYA Studio의 키맵 편집기에서 키보드 직렬 포트를 선택하고 변경한 뒤 저장합니다. 편집 잠금은 비활성화되어 있습니다. ZMK Studio의 Restore Stock Settings로 기본 배열을 복원할 수 있습니다. [ZMK Studio](https://zmk.studio/) · [DYA Studio](https://studio.dya.cormoran.works/keymap)
+
+편집기는 한 번에 하나만 여세요. DYA에서 콤보 최대 8개, 매크로 최대 8개, 탭 댄스 최대 16개를 설정하고 레이어마다 노브의 양쪽 회전 동작을 바꿀 수 있습니다. 엄지로 누르는 Space와 Enter 조합은 테마 전환용으로 남겨 두세요.
 
 <a name="default-keymap"></a>
 
@@ -98,7 +94,7 @@ Fn과 왼쪽 E를 누릅니다. 오른쪽 엄지 Enter는 숫자 패드 0이 됩
 
 ### 5 · 미디어 및 RGB
 
-Fn과 왼쪽 R을 누릅니다. `core`에서 보라색 키 6개는 할당되지 않습니다.
+Fn과 왼쪽 R을 누릅니다.
 
 ![미디어 및 RGB · 5](../keymap/layer-5.svg)
 
@@ -122,7 +118,7 @@ Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르
 
 ## 동시 입력
 
-기본 키맵에는 ZMK 콤보가 없습니다. Fn과 다른 키로 레이어를 선택합니다.
+엄지 Space + Enter 키를 동시에 누른 채 왼쪽 5방향 스위치의 좌우를 누르면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 개별 키는 원래 기능을 유지하고 조합 중에는 Space, Enter 및 방향 키 입력이 전송되지 않습니다. 연결 진단용 USB 로그 펌웨어도 두 종류 제공됩니다.
 
 <a name="macros"></a>
 
@@ -135,9 +131,6 @@ Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르
 QWERTY에서 왼쪽 5방향 스위치는 화살표와 Enter를 보냅니다. 오른쪽 인코더는 볼륨을 조절하고, 누르면 음소거합니다. 초기 RGB 밝기는 18%이고 기본으로 켜집니다. 저장된 값이 우선합니다. 왼쪽 화면은 분할 연결 및 왼쪽 배터리, 오른쪽 화면은 컴퓨터 연결 및 오른쪽 배터리를 표시합니다. 두 판다의 움직임이 동기화됩니다. 왼쪽에는 현재 레이어 번호와 이름이, 오른쪽에는 타이핑 속도(WPM)가 표시됩니다. 양쪽을 같은 빌드로 업데이트하세요. TPS43은 탭, 길게 눌러 끌기, 두 손가락 스크롤을 지원합니다.
 
 [하드웨어 및 배선](../hardware.md) · [MIT](../../LICENSE)
-
-
-엄지 Space + Enter 키를 동시에 누른 채 왼쪽 5방향 스위치의 좌우를 누르면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 개별 키는 원래 기능을 유지하고 조합 중에는 Space, Enter 및 방향 키 입력이 전송되지 않습니다. 연결 진단용 USB 로그 펌웨어도 두 종류 제공됩니다.
 
 ## 대기 및 절전 모드
 
