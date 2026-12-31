@@ -31,94 +31,32 @@ Utilisez un seul éditeur à la fois. DYA permet de configurer jusqu’à 8 comb
 
 ## Disposition par défaut
 
-La base est en QWERTY. Les huit couches sont configurées. Les schémas couvrent les 54 touches, les cinq contacts du sélecteur gauche et le bouton de l’encodeur droit.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### Prise en main
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | Symboles |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | Navigation et édition · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Réglages · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Réserve transparente |
 
-| Action | Touches |
-| --- | --- |
-| Touches de fonction | Maintenez Fn, la touche centrale du pouce droit, et pressez la touche correspondante du rang supérieur. |
-| Symboles | Maintenez Fn et Q à gauche, puis tapez le symbole. |
-| Déplacer le curseur | Maintenez Fn et W à gauche. Utilisez I/J/K/L à droite pour haut/gauche/bas/droite. |
-| Pavé numérique | Maintenez Fn et E à gauche, puis utilisez le pavé droit. |
-| Choisir un profil Bluetooth | Maintenez Fn et T à gauche, puis pressez une touche 1–5 à gauche. |
-| Préférer USB ou Bluetooth | Maintenez Fn et T à gauche, puis pressez 6 pour USB ou 7 pour Bluetooth, à droite. |
-| Activer ou couper le RGB | Maintenez Fn et R à gauche, puis pressez LCtrl à l’extrémité du rang de repos gauche. |
-| Entrer en mode jeu ou en sortir | Pressez G à gauche en maintenant Fn. Appuyez sur la touche centrale du pouce droit pour quitter. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · Base (QWERTY)](#layer-0) · [1 · Fonctions](#layer-1) · [2 · Symboles](#layer-2) · [3 · Navigation](#layer-3) · [4 · Pavé numérique](#layer-4) · [5 · Média et RGB](#layer-5) · [6 · Bluetooth et paramètres](#layer-6) · [7 · Jeu](#layer-7) · [Combinaisons](#combos) · [Macros](#macros)
+## Test de la matrice
 
-`Hold Lx` active la couche tant que la touche reste enfoncée. Le cyan indique les commandes de couche, le violet le RGB et `—` une touche sans affectation. ↻ et ↺ indiquent le sens de rotation.
+Relâchez toutes les touches et attendez 100 ms. Pour entrer ou sortir, appuyez sur les quatre touches ensemble en moins de 160 ms puis relâchez-les.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · Base (QWERTY)
+À gauche, testez les 27 touches et les cinq positions du sélecteur. À droite, testez les 27 touches, appuyez sur la molette et tournez-la dans les deux sens. Le jaune indique un appui et le vert un contact testé. Vérifiez que les deux écrans indiquent DONE après relâchement.
 
-Cette couche est active au démarrage. Les modificateurs ont leurs propres touches.
-
-![Base (QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Fonctions
-
-Maintenez Fn, au centre du pouce droit.
-
-![Fonctions · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Symboles
-
-Maintenez Fn et Q à gauche. Les symboles correspondent au QWERTY US de l’ordinateur.
-
-![Symboles · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Navigation
-
-Maintenez Fn et W à gauche.
-
-![Navigation · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Pavé numérique
-
-Maintenez Fn et E à gauche. La touche Entrée du pouce droit devient le 0 du pavé.
-
-![Pavé numérique · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Média et RGB
-
-Maintenez Fn et R à gauche.
-
-![Média et RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth et paramètres
-
-Maintenez Fn et T à gauche. Retour arrière efface le jumelage du profil courant.
-
-![Bluetooth et paramètres · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Jeu
-
-Pressez G à gauche en maintenant Fn. Pressez la touche centrale du pouce droit pour revenir.
-
-![Jeu · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## Combinaisons
 
-Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche. Deux images de diagnostic USB sont disponibles.
+Maintenez simultanément Espace + Entrée et appuyez sur Gauche ou Droite du contacteur à cinq directions pour parcourir les six [thèmes Color View](https://pandakblab.github.io/color-view/) sur les deux écrans connectés. Le thème est mémorisé. Les touches seules gardent leur fonction ; la combinaison n’envoie ni Espace, ni Entrée, ni flèche.
 
 <a name="macros"></a>
 

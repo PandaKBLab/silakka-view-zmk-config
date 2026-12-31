@@ -31,94 +31,32 @@ Actions で `main` の成功したビルドを開き、`silakka-view-firmware` �
 
 ## 既定のキーマップ
 
-基本配列は QWERTY で、8 レイヤーすべてを使用できます。図には 54 キー、5 方向スイッチの各接点、右エンコーダーの押し込みを示します。
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### クイックスタート
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | 記号 |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | 移動と編集 · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | 設定 · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | 予備（透過） |
 
-| 操作 | 押し方 |
-| --- | --- |
-| ファンクションキー | 右親指の中央キー Fn を押しながら上段の対応キーを押します。 |
-| 記号 | Fn と左 Q を押しながら記号キーを押します。 |
-| カーソル移動 | Fn と左 W を押しながら右 I/J/K/L（上／左／下／右）を使います。 |
-| テンキー | Fn と左 E を押しながら右側のテンキーを使います。 |
-| Bluetooth プロファイル | Fn と左 T を押しながら左 1〜5 を押します。 |
-| USB／Bluetooth 出力の優先 | Fn と左 T を押しながら右 6（USB）または右 7（Bluetooth）を押します。 |
-| RGB の切り替え | Fn と左 R を押しながら左ホーム段の外端（LCtrl）を押します。 |
-| ゲームレイヤーの切り替え | Fn を押しながら左 G を押すと開始し、右親指中央で終了します。 |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · 基本（QWERTY）](#layer-0) · [1 · ファンクション](#layer-1) · [2 · 記号](#layer-2) · [3 · ナビゲーション](#layer-3) · [4 · テンキー](#layer-4) · [5 · メディアと RGB](#layer-5) · [6 · Bluetooth と設定](#layer-6) · [7 · ゲーム](#layer-7) · [コンボ](#combos) · [マクロ](#macros)
+## マトリクステスト
 
-`Hold Lx` は押している間だけレイヤーを有効にします。シアンの枠はレイヤー操作、紫は RGB、`—` は割り当てなしです。↻／↺ はエンコーダーの回転方向です。
+すべてのキーを離して 100 ms 待ちます。以下の 4 キーを 160 ms 以内に同時に押して離すと、テストを開始または終了します。
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · 基本（QWERTY）
+左は 27 キーと五方向スイッチの各接点、右は 27 キーとノブの押下・左右の回転を確認します。黄色は押下中、緑は確認済みです。すべて離して両画面に DONE が出ることを確認します。
 
-起動時のレイヤーです。修飾キーは独立しています。
-
-![基本（QWERTY） · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · ファンクション
-
-右親指の中央の Fn を長押しします。
-
-![ファンクション · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · 記号
-
-Fn と左 Q を長押しします。記号は US QWERTY 配列に対応します。
-
-![記号 · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · ナビゲーション
-
-Fn と左 W を長押しします。
-
-![ナビゲーション · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · テンキー
-
-Fn と左 E を長押しします。右親指の Enter がテンキーの 0 になります。
-
-![テンキー · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · メディアと RGB
-
-Fn と左 R を長押しします。
-
-![メディアと RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth と設定
-
-Fn と左 T を長押しします。Backspace は現在の Bluetooth ペアリングを消去します。
-
-![Bluetooth と設定 · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · ゲーム
-
-Fn を押しながら左 G を押します。右親指中央キーで基本配列へ戻ります。
-
-![ゲーム · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## コンボ
 
-親指の Space と Enter を同時に押しながら左の五方向スイッチの左右を押すと、接続中の左右画面で [Color View の6テーマ](https://pandakblab.github.io/color-view/) を切り替えます。選択は保存されます。単独のキーは通常どおり動作し、組み合わせでは Space、Enter、矢印キーを送信しません。接続診断用の USB ログ版も2種類用意しています。
+親指の Space と Enter を同時に押しながら左の五方向スイッチの左右を押すと、接続中の左右画面で [Color View の6テーマ](https://pandakblab.github.io/color-view/) を切り替えます。選択は保存されます。単独のキーは通常どおり動作し、組み合わせでは Space、Enter、矢印キーを送信しません。
 
 <a name="macros"></a>
 

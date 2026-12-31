@@ -81,6 +81,8 @@ FPC pin numbers assume a verified pin-1-to-pin-1 connection. Choose the FFC cont
 
 ## Independent RGB power
 
+On fresh settings both sides use Swirl (effect 3), enabled at 18% brightness. Saved RGB settings override these defaults.
+
 Per half: AO3401A Q1/Q2 (1=G, 2=S, 3=D), 100 kOhm R3/R4 gate-to-source, 10 uF C1/C4 on the switched output.
 
 ```
@@ -116,7 +118,7 @@ Verify both sleep transitions on battery with the two halves connected. Check th
 
 The six paired themes use the Color View Studio artwork and logical 16-pixel status header, 128 × 96 scene and 16-pixel readout. The panel driver compensates for the physical 180° mount once. Refresh the two asset tables with `node scripts/pack_panda.js <export.json>` from the repository root using a matching Panda export. The script maps the export palette to RGB111, deduplicates runs by row and computes a reference hash for each of the 120 source scenes. The Studio example keyboard and preview inputs do not affect the R2 matrix or keymap.
 
-The right half sends a nine-byte theme, modifier, activity and phase update every second while active, every ten seconds while idle and at state changes. The left display also receives the layer number and up to 19 bytes of its name when the layer changes or the link returns. The font supports Latin labels. The artwork stays local. The central stores the selected theme after the gesture settles and re-sends it after reconnect; the peripheral accepts the legacy seven-byte clock packet. Optional UI characteristic discovery waits 1.5 seconds after a secured split link, so initial standard key-service discovery takes priority. Nominal phase alignment is subject to BLE transport and SPI timing. Idle stops animation work. The powered LCD still receives VCOM transitions every 500 ms and a periodic full refresh.
+In normal use the right half sends a nine-byte theme, modifier, activity and phase update every second while active, every ten seconds while idle and at state changes. The left display also receives the layer number and up to 19 bytes of its name when the layer changes or the link returns. The font supports Latin labels. The artwork stays local. The central stores the selected theme after the gesture settles and re-sends it after reconnect; the peripheral accepts the legacy seven-byte clock packet. Optional UI characteristic discovery waits 1.5 seconds after a secured split link, so initial standard key-service discovery takes priority. During the [factory matrix test](../README.md#factory-matrix-test), a 17-byte packet replaces the clock. It contains tag `0xfe`, idle milliseconds and three little-endian 32-bit masks for held, seen and recently triggered left contacts. The right controller polls for changes every 40 ms and refreshes the snapshot every 750 ms. A link loss clears left-side test progress. The regular clock restores the theme on exit. Nominal phase alignment is subject to BLE transport and SPI timing. Idle stops animation work. The powered LCD still receives VCOM transitions every 500 ms and a periodic full refresh.
 
 The split uses the pinned ZMK scan and advertising code. Compile-time checks cover both roles and a single peripheral. Verify both controllers have actually accepted their respective UF2 images before diagnosing pairing.
 

@@ -31,94 +31,32 @@ Usa un solo editor a la vez. DYA permite configurar hasta 8 combinaciones, 8 mac
 
 ## Distribución predeterminada
 
-La capa base es QWERTY y las ocho capas están configuradas. Los diagramas muestran las 54 teclas, los cinco contactos del mando izquierdo y la pulsación del codificador derecho.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### Inicio rápido
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | Símbolos |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | Navegación y edición · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Ajustes · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Reserva transparente |
 
-| Acción | Teclas |
-| --- | --- |
-| Teclas de función | Mantén Fn, la tecla central del pulgar derecho, y pulsa la posición de la fila superior. |
-| Escribir símbolos | Mantén Fn y Q izquierda, y pulsa un símbolo. |
-| Mover el cursor | Mantén Fn y W izquierda. Usa I/J/K/L en la mitad derecha para arriba/izquierda/abajo/derecha. |
-| Usar el teclado numérico | Mantén Fn y E izquierda y usa el teclado numérico derecho. |
-| Elegir un perfil Bluetooth | Mantén Fn y T izquierda, y pulsa 1–5 a la izquierda. |
-| Preferir USB o Bluetooth | Mantén Fn y T izquierda, y pulsa 6 para USB o 7 para Bluetooth a la derecha. |
-| Encender o apagar RGB | Mantén Fn y R izquierda, y pulsa LCtrl, en el extremo exterior de la fila central izquierda. |
-| Entrar o salir del modo de juego | Mantén Fn y pulsa G izquierda para entrar. Pulsa la tecla central del pulgar derecho para salir. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · Base (QWERTY)](#layer-0) · [1 · Función](#layer-1) · [2 · Símbolos](#layer-2) · [3 · Navegación](#layer-3) · [4 · Teclado numérico](#layer-4) · [5 · Multimedia y RGB](#layer-5) · [6 · Bluetooth y ajustes](#layer-6) · [7 · Juego](#layer-7) · [Combinaciones](#combos) · [Macros](#macros)
+## Prueba de matriz
 
-`Hold Lx` activa la capa mientras se mantiene pulsada la tecla. El cian señala controles de capa, el violeta RGB y `—` una posición sin asignar. ↻ y ↺ indican el sentido del codificador.
+Suelta todas las teclas y espera 100 ms. Para entrar o salir, pulsa estas cuatro teclas juntas en un intervalo de 160 ms y suéltalas.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · Base (QWERTY)
+A la izquierda, prueba 27 teclas y las cinco posiciones del interruptor. A la derecha, prueba 27 teclas, pulsa el mando y gíralo en ambos sentidos. El amarillo indica pulsación y el verde una prueba realizada. Al soltar todo, comprueba que ambas pantallas indiquen DONE.
 
-Activa al encender. Los modificadores tienen teclas independientes.
-
-![Base (QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Función
-
-Mantén Fn, la tecla central del pulgar derecho.
-
-![Función · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Símbolos
-
-Mantén Fn y Q izquierda. Los símbolos corresponden a QWERTY estadounidense en el ordenador.
-
-![Símbolos · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Navegación
-
-Mantén Fn y W izquierda.
-
-![Navegación · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Teclado numérico
-
-Mantén Fn y E izquierda. Enter del pulgar derecho pasa a ser el 0 numérico.
-
-![Teclado numérico · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Multimedia y RGB
-
-Mantén Fn y R izquierda.
-
-![Multimedia y RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth y ajustes
-
-Mantén Fn y T izquierda. Retroceso borra el emparejamiento del perfil actual.
-
-![Bluetooth y ajustes · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Juego
-
-Mantén Fn y pulsa G izquierda. Pulsa la tecla central del pulgar derecho para volver.
-
-![Juego · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## Combinaciones
 
-Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas. Hay dos imágenes de diagnóstico USB para los problemas de conexión.
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas.
 
 <a name="macros"></a>
 

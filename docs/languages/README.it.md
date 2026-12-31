@@ -31,94 +31,32 @@ Usa un solo editor alla volta. DYA permette di configurare fino a 8 combinazioni
 
 ## Disposizione predefinita
 
-La base è QWERTY e tutti gli otto livelli sono configurati. I diagrammi mostrano i 54 tasti, i cinque contatti del selettore sinistro e il pulsante dell’encoder destro.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### Guida rapida
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | Simboli |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | Navigazione e modifica · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Impostazioni · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Riserva trasparente |
 
-| Operazione | Tasti |
-| --- | --- |
-| Usare i tasti funzione | Tieni premuto Fn, il tasto centrale del pollice destro, e premi la posizione corrispondente della riga superiore. |
-| Digitare simboli | Tieni premuti Fn e Q a sinistra, poi premi il simbolo. |
-| Spostare il cursore | Tieni premuti Fn e W a sinistra. Usa I/J/K/L a destra per su/sinistra/giù/destra. |
-| Usare il tastierino numerico | Tieni premuti Fn ed E a sinistra, poi usa il tastierino a destra. |
-| Selezionare il profilo Bluetooth | Tieni premuti Fn e T a sinistra e premi 1–5 a sinistra. |
-| Preferire USB o Bluetooth | Tieni premuti Fn e T a sinistra, poi premi 6 per USB o 7 per Bluetooth a destra. |
-| Accendere o spegnere RGB | Tieni premuti Fn e R a sinistra, quindi premi LCtrl all’estremità della riga centrale sinistra. |
-| Entrare o uscire dalla modalità gioco | Tieni premuto Fn e premi G a sinistra. Premi il tasto centrale del pollice destro per uscire. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · Base (QWERTY)](#layer-0) · [1 · Funzione](#layer-1) · [2 · Simboli](#layer-2) · [3 · Navigazione](#layer-3) · [4 · Tastierino numerico](#layer-4) · [5 · Media e RGB](#layer-5) · [6 · Bluetooth e impostazioni](#layer-6) · [7 · Gioco](#layer-7) · [Combinazioni](#combos) · [Macro](#macros)
+## Test della matrice
 
-`Hold Lx` attiva un livello mentre il tasto è premuto. Il ciano indica i comandi dei livelli, il viola quelli RGB e `—` le posizioni senza assegnazione. ↻ e ↺ indicano il verso dell’encoder.
+Rilascia tutti i tasti e aspetta 100 ms. Per entrare o uscire premi i quattro tasti insieme entro 160 ms e rilasciali.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · Base (QWERTY)
+A sinistra verifica i 27 tasti e le cinque posizioni del selettore. A destra verifica i 27 tasti, premi la manopola e ruotala in entrambi i sensi. Il giallo indica un tasto premuto e il verde uno già verificato. Al rilascio entrambi gli schermi devono indicare DONE.
 
-Attivo all’accensione. I modificatori hanno tasti separati.
-
-![Base (QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Funzione
-
-Tieni premuto Fn, il tasto centrale del pollice destro.
-
-![Funzione · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Simboli
-
-Tieni premuti Fn e Q a sinistra. I simboli corrispondono al QWERTY statunitense del computer.
-
-![Simboli · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Navigazione
-
-Tieni premuti Fn e W a sinistra.
-
-![Navigazione · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Tastierino numerico
-
-Tieni premuti Fn ed E a sinistra. L’Invio del pollice destro diventa lo 0 del tastierino.
-
-![Tastierino numerico · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Media e RGB
-
-Tieni premuti Fn e R a sinistra.
-
-![Media e RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth e impostazioni
-
-Tieni premuti Fn e T a sinistra. Backspace rimuove l’abbinamento del profilo attivo.
-
-![Bluetooth e impostazioni · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Gioco
-
-Tieni premuto Fn e premi G a sinistra. Premi il tasto centrale del pollice destro per tornare.
-
-![Gioco · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## Combinazioni
 
-Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce. Sono disponibili due immagini diagnostiche USB.
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce.
 
 <a name="macros"></a>
 

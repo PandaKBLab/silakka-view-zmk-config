@@ -31,94 +31,32 @@ Actions에서 성공한 `main` 빌드를 열고 `silakka-view-firmware`를 받�
 
 ## 기본 키맵
 
-기본 배열은 QWERTY이며 8개 레이어가 모두 설정되어 있습니다. 그림에는 키 54개, 왼쪽 5방향 스위치의 접점과 오른쪽 인코더 누름이 포함됩니다.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### 빠른 시작
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | 기호 |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | 이동 및 편집 · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | 설정 · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | 예비 레이어(투명) |
 
-| 작업 | 누르는 방법 |
-| --- | --- |
-| 기능 키 사용 | 오른쪽 엄지 중앙 키 Fn을 누른 채 위쪽 열의 해당 위치를 누릅니다. |
-| 기호 입력 | Fn과 왼쪽 Q를 누른 채 기호를 누릅니다. |
-| 커서 이동 | Fn과 왼쪽 W를 누른 채 오른쪽 I/J/K/L로 위/왼쪽/아래/오른쪽으로 이동합니다. |
-| 숫자 패드 사용 | Fn과 왼쪽 E를 누른 채 오른쪽 숫자 패드를 사용합니다. |
-| Bluetooth 프로필 선택 | Fn과 왼쪽 T를 누른 채 왼쪽 1–5를 누릅니다. |
-| USB 또는 Bluetooth 우선 | Fn과 왼쪽 T를 누른 채 오른쪽 6은 USB, 7은 Bluetooth를 선택합니다. |
-| RGB 켜기 또는 끄기 | Fn과 왼쪽 R을 누른 채 왼쪽 홈 행 바깥쪽 LCtrl을 누릅니다. |
-| 게임 레이어 전환 | Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르면 돌아옵니다. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · 기본(QWERTY)](#layer-0) · [1 · 기능](#layer-1) · [2 · 기호](#layer-2) · [3 · 탐색](#layer-3) · [4 · 숫자 패드](#layer-4) · [5 · 미디어 및 RGB](#layer-5) · [6 · Bluetooth 및 설정](#layer-6) · [7 · 게임](#layer-7) · [동시 입력](#combos) · [매크로](#macros)
+## 매트릭스 검사
 
-`Hold Lx`는 해당 레이어를 누르는 동안 활성화합니다. 청록색은 레이어 제어, 보라색은 RGB, `—`는 할당 없음입니다. ↻ 및 ↺는 인코더 회전 방향입니다.
+모든 키에서 손을 떼고 100ms 기다립니다. 다음 네 키를 160ms 안에 함께 눌렀다 모두 떼면 검사를 시작하거나 종료합니다.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · 기본(QWERTY)
+왼쪽은 키 27개와 5방향 스위치의 각 접점을 확인합니다. 오른쪽은 키 27개와 노브 누르기 및 양방향 회전을 확인합니다. 노란색은 누른 상태, 초록색은 확인한 상태입니다. 모두 놓았을 때 양쪽에 DONE이 표시되는지 확인합니다.
 
-전원을 켜면 활성화됩니다. 수정 키는 개별 키입니다.
-
-![기본(QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · 기능
-
-오른쪽 엄지 중앙의 Fn을 길게 누릅니다.
-
-![기능 · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · 기호
-
-Fn과 왼쪽 Q를 누릅니다. 기호 표기는 컴퓨터의 미국식 QWERTY를 기준으로 합니다.
-
-![기호 · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · 탐색
-
-Fn과 왼쪽 W를 누릅니다.
-
-![탐색 · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · 숫자 패드
-
-Fn과 왼쪽 E를 누릅니다. 오른쪽 엄지 Enter는 숫자 패드 0이 됩니다.
-
-![숫자 패드 · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · 미디어 및 RGB
-
-Fn과 왼쪽 R을 누릅니다.
-
-![미디어 및 RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth 및 설정
-
-Fn과 왼쪽 T를 누릅니다. Backspace는 현재 프로필의 페어링을 삭제합니다.
-
-![Bluetooth 및 설정 · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · 게임
-
-Fn을 누른 채 왼쪽 G를 누릅니다. 오른쪽 엄지 중앙 키를 누르면 돌아옵니다.
-
-![게임 · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## 동시 입력
 
-엄지 Space + Enter 키를 동시에 누른 채 왼쪽 5방향 스위치의 좌우를 누르면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 개별 키는 원래 기능을 유지하고 조합 중에는 Space, Enter 및 방향 키 입력이 전송되지 않습니다. 연결 진단용 USB 로그 펌웨어도 두 종류 제공됩니다.
+엄지 Space + Enter 키를 동시에 누른 채 왼쪽 5방향 스위치의 좌우를 누르면 연결된 두 화면의 [Color View 테마 6종](https://pandakblab.github.io/color-view/)을 전환합니다. 선택은 저장됩니다. 개별 키는 원래 기능을 유지하고 조합 중에는 Space, Enter 및 방향 키 입력이 전송되지 않습니다.
 
 <a name="macros"></a>
 

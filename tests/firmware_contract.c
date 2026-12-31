@@ -8,7 +8,8 @@
 #define TEST_KEY(i) BIT64(DT_PROP_BY_IDX(TEST_COMBO, key_positions, i))
 BUILD_ASSERT(DT_PROP_LEN(TEST_COMBO, key_positions) == 4 &&
              (TEST_KEY(0) | TEST_KEY(1) | TEST_KEY(2) | TEST_KEY(3)) == SV_FACTORY_CHORD &&
-             DT_PROP(TEST_COMBO, slow_release) && DT_PROP(TEST_COMBO, timeout_ms) == SV_FACTORY_MS,
+             DT_PROP(TEST_COMBO, require_prior_idle_ms) == 100 && DT_PROP(TEST_COMBO, slow_release) &&
+             DT_PROP(TEST_COMBO, timeout_ms) == SV_FACTORY_MS,
              "The production chord must release all four switches before entry");
 BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(TEST_COMBO, bindings, 0), DT_NODELABEL(sv_matrix_test)),
              "Bind the test to Esc + Space + Enter + Backspace");

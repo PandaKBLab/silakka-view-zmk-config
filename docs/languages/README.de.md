@@ -31,94 +31,32 @@ Verbinde die rechte Hälfte über ein USB-Datenkabel. Wähle den seriellen Ansch
 
 ## Standardbelegung
 
-QWERTY ist die Basisebene. Alle acht Ebenen sind belegt. Die Diagramme enthalten 54 Tasten, die fünf Kontakte des Fünfwegeschalters und die Drucktaste des Drehgebers.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### Schnellstart
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | Symbole |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | Navigation und Bearbeitung · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Einstellungen · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Frei, transparent |
 
-| Aktion | Tasten |
-| --- | --- |
-| Funktionstasten | Mittlere rechte Daumentaste Fn halten und die entsprechende Taste der oberen Reihe drücken. |
-| Symbole | Fn und linkes Q halten, dann das Symbol drücken. |
-| Cursor bewegen | Fn und linkes W halten. Rechts I/J/K/L für hoch/links/runter/rechts verwenden. |
-| Ziffernblock | Fn und linkes E halten und rechts den Ziffernblock verwenden. |
-| Bluetooth-Profil wählen | Fn und linkes T halten, dann links 1–5 drücken. |
-| USB oder Bluetooth bevorzugen | Fn und linkes T halten, dann rechts 6 für USB oder 7 für Bluetooth drücken. |
-| RGB schalten | Fn und linkes R halten, dann links außen in der Grundreihe LCtrl drücken. |
-| Spielebene ein- oder ausschalten | Mit gehaltenem Fn links G drücken. Zum Verlassen die mittlere rechte Daumentaste drücken. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · Basis (QWERTY)](#layer-0) · [1 · Funktion](#layer-1) · [2 · Symbole](#layer-2) · [3 · Navigation](#layer-3) · [4 · Ziffernblock](#layer-4) · [5 · Medien und RGB](#layer-5) · [6 · Bluetooth und Einrichtung](#layer-6) · [7 · Spielen](#layer-7) · [Tastenkombinationen](#combos) · [Makros](#macros)
+## Matrixtest
 
-`Hold Lx` aktiviert eine Ebene beim Halten. Cyan kennzeichnet Ebenensteuerung, Violett RGB und `—` unbelegte Tasten. ↻ und ↺ geben die Drehrichtung an.
+Alle Tasten loslassen und 100 ms warten. Diese vier Tasten innerhalb von 160 ms gemeinsam drücken und loslassen, um den Test zu starten oder zu beenden.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · Basis (QWERTY)
+Links 27 Tasten und fünf Schalterpositionen prüfen. Rechts 27 Tasten prüfen, den Drehgeber drücken und in beide Richtungen drehen. Gelb bedeutet gedrückt, Grün geprüft. Nach dem Loslassen müssen beide Anzeigen DONE melden.
 
-Beim Start aktiv. Modifikatortasten sind separat.
-
-![Basis (QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Funktion
-
-Die mittlere rechte Daumentaste Fn halten.
-
-![Funktion · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Symbole
-
-Fn und links Q halten. Die Symbole beziehen sich auf US-QWERTY am Computer.
-
-![Symbole · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Navigation
-
-Fn und links W halten.
-
-![Navigation · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Ziffernblock
-
-Fn und links E halten. Die rechte Enter-Daumentaste sendet Ziffernblock-0.
-
-![Ziffernblock · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Medien und RGB
-
-Fn und links R halten.
-
-![Medien und RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth und Einrichtung
-
-Fn und links T halten. Backspace löscht die aktuelle Bluetooth-Kopplung.
-
-![Bluetooth und Einrichtung · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Spielen
-
-Fn halten und links G drücken. Mit der mittleren rechten Daumentaste kommt man zurück.
-
-![Spielen · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## Tastenkombinationen
 
-Halte die beiden Daumentasten Leertaste + Enter gleichzeitig und drücke Links oder Rechts am Fünfwegeschalter, um die sechs [Color-View-Themen](https://pandakblab.github.io/color-view/) auf beiden verbundenen Displays zu wechseln. Die Auswahl wird gespeichert. Einzeltasten funktionieren normal; die Kombination unterdrückt Leertaste, Enter und die Pfeiltasten. Bei Verbindungsfehlern stehen zwei USB-Diagnose-Images bereit.
+Halte die beiden Daumentasten Leertaste + Enter gleichzeitig und drücke Links oder Rechts am Fünfwegeschalter, um die sechs [Color-View-Themen](https://pandakblab.github.io/color-view/) auf beiden verbundenen Displays zu wechseln. Die Auswahl wird gespeichert. Einzeltasten funktionieren normal; die Kombination unterdrückt Leertaste, Enter und die Pfeiltasten.
 
 <a name="macros"></a>
 

@@ -31,94 +31,32 @@ Korzystaj z jednego edytora naraz. W DYA możesz ustawić do 8 kombinacji klawis
 
 ## Domyślny układ klawiszy
 
-Bazą jest QWERTY, a wszystkie osiem warstw ma przypisania. Schematy przedstawiają 54 klawisze, pięć styków lewego przełącznika i wciśnięcie prawego enkodera.
+**GUI · Lower · Space**　|　**Enter · Raise · Alt**
 
-### Szybki start
+| [0 · QWERTY](../keymap/layer-0.svg) | ↑ ↓ ← → · Enter | RGB · Swirl · 18% |
+| --- | --- | --- |
+| [1 · Lower](../keymap/layer-1.svg) | Lower | Symbole |
+| [2 · Raise](../keymap/layer-2.svg) | Raise | Nawigacja i edycja · I/J/K/L · F1–F12 |
+| [3 · Adjust](../keymap/layer-3.svg) | Lower + Raise | Ustawienia · BT · RGB |
+| [4](../keymap/layer-4.svg) · [5](../keymap/layer-5.svg) · [6](../keymap/layer-6.svg) · [7](../keymap/layer-7.svg) | Studio | Rezerwa, klawisze przezroczyste |
 
-| Czynność | Klawisze |
-| --- | --- |
-| Klawisze funkcyjne | Przytrzymaj Fn, środkowy klawisz prawego kciuka, i naciśnij odpowiedni klawisz górnego rzędu. |
-| Wpisywanie symboli | Przytrzymaj Fn i lewe Q, a potem naciśnij klawisz symbolu. |
-| Przesuwanie kursora | Przytrzymaj Fn i lewe W. Prawe I/J/K/L to góra/lewo/dół/prawo. |
-| Blok numeryczny | Przytrzymaj Fn i lewe E, a następnie użyj prawego bloku numerycznego. |
-| Wybór profilu Bluetooth | Przytrzymaj Fn i lewe T, a następnie naciśnij 1–5 po lewej. |
-| Priorytet USB lub Bluetooth | Przytrzymaj Fn i lewe T, a następnie naciśnij prawe 6 dla USB lub 7 dla Bluetooth. |
-| Włączanie lub wyłączanie RGB | Przytrzymaj Fn i lewe R, a następnie naciśnij LCtrl na zewnętrznym końcu lewego środkowego rzędu. |
-| Wejście lub wyjście z warstwy gier | Przytrzymaj Fn i naciśnij lewe G. Aby wyjść, naciśnij środkowy klawisz prawego kciuka. |
+**Lower + Raise**　1–5 → BT1–5 · 6 → USB · 7 → BLE · LCtrl → RGB · D/H → FX +/−
 
-[0 · Bazowa (QWERTY)](#layer-0) · [1 · Funkcje](#layer-1) · [2 · Symbole](#layer-2) · [3 · Nawigacja](#layer-3) · [4 · Blok numeryczny](#layer-4) · [5 · Multimedia i RGB](#layer-5) · [6 · Bluetooth i ustawienia](#layer-6) · [7 · Gry](#layer-7) · [Kombinacje](#combos) · [Makra](#macros)
+## Test matrycy
 
-`Hold Lx` aktywuje warstwę na czas przytrzymania. Turkus oznacza zmianę warstwy, fiolet RGB, a `—` brak przypisania. ↻ i ↺ oznaczają kierunki obrotu enkodera.
+Zwolnij wszystkie klawisze i odczekaj 100 ms. Aby rozpocząć lub zakończyć test, wciśnij razem cztery klawisze w ciągu 160 ms i zwolnij je.
 
-<a name="layer-0"></a>
+**Esc + Space + Enter + Backspace**
 
-### 0 · Bazowa (QWERTY)
+Po lewej sprawdź 27 klawiszy i pięć pozycji przełącznika. Po prawej sprawdź 27 klawiszy, wciśnij pokrętło i obróć je w obie strony. Żółty oznacza wciśnięty klawisz, a zielony sprawdzony. Po zwolnieniu obu stron sprawdź napis DONE na obu ekranach.
 
-Aktywna po włączeniu. Modyfikatory mają osobne klawisze.
-
-![Bazowa (QWERTY) · 0](../keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Funkcje
-
-Przytrzymaj Fn, środkowy klawisz prawego kciuka.
-
-![Funkcje · 1](../keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Symbole
-
-Przytrzymaj Fn i lewe Q. Symbole odpowiadają amerykańskiemu QWERTY na komputerze.
-
-![Symbole · 2](../keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Nawigacja
-
-Przytrzymaj Fn i lewe W.
-
-![Nawigacja · 3](../keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Blok numeryczny
-
-Przytrzymaj Fn i lewe E. Enter pod prawym kciukiem staje się zerem bloku numerycznego.
-
-![Blok numeryczny · 4](../keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Multimedia i RGB
-
-Przytrzymaj Fn i lewe R.
-
-![Multimedia i RGB · 5](../keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth i ustawienia
-
-Przytrzymaj Fn i lewe T. Backspace usuwa parowanie bieżącego profilu.
-
-![Bluetooth i ustawienia · 6](../keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Gry
-
-Przytrzymaj Fn i naciśnij lewe G. Środkowy klawisz prawego kciuka przywraca warstwę bazową.
-
-![Gry · 7](../keymap/layer-7.svg)
+**LEFT 32/32** · **RIGHT 30/30** · [English](../../README.md#factory-matrix-test)
 
 <a name="combos"></a>
 
 ## Kombinacje
 
-Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek. Dostępne są dwa obrazy diagnostyczne USB.
+Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek.
 
 <a name="macros"></a>
 

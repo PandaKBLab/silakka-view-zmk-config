@@ -4,7 +4,7 @@
 
 `main` targets **silakka mod R2 (2026-11-07)**. The [original PCB revision](https://github.com/PandaKBLab/silakka-view-zmk-config/tree/b93f7ae96456fd82776aaaebb949a65947f6a399) remains in the history of this branch.
 
-[Default keymap and quick start](#default-keymap) · [Studio editing](#editing-with-studio) · [Download firmware](#download-firmware)
+[Default keymap and quick start](#default-keymap) · [Factory matrix test](#factory-matrix-test) · [Studio editing](#editing-with-studio) · [Download firmware](#download-firmware)
 
 ## Hardware and roles
 
@@ -12,7 +12,7 @@
 - nice!nano v2-compatible controllers. Pads 30–33 are unused.
 - Right half is the Bluetooth/USB central; left half is the wireless peripheral.
 - Left matrix: 5 rows × 7 columns, 32 contacts. Right: 5 × 6, 28 contacts.
-- Eight default layers and ZMK Studio over the right USB port. Studio editing is unlocked by default.
+- Eight layers (four reserved) and ZMK Studio over the right USB port. Studio editing is unlocked by default.
 - Optional Color View, TPS43-201A-S and 27 RGB LEDs on **each** half.
 - Display SPI2, touchpad I2C0 and RGB SPI3 are independent: display and TPS43 can operate on the same half simultaneously.
 - RGB has its own AO3401A supply switch at P1.02. RGB off holds DIN low and disconnects LED power while AUX remains on.
@@ -38,7 +38,7 @@ On the nice!nano UF2 0.6.0 bootloader with S140 6.1.1, an oversized image can le
 
 ### Display themes
 
-Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. The combo uses the physical thumb keys and arrows and is disabled on the Numpad layer.
+Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Individually, the normal Space, Enter, direction and encoder functions are unchanged. The selected theme is stored on the right and sent to the left when connected. This gesture uses the same physical switches on all eight layers.
 
 ## Full firmware and optional hardware
 
@@ -72,109 +72,96 @@ Flash both halves from the same build. The two 128 × 128 displays default to th
 
 ## Default keymap
 
-The factory keymap starts in QWERTY and has eight assigned layers. The diagrams show all 54 switches, the five contacts of the left five-way switch and the right encoder push switch.
+The Lily58-style layout has three everyday layers and one settings layer. From left to right the thumb keys are **GUI · Lower · Space** and **Enter · Raise · Alt**. Hold either middle thumb key to use its layer. Release it to return. Symbols follow US QWERTY.
 
-### Quick start
+| Layer | How to reach it | Main functions | Encoder clockwise / counterclockwise · press |
+| --- | --- | --- | --- |
+| [0 · QWERTY](#layer-0) | Default | Numbers, letters, five-way arrows and Enter | Volume up / down · mute |
+| [1 · Lower](#layer-1) | Hold Lower | Symbols, brackets, undo, cut, copy and paste | Right / left · mute |
+| [2 · Raise](#layer-2) | Hold Raise | F1–F12 across the top, I/J/K/L for ↑/←/↓/→, navigation and editing | Page up / down · play or pause |
+| [3 · Adjust](#layer-3) | Hold Lower + Raise | Bluetooth, output, media, RGB and maintenance | Volume up / down · mute |
+| [4](#layer-4) · [5](#layer-5) · [6](#layer-6) · [7](#layer-7) | Reserved for Studio | Transparent keys. Assign a layer switch to use one. | Volume up / down · inherited press |
 
-| To do this | Press these keys |
-| --- | --- |
-| Use F1–F12 | Hold the right middle thumb key (Fn) and tap the corresponding top-row position. |
-| Enter symbols | Hold Fn and left Q, then tap the symbol position. |
-| Move the cursor | Hold Fn and left W. On the right, use I/J/K/L for Up/Left/Down/Right. |
-| Use the number pad | Hold Fn and left E, then use the right-hand keypad. |
-| Select a Bluetooth profile | Hold Fn and left T, then tap left 1–5. |
-| Prefer USB or Bluetooth output | Hold Fn and left T, then tap right 6 for USB or right 7 for Bluetooth. |
-| Toggle RGB on an RGB build | Hold Fn and left R, then tap the leftmost home-row key (the QWERTY LCtrl position). |
-| Enter or leave Gaming | Hold Fn and tap left G to enter. Tap the right middle thumb key to leave. |
+While holding **Lower + Raise**, tap **1–5** for a Bluetooth profile, **6** for USB or **7** for Bluetooth. Backspace clears the selected profile. Left Ctrl toggles RGB, A/S adjust brightness and D/H cycle effects forward/backward. The backslash position enters the bootloader and the apostrophe position reboots the controller.
 
-[0 · QWERTY](#layer-0) · [1 · Function](#layer-1) · [2 · Symbols](#layer-2) · [3 · Navigation](#layer-3) · [4 · Numpad](#layer-4) · [5 · Media and RGB](#layer-5) · [6 · Bluetooth and setup](#layer-6) · [7 · Gaming](#layer-7)
+Fresh settings start with **Swirl at 18%**. Saved effects, brightness, power state and Studio edits survive ordinary updates. To change the effect on both halves, cycle it with both connected. Idle blanking is temporary.
 
-Tap the labeled key unless the diagram says `Hold Lx`. Cyan outlines mark layer controls, purple marks RGB bindings and `—` marks an unassigned position. The five-way directions, center press and right encoder push are shown at their physical positions. The arrows below each diagram give the encoder's clockwise and counterclockwise actions.
+## Factory matrix test
 
-<a name="layer-0"></a>
+1. Install matching full images and connect both halves. Pause for at least 100 ms with all keys up. Press **Esc + Space + Enter + Backspace** together within 160 ms. Use the two thumb keys for Space and Enter. Release all four to start at zero. The shortcut follows the physical switches, even after remapping.
+2. Check one switch at a time against the PCB numbers. **LEFT** counts 27 keys plus up, down, left, right and center on the five-way switch. **RIGHT** counts 27 keys, the encoder push and one detent in each direction (CW and CCW). The left panel confirms inputs received by the right controller. Retest that side if the split link drops.
+3. A white outline means untested. Yellow means held, cyan marks a brief activation and green means previously seen. Check that only the intended indicator responds. A held switch stays yellow. **LEFT 32/32** and **RIGHT 30/30** each show **DONE** once all contacts on that side have been released. Repeating a key never increases its count.
+4. Repeat the four-key chord and release to exit and restore the theme. Re-enter for a fresh pass. If a damaged switch prevents exit, restart the right controller.
 
-### 0 · QWERTY
-
-Active at power-up. The number row and independent modifiers follow the diagram.
-
-![Silakka Mod R2 layer 0 · QWERTY](docs/keymap/layer-0.svg)
-
-<a name="layer-1"></a>
-
-### 1 · Function
-
-Hold the middle of the three right thumb keys (Fn). The function row and editing shortcuts are on this layer.
-
-![Silakka Mod R2 layer 1 · Function](docs/keymap/layer-1.svg)
-
-<a name="layer-2"></a>
-
-### 2 · Symbols
-
-Hold Fn and the left **Q** position. Symbol labels assume a US QWERTY host layout.
-
-![Silakka Mod R2 layer 2 · Symbols](docs/keymap/layer-2.svg)
-
-<a name="layer-3"></a>
-
-### 3 · Navigation
-
-Hold Fn and the left **W** position. On the right, physical **I/J/K/L** send Up/Left/Down/Right.
-
-![Silakka Mod R2 layer 3 · Navigation](docs/keymap/layer-3.svg)
-
-<a name="layer-4"></a>
-
-### 4 · Numpad
-
-Hold Fn and the left **E** position. The right thumb Enter position becomes keypad 0.
-
-![Silakka Mod R2 layer 4 · Numpad](docs/keymap/layer-4.svg)
-
-<a name="layer-5"></a>
-
-### 5 · Media and RGB
-
-Hold Fn and the left **R** position. The six purple keys on the left home row control RGB.
-
-![Silakka Mod R2 layer 5 · Media and RGB](docs/keymap/layer-5.svg)
-
-<a name="layer-6"></a>
-
-### 6 · Bluetooth and setup
-
-Hold Fn and the left **T** position. Left **1–5** select a Bluetooth profile. Physical right **6/7** prefer USB/BLE. Backspace clears the current Bluetooth profile.
-
-![Silakka Mod R2 layer 6 · Bluetooth and setup](docs/keymap/layer-6.svg)
-
-<a name="layer-7"></a>
-
-### 7 · Gaming
-
-Hold Fn and tap the left **G** position to enter. Tap the right middle thumb key to return to QWERTY.
-
-![Silakka Mod R2 layer 7 · Gaming](docs/keymap/layer-7.svg)
+During the test, key, five-way and encoder events stay off the host. The touchpad is independent. The test verifies contact and release. Inspect unexpected extra indicators and check for intermittent or bouncing switches separately. If the test cannot start, verify the four entry switches individually in normal mode first.
 
 ## Combos
 
-Hold both thumb keys **Space + Enter** and tap **←** or **→** on the left five-way switch to [change the display theme](#display-themes). Fn still selects layers independently.
+Hold **Space + Enter** and tap **←** or **→** on the left five-way switch to [change the display theme](#display-themes). Keep the four test positions free of conflicting Studio combos.
 
 ## Macros
 
 The default keymap has no ZMK macros.
 
-## Other key behaviors
+## Layer diagrams
 
-- On QWERTY, the left five-way sends the four arrow keys and Enter. The right encoder adjusts volume and its push switch toggles mute.
-- RGB starts on at **18%** with fresh settings. The solid and color-cycle effects have a 4–25% output range. Saved brightness and on/off choices take precedence. Each connected half running an RGB image saves the on/off choice immediately. Change RGB while both halves are connected to update both. Idle blanking is temporary.
+**▽** passes through to the next active layer below. **—** disables a position. The arrows below the keys show clockwise and counterclockwise encoder actions.
+
+<a name="layer-0"></a>
+
+### 0 · QWERTY
+
+![QWERTY](docs/keymap/layer-0.svg)
+
+<a name="layer-1"></a>
+
+### 1 · Lower
+
+![Lower](docs/keymap/layer-1.svg)
+
+<a name="layer-2"></a>
+
+### 2 · Raise
+
+![Raise](docs/keymap/layer-2.svg)
+
+<a name="layer-3"></a>
+
+### 3 · Adjust
+
+![Adjust](docs/keymap/layer-3.svg)
+
+<a name="layer-4"></a>
+
+### 4 · Reserved 4
+
+![Reserved 4](docs/keymap/layer-4.svg)
+
+<a name="layer-5"></a>
+
+### 5 · Reserved 5
+
+![Reserved 5](docs/keymap/layer-5.svg)
+
+<a name="layer-6"></a>
+
+### 6 · Reserved 6
+
+![Reserved 6](docs/keymap/layer-6.svg)
+
+<a name="layer-7"></a>
+
+### 7 · Reserved 7
+
+![Reserved 7](docs/keymap/layer-7.svg)
 
 ## Editing with Studio
 
-Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Fn + T** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
+Use the right full image and a USB data cable. If Bluetooth output is selected, hold **Lower + Raise** and tap **6** to select USB. Open one editor at a time, select the keyboard's serial port and save before disconnecting. The right half stores changes for both sides. Editing is unlocked by default, so grant access only to trusted apps.
 
 - [ZMK Studio](https://zmk.studio/) and [DYA Studio Keymap](https://studio.dya.cormoran.works/keymap) share the same 60 positions and eight default layers, including the five-way switch and encoder press.
 - Use DYA for up to eight runtime combos, eight macros, sixteen tap dances and separate clockwise and counterclockwise actions per layer. Macro storage is shared. Edit these actions in DYA even if another client shows only a behavior ID.
-- The firmware reserves the physical Space + Enter thumb pair for theme selection. Avoid putting those thumb keys into a second combo. Hold both and tap left or right on the five-way switch. The knob keeps its normal layer action.
+- The theme and factory shortcuts use physical switch positions. Avoid assigning conflicting DYA combos to those positions.
 
 The firmware uses a pinned cormoran ZMK revision with custom Studio RPC support. The right half hosts both editors.
 
@@ -198,4 +185,4 @@ The build checks matrix dimensions, contact counts, keymap layers and important 
 
 ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) uses the Sofle Mod gesture tuning and includes the cold-boot RDY interrupt fix.
 
-GitHub Actions checks the TPS43 driver, verifies all 600 artwork frames and tests the theme gesture before building the three UF2 files.
+GitHub Actions checks the TPS43 driver, verifies all 600 artwork frames and tests the theme gesture, factory counters and both matrix displays before building the three UF2 files.
