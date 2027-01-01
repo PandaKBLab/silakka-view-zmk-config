@@ -38,7 +38,7 @@ On the nice!nano UF2 0.6.0 bootloader with S140 6.1.1, an oversized image can le
 
 ### Display themes
 
-Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [six paired Color View themes](https://pandakblab.github.io/color-view/): Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Tap either thumb key alone for Space or Enter. Hold one alone for its layer. The selected theme is stored on the right and sent to the left when connected. This gesture uses the same physical switches on all eight layers.
+Hold the **Space + Enter thumb keys together**, then press Left or Right on the left five-way switch to cycle backwards or forwards through the [seven paired Color View themes](https://pandakblab.github.io/color-view/). The forward order is **Neon Rally**, Panda, Orbit, Analog, Eyes, Quest and Meter. After at least 100 ms without typing, press both keys within 60 ms. Release either key to exit. The combo sends neither Space nor Enter, and captured directions do not send arrow keys. Tap either thumb key alone for Space or Enter. Hold one alone for its layer. The selected theme is stored on the right and sent to the left when connected. This gesture uses the same physical switches on all eight layers.
 
 ## Full firmware and optional hardware
 
@@ -64,7 +64,7 @@ Firmware without TPS43 support omits the driver and its startup probe. Firmware 
 
 ## Color View paired themes
 
-Flash both halves from the same build. The two 128 × 128 displays default to the paired Panda layout from [Color View Studio](https://pandakblab.github.io/color-view/). The five animated artworks play a six-second loop at 10 frames per second while active; Meter renders a live scale. Each controller stores its own artwork.
+Flash both halves from the same build. The two 128 × 128 displays start on **Neon Rally** from [Color View Studio](https://pandakblab.github.io/color-view/) on first install or when upgrading from a six-theme build. Subsequent theme changes are saved. No settings reset is needed. The six animations loop every six seconds at 10 frames per second while active. Meter renders a live scale. Each controller stores its own artwork.
 
 - The left header shows the split link and its local battery. The bottom bar shows the active layer number and name. With no link it falls back to the default base layer.
 - The right header shows the active output, the selected Bluetooth profile and the right battery. The bottom bar shows live typing speed in WPM from ZMK, including input from the left.
@@ -199,4 +199,4 @@ The build checks matrix dimensions, contact counts, keymap layers and important 
 
 ZMK and Zephyr remain pinned to the previously building revisions. The [vendored TPS43 driver](drivers/tps43/README.md) uses the Sofle Mod gesture tuning and includes the cold-boot RDY interrupt fix.
 
-GitHub Actions checks the TPS43 driver, verifies all 600 artwork frames and tests the theme gesture, factory counters and both matrix displays before building the three UF2 files.
+GitHub Actions checks the TPS43 driver, verifies all 720 artwork frames and tests the theme gesture, factory counters and both matrix displays before building the three UF2 files.

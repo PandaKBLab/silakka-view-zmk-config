@@ -2,7 +2,8 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-enum sv_theme { SV_PANDA, SV_ORBIT, SV_ANALOG, SV_EYES, SV_QUEST, SV_METER, SV_THEME_COUNT };
+enum sv_theme { SV_PANDA, SV_ORBIT, SV_ANALOG, SV_EYES, SV_QUEST, SV_METER, SV_RALLY, SV_THEME_COUNT };
+#define SV_THEME_DEFAULT SV_RALLY
 enum { SV_ARROW_LEFT_POS=56, SV_ARROW_RIGHT_POS=57 };
 struct sv_theme_gesture { bool held; uint8_t captured; };
 static inline uint8_t sv_theme_step(uint8_t theme, int turns) {

@@ -9,7 +9,7 @@ if(CONFIG_PANDAKB_DH06)
   endif()
   set(packer "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pack_animation.py")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${packer}")
-  foreach(theme panda orbit analog eyes quest)
+  foreach(theme panda orbit analog eyes quest rally)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
                  "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/assets/${theme}_${sv_side}.inc")
   endforeach()

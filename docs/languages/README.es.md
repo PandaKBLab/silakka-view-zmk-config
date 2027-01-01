@@ -56,7 +56,7 @@ A la izquierda, prueba 27 teclas y las cinco posiciones del interruptor. A la de
 
 ## Combinaciones
 
-Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los seis [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas.
+Mantén pulsadas a la vez las teclas de pulgar Espacio + Enter y pulsa Izquierda o Derecha del mando de cinco direcciones para recorrer los siete [temas Color View](https://pandakblab.github.io/color-view/) en ambas pantallas conectadas. La selección se guarda. Las teclas individuales mantienen su función; la combinación no envía Espacio, Enter ni flechas.
 
 <a name="macros"></a>
 
@@ -66,7 +66,7 @@ La configuración predeterminada carece de macros ZMK.
 
 ## Otros controles y periféricos
 
-En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. Los dos pandas se animan en sincronía. La izquierda indica el número y el nombre de la capa activa y la derecha, la velocidad en WPM. Actualiza las dos mitades juntas. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
+En QWERTY, el mando izquierdo envía las flechas y Enter. El codificador derecho controla el volumen y su pulsación silencia. Con ajustes nuevos, RGB se enciende al 18 %. Los valores guardados tienen prioridad. La pantalla izquierda muestra el enlace entre mitades y su batería, y la derecha la conexión al equipo y su batería. El tema predeterminado es Neon Rally, con animaciones sincronizadas. La izquierda indica el número y el nombre de la capa activa y la derecha, la velocidad en WPM. Actualiza las dos mitades juntas. TPS43 admite toques, arrastre con pulsación prolongada y desplazamiento con dos dedos.
 
 [Hardware y conexiones](../hardware.md) · [MIT](../../LICENSE)
 

@@ -13,7 +13,7 @@ enum { SCENE_TOP = 16, SCENE_HEIGHT = 96 };
 enum { SV_BANK_INDEX = 2 * SV_BANK_FRAMES * SCENE_HEIGHT };
 _Static_assert(SV_FRAME_COUNT % SV_BANK_FRAMES == 0, "Incomplete animation bank");
 _Static_assert(sizeof(bank_offsets) / sizeof(bank_offsets[0]) ==
-               SV_METER * (SV_FRAME_COUNT / SV_BANK_FRAMES) + 1, "Missing animation banks");
+               (SV_THEME_COUNT - 1) * (SV_FRAME_COUNT / SV_BANK_FRAMES) + 1, "Missing animation banks");
 
 /* Only the display work queue renders. No allocation on the key or SPI paths. */
 static uint8_t bank[SV_BANK_CAPACITY];
@@ -301,6 +301,20 @@ static void themed_readout(uint8_t *p,const struct sv_screen_state *s) {
           } }
 #endif
         break;
+    case SV_RALLY: {
+        static const uint32_t flag[] = {408,408,102,102,408,408,256,256,256};
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+        symbol(p,5,116,flag,9,9,CYAN);
+        fitted(p,number,17,112,27,16,WHITE,1);
+        fitted(p,name,45,112,24,16,CYAN,1);
+        graph(p,s,76,124,12,CYAN);
+#else
+        symbol(p,5,116,flag,9,9,MAGENTA);
+        tag(p,number,20,114,25,MAGENTA);
+        fitted(p,name,48,112,77,16,WHITE,1);
+#endif
+        break;
+    }
     default: panda_readout(p,s); break;
     }
 }
@@ -369,9 +383,11 @@ static void decode_row(uint8_t *dst, const uint8_t *runs, size_t size, size_t po
 void sv_render_artwork(const struct sv_screen_state *s, uint8_t p[SV_SCREEN_PIXELS]) {
     const unsigned frame = s->frame % SV_FRAME_COUNT;
     const unsigned first = (frame % SV_BANK_FRAMES) * SCENE_HEIGHT;
-    const unsigned theme = s->theme < SV_THEME_COUNT ? s->theme : SV_PANDA;
+    const unsigned theme = s->theme < SV_THEME_COUNT ? s->theme : SV_THEME_DEFAULT;
+    /* Meter is drawn procedurally and has no entry in the animation banks. */
+    const unsigned animation = theme > SV_METER ? theme - 1 : theme;
     uint8_t *scene = p + SCENE_TOP * SV_SCREEN_SIZE;
-    if (theme == SV_METER || !load_bank((theme * SV_FRAME_COUNT + frame) / SV_BANK_FRAMES)) {
+    if (theme == SV_METER || !load_bank((animation * SV_FRAME_COUNT + frame) / SV_BANK_FRAMES)) {
         memset(scene, BLACK, SCENE_HEIGHT * SV_SCREEN_SIZE);
         return;
     }

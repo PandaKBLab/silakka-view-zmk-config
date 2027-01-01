@@ -7,7 +7,7 @@ import struct
 import sys
 
 ART = Path(__file__).resolve().parents[1] / "src" / "ui" / "assets"
-NAMES = ("panda", "orbit", "analog", "eyes", "quest")
+NAMES = ("panda", "orbit", "analog", "eyes", "quest", "rally")
 FRAMES, ROWS, GROUP = 60, 96, 15
 
 

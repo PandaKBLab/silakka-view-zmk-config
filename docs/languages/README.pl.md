@@ -56,7 +56,7 @@ Po lewej sprawdź 27 klawiszy i pięć pozycji przełącznika. Po prawej sprawd�
 
 ## Kombinacje
 
-Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać sześć [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek.
+Przytrzymaj jednocześnie Spację + Enter i naciśnij lewo lub prawo przełącznika pięciokierunkowego, aby zmieniać siedem [motywów Color View](https://pandakblab.github.io/color-view/) na obu połączonych ekranach. Wybór jest zapisywany. Pojedyncze klawisze działają normalnie; kombinacja nie wysyła spacji, Enter ani strzałek.
 
 <a name="macros"></a>
 
@@ -66,7 +66,7 @@ Układ fabryczny nie zawiera makr ZMK.
 
 ## Inne klawisze i urządzenia
 
-W QWERTY lewy przełącznik wysyła strzałki i Enter. Prawy enkoder reguluje głośność, a jego wciśnięcie wycisza dźwięk. Przy ustawieniach fabrycznych RGB włącza się z jasnością 18%. Zapisane ustawienia mają pierwszeństwo. Lewy ekran pokazuje połączenie połówek i lewy akumulator, a prawy połączenie z komputerem i prawy akumulator. Obie pandy poruszają się synchronicznie. Po lewej widać numer i nazwę aktywnej warstwy, a po prawej szybkość pisania w WPM. Zaktualizuj obie połówki jednocześnie. TPS43 obsługuje stuknięcia, przeciąganie po przytrzymaniu i przewijanie dwoma palcami.
+W QWERTY lewy przełącznik wysyła strzałki i Enter. Prawy enkoder reguluje głośność, a jego wciśnięcie wycisza dźwięk. Przy ustawieniach fabrycznych RGB włącza się z jasnością 18%. Zapisane ustawienia mają pierwszeństwo. Lewy ekran pokazuje połączenie połówek i lewy akumulator, a prawy połączenie z komputerem i prawy akumulator. Domyślny motyw Neon Rally wyświetla zsynchronizowane animacje. Po lewej widać numer i nazwę aktywnej warstwy, a po prawej szybkość pisania w WPM. Zaktualizuj obie połówki jednocześnie. TPS43 obsługuje stuknięcia, przeciąganie po przytrzymaniu i przewijanie dwoma palcami.
 
 [Sprzęt i okablowanie](../hardware.md) · [MIT](../../LICENSE)
 

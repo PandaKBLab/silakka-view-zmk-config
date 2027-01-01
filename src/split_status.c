@@ -47,7 +47,8 @@ static struct bt_uuid_128 service_uuid = BT_UUID_INIT_128(SV_UUID(0x69560001));
 static struct sv_layer received;
 static bool layer_valid;
 static uint16_t central_phase;
-static uint8_t central_theme, central_mods;
+static uint8_t central_theme = SV_THEME_DEFAULT;
+static uint8_t central_mods;
 #else
 #define RX_UUID (&activity_uuid.uuid)
 #endif

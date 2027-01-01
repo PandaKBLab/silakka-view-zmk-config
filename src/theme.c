@@ -14,7 +14,7 @@
 
 static struct k_spinlock theme_lock;
 static struct sv_theme_gesture gesture;
-static uint8_t selected;
+static uint8_t selected = SV_THEME_DEFAULT;
 
 uint8_t sv_theme_get(void) {
     k_spinlock_key_t key = k_spin_lock(&theme_lock);
@@ -24,9 +24,13 @@ uint8_t sv_theme_get(void) {
 }
 
 #if IS_ENABLED(CONFIG_SETTINGS)
+/* Start upgrades on Rally once, then remember each new choice independently
+ * of the old six-theme setting. Leave pairings and Studio data untouched. */
+#define THEME_SETTING "theme_v2"
 static int load_theme(const char *name, size_t len, settings_read_cb read_cb, void *arg) {
     uint8_t value;
-    if (!name || strcmp(name, "theme")) return -ENOENT;
+    if (name && !strcmp(name, "theme")) return 0;
+    if (!name || strcmp(name, THEME_SETTING)) return -ENOENT;
     if (len != sizeof(value)) return -EINVAL;
     ssize_t err = read_cb(arg, &value, sizeof(value));
     if (err != (ssize_t)sizeof(value)) return err < 0 ? (int)err : -EINVAL;
@@ -41,7 +45,7 @@ SETTINGS_STATIC_HANDLER_DEFINE(silakka_theme, "silakka", NULL, load_theme, NULL,
 static void save_theme(struct k_work *work) {
     ARG_UNUSED(work);
     uint8_t value = sv_theme_get();
-    settings_save_one("silakka/theme", &value, sizeof(value));
+    settings_save_one("silakka/" THEME_SETTING, &value, sizeof(value));
 }
 K_WORK_DELAYABLE_DEFINE(theme_save, save_theme);
 #endif

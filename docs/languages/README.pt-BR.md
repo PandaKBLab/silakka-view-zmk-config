@@ -56,7 +56,7 @@ Solte todas as teclas e aguarde 100 ms. Para iniciar ou encerrar o teste, pressi
 
 ## Combinações
 
-Segure Espaço + Enter simultaneamente e pressione Esquerda ou Direita no seletor de cinco direções para alternar entre os seis [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. As teclas isoladas funcionam normalmente; a combinação não envia Espaço, Enter nem setas.
+Segure Espaço + Enter simultaneamente e pressione Esquerda ou Direita no seletor de cinco direções para alternar entre os sete [temas Color View](https://pandakblab.github.io/color-view/) nas telas conectadas. A escolha é salva. As teclas isoladas funcionam normalmente; a combinação não envia Espaço, Enter nem setas.
 
 <a name="macros"></a>
 
@@ -66,7 +66,7 @@ O mapa padrão não contém macros ZMK.
 
 ## Outros controles e periféricos
 
-Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o volume e seu clique ativa o mudo. Com as configurações de fábrica, o RGB liga a 18%. Os valores salvos têm prioridade. A tela esquerda mostra o link entre as metades e a bateria local. A direita mostra a conexão ao computador e a bateria local. Os dois pandas se movem em sincronia. À esquerda aparecem o número e o nome da camada ativa e à direita a velocidade de digitação em WPM. Atualize as duas metades juntas. O TPS43 aceita toques, arraste após pressionar e rolagem com dois dedos.
+Em QWERTY, a chave esquerda envia as setas e Enter. O encoder direito ajusta o volume e seu clique ativa o mudo. Com as configurações de fábrica, o RGB liga a 18%. Os valores salvos têm prioridade. A tela esquerda mostra o link entre as metades e a bateria local. A direita mostra a conexão ao computador e a bateria local. O tema padrão é Neon Rally, com animações sincronizadas. À esquerda aparecem o número e o nome da camada ativa e à direita a velocidade de digitação em WPM. Atualize as duas metades juntas. O TPS43 aceita toques, arraste após pressionar e rolagem com dois dedos.
 
 [Hardware e ligações](../hardware.md) · [MIT](../../LICENSE)
 

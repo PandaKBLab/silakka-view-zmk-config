@@ -130,7 +130,14 @@ static void refresh_screen(struct k_work *work) {
     }
     history_slot = slot;
     history[18] = next.wpm;
-    if (next.theme == SV_ORBIT || next.theme == SV_METER) memcpy(next.history, history, sizeof(history));
+    if (next.theme == SV_ORBIT || next.theme == SV_METER) {
+        memcpy(next.history, history, sizeof(history));
+    } else if (next.theme == SV_RALLY) {
+        /* The 12 Rally bars span the same minute, including the latest sample. */
+        for (unsigned i = 0; i < 12; ++i) {
+            next.history[7 + i] = history[(i * 18 + 5) / 11];
+        }
+    }
 #else
     const uint16_t phase = sv_split_display(now, &next.layer, &next.theme, &next.mods);
     if (zmk_split_bt_peripheral_is_connected()) next.endpoint = SV_SPLIT;

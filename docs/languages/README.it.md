@@ -56,7 +56,7 @@ A sinistra verifica i 27 tasti e le cinque posizioni del selettore. A destra ver
 
 ## Combinazioni
 
-Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sei [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce.
+Tieni premuti insieme Spazio + Invio e premi Sinistra o Destra sul selettore a cinque direzioni per scorrere i sette [temi Color View](https://pandakblab.github.io/color-view/) sui due schermi collegati. La scelta viene memorizzata. I tasti singoli mantengono la funzione; la combinazione non invia Spazio, Invio o frecce.
 
 <a name="macros"></a>
 
@@ -66,7 +66,7 @@ La configurazione predefinita non include macro ZMK.
 
 ## Altri comandi e periferiche
 
-In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. I due panda sono sincronizzati. A sinistra compaiono numero e nome del livello attivo, a destra la velocità di digitazione in WPM. Aggiorna insieme le due metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
+In QWERTY il selettore sinistro invia le frecce e Invio. L’encoder destro regola il volume e il suo pulsante disattiva l’audio. Con le impostazioni di fabbrica, RGB si accende al 18%. I valori salvati hanno priorità. Lo schermo sinistro mostra il collegamento tra le metà e la sua batteria. Lo schermo destro mostra il collegamento al computer e la sua batteria. Il tema predefinito è Neon Rally, con animazioni sincronizzate. A sinistra compaiono numero e nome del livello attivo, a destra la velocità di digitazione in WPM. Aggiorna insieme le due metà. Il TPS43 supporta il tocco, il trascinamento dopo pressione prolungata e lo scorrimento a due dita.
 
 [Hardware e cablaggio](../hardware.md) · [MIT](../../LICENSE)
 

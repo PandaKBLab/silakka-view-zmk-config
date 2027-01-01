@@ -11,12 +11,14 @@
 #include "../src/ui/assets/analog_right.inc"
 #include "../src/ui/assets/eyes_right.inc"
 #include "../src/ui/assets/quest_right.inc"
+#include "../src/ui/assets/rally_right.inc"
 #else
 #include "../src/ui/assets/panda_left.inc"
 #include "../src/ui/assets/orbit_left.inc"
 #include "../src/ui/assets/analog_left.inc"
 #include "../src/ui/assets/eyes_left.inc"
 #include "../src/ui/assets/quest_left.inc"
+#include "../src/ui/assets/rally_left.inc"
 #endif
 
 static uint8_t pixels[SV_SCREEN_PIXELS], original[SV_SCREEN_PIXELS];
@@ -74,8 +76,34 @@ static void check_profile_header(void) {
     puts("PASS: BT1-BT5 selection, USB/OFF status, profile colors and left header isolation");
 }
 
+static void check_rally(void) {
+    struct sv_screen_state s = {.theme = SV_THEME_DEFAULT, .layer = {.name = "QWERTY"}};
+    sv_render_screen(&s, original);
+    s.frame = SV_FRAME_COUNT;
+    sv_render_screen(&s, pixels);
+    assert(!memcmp(original, pixels, sizeof(pixels)));
+    assert(scene_hash() == rally_hashes[0]);
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+    assert(pixels[116 * 128 + 5] == 6); /* Cyan flag */
+    s.wpm = 123;
+    s.history[18] = 123;
+    sv_render_bars(&s, pixels);
+    assert(pixels[115 * 128 + 120] == 6); /* Last trend bar */
+    assert(pixels[115 * 128 + 76] == 0);
+#else
+    assert(pixels[116 * 128 + 5] == 5); /* Magenta flag */
+    s.layer.index = 3;
+    strcpy(s.layer.name, "ADJUST");
+    sv_render_bars(&s, pixels);
+    assert(pixels[114 * 128 + 21] == 5);
+#endif
+    assert(!memcmp(original, pixels, 112 * 128));
+    assert(memcmp(original + 112 * 128, pixels + 112 * 128, 16 * 128));
+}
+
 int main(void) {
     check_profile_header();
+    check_rally();
     struct sv_screen_state s = {
         .battery = 75, .endpoint = SV_BLE, .profile = 4, .profile_state = SV_PROFILE_CONNECTED, .layer = {.name = "QWERTY"},
     };
@@ -127,7 +155,10 @@ int main(void) {
     assert(pixels[2 * 128 + 80] == 1);
     assert(scene_hash() == frame_hashes[0]);
     assert(memcmp(pixels + 112 * 128, original + 112 * 128, 16 * 128));
-    const uint32_t *hashes[] = {frame_hashes,orbit_hashes,analog_hashes,eyes_hashes,quest_hashes};
+    const uint32_t *hashes[SV_THEME_COUNT] = {
+        [SV_PANDA] = frame_hashes, [SV_ORBIT] = orbit_hashes, [SV_ANALOG] = analog_hashes,
+        [SV_EYES] = eyes_hashes, [SV_QUEST] = quest_hashes, [SV_RALLY] = rally_hashes,
+    };
     for (unsigned theme=0;theme<SV_THEME_COUNT;theme++) {
         s.theme=theme; s.mods=0xff;
         s.wpm=95; s.layer.index=5;
@@ -136,18 +167,19 @@ int main(void) {
             s.frame=frame;
             memset(pixels,255,sizeof(pixels));
             sv_render_artwork(&s,pixels);
-            if(theme<SV_METER) assert(scene_hash()==hashes[theme][frame]);
+            if (theme != SV_METER) assert(scene_hash() == hashes[theme][frame]);
             sv_render_screen(&s,pixels);
             for(unsigned i=0;i<sizeof(pixels);i++) assert(pixels[i]<8);
         }
     }
     /* Reconnect, wake and theme changes can jump to any bank. */
-    for (unsigned i = 0; i < 300; ++i) {
-        s.theme = (i * 3) % SV_METER;
-        s.frame = ((i / SV_METER) * 43 + s.theme) % SV_FRAME_COUNT;
+    for (unsigned i = 0; i < SV_FRAME_COUNT * SV_THEME_COUNT; ++i) {
+        s.theme = (i * 5) % SV_THEME_COUNT;
+        if (s.theme == SV_METER) continue;
+        s.frame = ((i / SV_THEME_COUNT) * 43 + s.theme) % SV_FRAME_COUNT;
         sv_render_artwork(&s, pixels);
         assert(scene_hash() == hashes[s.theme][s.frame]);
     }
-    puts("PASS: 300 exact source art frames per hand, six paired themes, RGB111 rotation, live readout and local status");
+    puts("PASS: 360 exact source art frames per hand, seven paired themes, RGB111 rotation, live readout and local status");
     return 0;
 }

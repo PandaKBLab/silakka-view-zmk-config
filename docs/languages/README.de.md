@@ -56,7 +56,7 @@ Links 27 Tasten und fünf Schalterpositionen prüfen. Rechts 27 Tasten prüfen, 
 
 ## Tastenkombinationen
 
-Halte die beiden Daumentasten Leertaste + Enter gleichzeitig und drücke Links oder Rechts am Fünfwegeschalter, um die sechs [Color-View-Themen](https://pandakblab.github.io/color-view/) auf beiden verbundenen Displays zu wechseln. Die Auswahl wird gespeichert. Einzeltasten funktionieren normal; die Kombination unterdrückt Leertaste, Enter und die Pfeiltasten.
+Halte die beiden Daumentasten Leertaste + Enter gleichzeitig und drücke Links oder Rechts am Fünfwegeschalter, um die sieben [Color-View-Themen](https://pandakblab.github.io/color-view/) auf beiden verbundenen Displays zu wechseln. Die Auswahl wird gespeichert. Einzeltasten funktionieren normal; die Kombination unterdrückt Leertaste, Enter und die Pfeiltasten.
 
 <a name="macros"></a>
 
@@ -66,7 +66,7 @@ Es sind keine ZMK-Makros vorkonfiguriert.
 
 ## Weitere Tasten und Geräte
 
-Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte Drehgeber regelt die Lautstärke, ein Druck schaltet stumm. Bei frischen Einstellungen startet RGB mit 18 %. Gespeicherte Einstellungen haben Vorrang. Links erscheinen die Verbindung zur rechten Hälfte und der lokale Akkustand. Rechts erscheinen die Hostverbindung und der rechte Akkustand. Die beiden Pandas laufen synchron. Links stehen die aktive Ebene und ihr Name, rechts die Tippgeschwindigkeit in WPM. Aktualisiere beide Hälften zusammen. TPS43 unterstützt Tippen, Ziehen nach Halten und Scrollen mit zwei Fingern.
+Auf QWERTY sendet der linke Fünfwegeschalter Pfeiltasten und Enter. Der rechte Drehgeber regelt die Lautstärke, ein Druck schaltet stumm. Bei frischen Einstellungen startet RGB mit 18 %. Gespeicherte Einstellungen haben Vorrang. Links erscheinen die Verbindung zur rechten Hälfte und der lokale Akkustand. Rechts erscheinen die Hostverbindung und der rechte Akkustand. Neon Rally ist das Standardthema. Die Animationen laufen synchron. Links stehen die aktive Ebene und ihr Name, rechts die Tippgeschwindigkeit in WPM. Aktualisiere beide Hälften zusammen. TPS43 unterstützt Tippen, Ziehen nach Halten und Scrollen mit zwei Fingern.
 
 [Hardware und Verdrahtung](../hardware.md) · [MIT](../../LICENSE)
 
